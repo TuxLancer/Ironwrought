@@ -3917,13 +3917,13 @@ button.skill-node.maxed:disabled {
       }
     }
   </style>
-  <meta name="theme-color" content="#0b0f17" />
+  <meta name="theme-color" content="#121417" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="IRONWROUGHT" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 </head>
@@ -3943,9 +3943,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🔊 MUSIC</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v2.2</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v2.3</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v2.2</div>
+    <div id="menu-version" class="menu-version-tag">v2.3</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -12309,16 +12309,24 @@ button.skill-node.maxed:disabled {
     }
   }
 
-  function makeCrate(x, y, level) {
-    var hp = 25 + level * 10;
+  function makeCrate(x, y, level, opts) {
+    opts = opts || {};
+    var isProp = !!opts.isBreakableProp;
+    var lv = Math.max(1, level || 1);
+    var hp = typeof opts.hp === 'number' ? opts.hp : (isProp ? (10 + lv * 2) : (25 + lv * 10));
+    var defaultScrap = isProp ? (3 + lv * 2 + Math.floor(Math.random() * (3 + lv))) : (12 + lv * 5);
     return {
-      id: generateId('crate'),
+      id: generateId(isProp ? 'brk' : 'crate'),
       x: x,
       y: y,
       hp: hp,
       maxHp: hp,
-      radius: 0.45,
-      lootTier: level,
+      radius: typeof opts.radius === 'number' ? opts.radius : (isProp ? 0.38 : 0.45),
+      kind: opts.kind || 'parts_crate',
+      scrap: typeof opts.scrap === 'number' ? opts.scrap : defaultScrap,
+      isBreakableProp: isProp,
+      rot: typeof opts.rot === 'number' ? opts.rot : 0,
+      lootTier: lv,
       broken: false
     };
   }
@@ -13360,6 +13368,164 @@ button.skill-node.maxed:disabled {
     };
   }
 
+  // v2.3: Populate combat zones with Zelda-style themed breakable industrial props in natural clusters
+  function populateZoneDestructibles(built, zDef) {
+    if (!built || !built.tiles || !built.tiles.length) return;
+    if (!Array.isArray(built.crates)) built.crates = [];
+    var W = built.width || built.tiles[0].length;
+    var H = built.height || built.tiles.length;
+    var lv = Math.max(1, (zDef && zDef.level) || 1);
+    var zoneId = (zDef && zDef.id) || 'salvage_yard';
+
+    // Deterministic seeded PRNG per zone so layouts are rich, balanced, and reproducible
+    var seed = 2166136261;
+    for (var si = 0; si < zoneId.length; si++) {
+      seed ^= zoneId.charCodeAt(si);
+      seed = Math.imul(seed, 16777619) >>> 0;
+    }
+    function rng() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    var ZONE_BREAKABLE_PALETTE = {
+      salvage_yard:    ['tire_stack', 'oil_drum', 'scrap_bin', 'parts_crate', 'oil_drum', 'tire_stack'],
+      foundry_floor:   ['scrap_bin', 'oil_drum', 'parts_crate', 'scrap_bin', 'battery_bank', 'oil_drum'],
+      dyno_vault:      ['battery_bank', 'parts_crate', 'oil_drum', 'battery_bank', 'scrap_bin', 'paint_drum'],
+      paint_booth:     ['paint_drum', 'oil_drum', 'paint_drum', 'parts_crate', 'battery_bank', 'scrap_bin'],
+      proving_grounds: ['oil_drum', 'tire_stack', 'battery_bank', 'scrap_bin', 'paint_drum', 'parts_crate']
+    };
+    var palette = ZONE_BREAKABLE_PALETTE[zoneId] || ZONE_BREAKABLE_PALETTE.salvage_yard;
+
+    // Assign themed variety to existing hand-placed crates while keeping parts_crate prominent
+    for (var ei = 0; ei < built.crates.length; ei++) {
+      var ec = built.crates[ei];
+      if (!ec.kind) ec.kind = 'parts_crate';
+      if (typeof ec.rot !== 'number') ec.rot = +(rng() * Math.PI * 2).toFixed(2);
+      if (typeof ec.scrap !== 'number') ec.scrap = 12 + lv * 5;
+    }
+
+    var br = built.bossRoom || null;
+    var spawn = built.spawn || { x: 8, y: 8 };
+    var portal = built.portal || null;
+    var props = built.props || [];
+    var enemySpawns = built.enemySpawns || [];
+
+    function tileIsFloor(tx, ty) {
+      if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) return false;
+      var t = built.tiles[ty][tx];
+      return t !== TILE_TYPES.WALL && t !== TILE_TYPES.HAZARD;
+    }
+
+    function isNearWallOrEdge(tx, ty) {
+      var adjWalls = 0;
+      if (!tileIsFloor(tx - 1, ty)) adjWalls++;
+      if (!tileIsFloor(tx + 1, ty)) adjWalls++;
+      if (!tileIsFloor(tx, ty - 1)) adjWalls++;
+      if (!tileIsFloor(tx, ty + 1)) adjWalls++;
+      // Hug walls/corners without stuffing 1-tile-wide choke points (adjWalls <= 2)
+      return adjWalls >= 1 && adjWalls <= 2;
+    }
+
+    function canPlaceAt(wx, wy, minCrateGap) {
+      var tx = Math.floor(wx);
+      var ty = Math.floor(wy);
+      if (!tileIsFloor(tx, ty)) return false;
+      // Keep clear of spawn and portal
+      if (Math.hypot(wx - spawn.x, wy - spawn.y) < 3.6) return false;
+      if (portal && Math.hypot(wx - portal.x, wy - portal.y) < 3.0) return false;
+      // Keep boss room interior & entry clear
+      if (br) {
+        if (wx >= br.x - 1.5 && wx <= br.x + br.w + 1.5 && wy >= br.y - 1.5 && wy <= br.y + br.h + 1.5) {
+          return false;
+        }
+      }
+      // Keep clear of solid props
+      for (var pi = 0; pi < props.length; pi++) {
+        var pr = props[pi];
+        var hw = (pr.halfW || 0.7) + 0.62;
+        var hh = (pr.halfH || 0.7) + 0.62;
+        if (Math.abs(wx - pr.x) < hw && Math.abs(wy - pr.y) < hh) return false;
+      }
+      // Keep clear of enemy spawn centers
+      for (var ki = 0; ki < enemySpawns.length; ki++) {
+        var es = enemySpawns[ki];
+        if (Math.hypot(wx - es.x, wy - es.y) < 1.15) return false;
+      }
+      // Keep clear of other crates/breakables
+      var gap = minCrateGap || 0.82;
+      for (var ci = 0; ci < built.crates.length; ci++) {
+        var c = built.crates[ci];
+        if (Math.hypot(wx - c.x, wy - c.y) < gap) return false;
+      }
+      return true;
+    }
+
+    // Gather candidate edge/corner tiles across the map
+    var edgeCandidates = [];
+    for (var y = 2; y < H - 2; y++) {
+      for (var x = 2; x < W - 2; x++) {
+        if (tileIsFloor(x, y) && isNearWallOrEdge(x, y)) {
+          edgeCandidates.push({ x: x + 0.5, y: y + 0.5 });
+        }
+      }
+    }
+
+    // Fisher-Yates shuffle with deterministic RNG
+    for (var i = edgeCandidates.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = edgeCandidates[i];
+      edgeCandidates[i] = edgeCandidates[j];
+      edgeCandidates[j] = tmp;
+    }
+
+    var targetAdditional = 28 + Math.min(8, lv * 2); // 30–36 new breakable props per zone
+    var added = 0;
+    var clusterOffsets = [
+      [0.86, 0.08], [-0.86, -0.08], [0.08, 0.86], [-0.08, -0.86],
+      [0.72, 0.68], [-0.72, 0.68], [0.72, -0.68], [-0.72, -0.68]
+    ];
+
+    for (var ci2 = 0; ci2 < edgeCandidates.length && added < targetAdditional; ci2++) {
+      var anchor = edgeCandidates[ci2];
+      // Space clusters nicely across the level (at least 4.2 tiles between cluster centers)
+      if (!canPlaceAt(anchor.x, anchor.y, 4.2)) continue;
+
+      var baseKind = palette[Math.floor(rng() * palette.length)];
+      var clusterSize = 2 + (rng() < 0.45 ? 1 : 0); // 2 or 3 breakables per cluster
+
+      // Place anchor prop
+      var scrapAmt = 3 + lv * 2 + Math.floor(rng() * (3 + lv));
+      built.crates.push(makeCrate(anchor.x, anchor.y, lv, {
+        kind: baseKind,
+        scrap: scrapAmt,
+        isBreakableProp: true,
+        rot: +(rng() * Math.PI * 2).toFixed(2)
+      }));
+      added++;
+
+      // Place 1–2 neighbor props in the same cluster
+      var placedNeighbors = 0;
+      for (var oi = 0; oi < clusterOffsets.length && placedNeighbors < clusterSize - 1 && added < targetAdditional; oi++) {
+        var offIdx = (oi + Math.floor(rng() * clusterOffsets.length)) % clusterOffsets.length;
+        var nx = +(anchor.x + clusterOffsets[offIdx][0]).toFixed(2);
+        var ny = +(anchor.y + clusterOffsets[offIdx][1]).toFixed(2);
+        if (!canPlaceAt(nx, ny, 0.78)) continue;
+        // Mix matching prop or complementary prop inside cluster
+        var nKind = (rng() < 0.65) ? baseKind : palette[Math.floor(rng() * palette.length)];
+        var nScrap = 3 + lv * 2 + Math.floor(rng() * (3 + lv));
+        built.crates.push(makeCrate(nx, ny, lv, {
+          kind: nKind,
+          scrap: nScrap,
+          isBreakableProp: true,
+          rot: +(rng() * Math.PI * 2).toFixed(2)
+        }));
+        placedNeighbors++;
+        added++;
+      }
+    }
+  }
+
   function createZoneMap(zoneId) {
     var zDef = ZONE_BY_ID[zoneId] || ZONES[0];
     var built;
@@ -13374,6 +13540,8 @@ button.skill-node.maxed:disabled {
     } else {
       built = buildSalvageYard();
     }
+
+    populateZoneDestructibles(built, zDef);
 
     var enemies = built.enemySpawns.map(function (sp) {
       return instantiateEnemy(sp.type, sp.x, sp.y, zDef.level, sp);
@@ -21633,14 +21801,106 @@ button.skill-node.maxed:disabled {
   // 7. CRATES, DROPS & DIABLO 3 / POE 2 LOOT BEAMS
   // ---------------------------------------------------------------------------
 
-  function createCrateMesh() {
+  function createCrateMesh(crateOrKind) {
+    var kind = 'parts_crate';
+    if (typeof crateOrKind === 'string' && crateOrKind) {
+      kind = crateOrKind;
+    } else if (crateOrKind && typeof crateOrKind === 'object' && crateOrKind.kind) {
+      kind = crateOrKind.kind;
+    }
+
     var group = new THREE.Group();
-    group.name = 'scrap_crate';
+    group.name = 'destructible_' + kind;
 
-    var woodMat = makeMat(0x8a5a32, { roughness: 0.85, metalness: 0.08 });
     var ironMat = makeMat(0x333a44, { metalness: 0.72, roughness: 0.42 });
-    var hazardMat = makeMat(0xf59e0b, { roughness: 0.5, metalness: 0.15 });
+    var darkSteelMat = makeMat(0x222831, { metalness: 0.78, roughness: 0.45 });
+    var hazardMat = makeMat(0xf59e0b, { roughness: 0.48, metalness: 0.18 });
 
+    if (kind === 'oil_drum') {
+      // Ribbed 55-gallon industrial motor-oil drum
+      var drumBodyMat = makeMat(0x9a2c24, { metalness: 0.55, roughness: 0.48 });
+      var bandMat = makeMat(0xeab308, { metalness: 0.25, roughness: 0.42 });
+      addMesh(group, new THREE.CylinderGeometry(0.28, 0.28, 0.78, 12), drumBodyMat, [0, 0.39, 0]);
+      // Reinforced steel rolling ribs
+      addMesh(group, new THREE.CylinderGeometry(0.298, 0.298, 0.055, 12), darkSteelMat, [0, 0.04, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.298, 0.298, 0.055, 12), darkSteelMat, [0, 0.74, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.295, 0.295, 0.04, 12), darkSteelMat, [0, 0.28, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.295, 0.295, 0.04, 12), darkSteelMat, [0, 0.52, 0]);
+      // Yellow hazard stripe + top bung cap
+      addMesh(group, new THREE.CylinderGeometry(0.286, 0.286, 0.14, 12), bandMat, [0, 0.40, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.05, 0.05, 0.05, 8), ironMat, [0.11, 0.79, 0.06]);
+      addMesh(group, new THREE.CylinderGeometry(0.03, 0.03, 0.04, 8), ironMat, [-0.1, 0.785, -0.07]);
+      return group;
+    }
+
+    if (kind === 'tire_stack') {
+      // Stacked weathered automotive tires with steel rim hubcap
+      var rubberMat = makeMat(0x1e2228, { metalness: 0.12, roughness: 0.88 });
+      var rimMat = makeMat(0x94a3b8, { metalness: 0.85, roughness: 0.28 });
+      // Bottom tire
+      addMesh(group, new THREE.TorusGeometry(0.24, 0.11, 8, 14), rubberMat, [0, 0.11, 0], [Math.PI / 2, 0, 0]);
+      // Middle tire (slightly offset)
+      addMesh(group, new THREE.TorusGeometry(0.235, 0.105, 8, 14), rubberMat, [0.03, 0.31, -0.02], [Math.PI / 2, 0.04, 0]);
+      // Top tire with chrome steel wheel hub
+      addMesh(group, new THREE.TorusGeometry(0.23, 0.10, 8, 14), rubberMat, [-0.02, 0.50, 0.02], [Math.PI / 2, -0.05, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.15, 0.15, 0.06, 10), rimMat, [-0.02, 0.51, 0.02]);
+      addMesh(group, new THREE.CylinderGeometry(0.05, 0.05, 0.09, 8), darkSteelMat, [-0.02, 0.52, 0.02]);
+      return group;
+    }
+
+    if (kind === 'battery_bank') {
+      // Heavy industrial automotive battery / arc-capacitor pack
+      var caseMat = makeMat(0x1f2937, { metalness: 0.35, roughness: 0.55 });
+      var capMat = makeMat(0x111827, { metalness: 0.45, roughness: 0.45 });
+      var redPostMat = makeMat(0xdc2626, { metalness: 0.4, roughness: 0.35 });
+      var copperMat = makeMat(0xd97706, { metalness: 0.82, roughness: 0.28 });
+      var glowMat = makeMat(0x38bdf8, { emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.2 });
+      addMesh(group, new THREE.BoxGeometry(0.58, 0.48, 0.42), caseMat, [0, 0.24, 0]);
+      addMesh(group, new THREE.BoxGeometry(0.62, 0.07, 0.46), capMat, [0, 0.50, 0]);
+      // Positive/Negative terminals
+      addMesh(group, new THREE.CylinderGeometry(0.045, 0.05, 0.10, 8), redPostMat, [-0.18, 0.56, 0.08]);
+      addMesh(group, new THREE.CylinderGeometry(0.032, 0.035, 0.08, 8), copperMat, [-0.18, 0.62, 0.08]);
+      addMesh(group, new THREE.CylinderGeometry(0.045, 0.05, 0.10, 8), darkSteelMat, [0.18, 0.56, 0.08]);
+      addMesh(group, new THREE.CylinderGeometry(0.032, 0.035, 0.08, 8), copperMat, [0.18, 0.62, 0.08]);
+      // Cyan charge indicator strip
+      addMesh(group, new THREE.BoxGeometry(0.42, 0.06, 0.435), glowMat, [0, 0.31, 0]);
+      addMesh(group, new THREE.BoxGeometry(0.60, 0.05, 0.44), ironMat, [0, 0.03, 0]);
+      return group;
+    }
+
+    if (kind === 'paint_drum') {
+      // Pressurized paint / chemical solvent canister
+      var canisterMat = makeMat(0x3b2c59, { metalness: 0.52, roughness: 0.42 });
+      var accentMat = makeMat(0xa855f7, { emissive: 0x7e22ce, emissiveIntensity: 0.45, roughness: 0.3 });
+      var tealMat = makeMat(0x14b8a6, { metalness: 0.35, roughness: 0.4 });
+      addMesh(group, new THREE.CylinderGeometry(0.24, 0.25, 0.72, 12), canisterMat, [0, 0.36, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.265, 0.265, 0.05, 12), darkSteelMat, [0, 0.03, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.265, 0.265, 0.05, 12), darkSteelMat, [0, 0.70, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.248, 0.248, 0.13, 12), accentMat, [0, 0.42, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.248, 0.248, 0.05, 12), tealMat, [0, 0.26, 0]);
+      // Top pressure valve & nozzle
+      addMesh(group, new THREE.CylinderGeometry(0.07, 0.08, 0.08, 8), ironMat, [0, 0.75, 0]);
+      addMesh(group, new THREE.TorusGeometry(0.08, 0.02, 6, 10), hazardMat, [0, 0.80, 0], [Math.PI / 2, 0, 0]);
+      return group;
+    }
+
+    if (kind === 'scrap_bin') {
+      // Open riveted steel salvage bin overflowing with gears & warm slag
+      var binMat = makeMat(0x3f4752, { metalness: 0.74, roughness: 0.52 });
+      var rustMat = makeMat(0x7c3a1d, { metalness: 0.55, roughness: 0.65 });
+      var gearGoldMat = makeMat(0xf59e0b, { metalness: 0.78, roughness: 0.32, emissive: 0x92400e, emissiveIntensity: 0.28 });
+      addMesh(group, new THREE.CylinderGeometry(0.32, 0.25, 0.50, 8), binMat, [0, 0.25, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.34, 0.34, 0.05, 8), darkSteelMat, [0, 0.49, 0]);
+      addMesh(group, new THREE.CylinderGeometry(0.27, 0.27, 0.05, 8), darkSteelMat, [0, 0.03, 0]);
+      // Overflowing scrap chunks & gears poking out the top
+      addMesh(group, new THREE.BoxGeometry(0.20, 0.16, 0.18), rustMat, [-0.08, 0.52, 0.05], [0.3, 0.4, 0.2]);
+      addMesh(group, new THREE.CylinderGeometry(0.11, 0.11, 0.05, 8), gearGoldMat, [0.10, 0.55, -0.04], [0.6, 0.2, 0.4]);
+      addMesh(group, new THREE.BoxGeometry(0.14, 0.22, 0.10), ironMat, [0.02, 0.56, 0.10], [-0.4, 0.5, 0.3]);
+      return group;
+    }
+
+    // Default: 'parts_crate' — riveted dark timber & forged-iron spare parts crate
+    var woodMat = makeMat(0x8a5a32, { roughness: 0.85, metalness: 0.08 });
     addMesh(group, new THREE.BoxGeometry(0.71, 0.71, 0.71), woodMat, [0, 0.375, 0]);
     var off = 0.335;
     var corners = [[-off, -off], [off, -off], [-off, off], [off, off]];
@@ -32034,7 +32294,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v2.2 — Multi-Select Bulk Scrap for Bag & Stash)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v2.3 — Themed Industrial Destructibles)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -32436,6 +32696,10 @@ button.skill-node.maxed:disabled {
         hp: c.hp,
         maxHp: c.maxHp,
         radius: typeof c.radius === 'number' ? c.radius : 0.45,
+        kind: c.kind || 'parts_crate',
+        scrap: typeof c.scrap === 'number' ? c.scrap : 15,
+        isBreakableProp: !!c.isBreakableProp,
+        rot: typeof c.rot === 'number' ? c.rot : 0,
         broken: false
       });
     }
@@ -32735,8 +32999,9 @@ button.skill-node.maxed:disabled {
     for (var j = 0; j < state.crates.length; j++) {
       var c = state.crates[j];
       if (!c.broken) {
-        var cm = Models3D.createCrateMesh();
+        var cm = Models3D.createCrateMesh(c);
         cm.position.set(c.x, 0, c.y);
+        if (typeof c.rot === 'number') cm.rotation.y = c.rot;
         three.scene.add(cm);
         three.crateMeshes[c.id] = cm;
       }
@@ -33057,6 +33322,10 @@ button.skill-node.maxed:disabled {
             hp: sc.hp,
             maxHp: sc.maxHp || sc.hp || 25,
             radius: typeof sc.radius === 'number' ? sc.radius : 0.45,
+            kind: sc.kind || 'parts_crate',
+            scrap: typeof sc.scrap === 'number' ? sc.scrap : 15,
+            isBreakableProp: !!sc.isBreakableProp,
+            rot: typeof sc.rot === 'number' ? sc.rot : 0,
             broken: false
           });
         }
@@ -33688,18 +33957,46 @@ button.skill-node.maxed:disabled {
     updateHud();
   }
 
+  var DESTRUCTIBLE_VFX_COLORS = {
+    parts_crate: 0xd97706,
+    oil_drum: 0xea580c,
+    tire_stack: 0x64748b,
+    battery_bank: 0x38bdf8,
+    paint_drum: 0xa855f7,
+    scrap_bin: 0xf59e0b
+  };
+
   function damageCrate(crate, dmg) {
     if (crate.broken) return;
     crate.hp -= dmg;
-    spawnParticles(crate.x, crate.y, 0xd97706, 5, 2.0, 0.32);
-    if (crate.hp <= 0) {
-      crate.broken = true;
-      Audio.playSfx('crate');
-      if (three.crateMeshes[crate.id]) {
-        three.scene.remove(three.crateMeshes[crate.id]);
-        delete three.crateMeshes[crate.id];
+    var pCol = DESTRUCTIBLE_VFX_COLORS[crate.kind] || 0xd97706;
+    spawnParticles(crate.x, crate.y, pCol, 5, 2.2, 0.34);
+    if (crate.hp > 0) {
+      // Subtle wobble feedback on partial hit
+      var cm = three.crateMeshes[crate.id];
+      if (cm) cm.rotation.z = (Math.random() - 0.5) * 0.22;
+      return;
+    }
+    crate.broken = true;
+    Audio.playSfx('crate');
+    spawnParticles(crate.x, crate.y, pCol, 12, 3.4, 0.45);
+    spawnParticles(crate.x, crate.y, 0xfbbf24, 5, 2.6, 0.36);
+    if (three.crateMeshes[crate.id]) {
+      three.scene.remove(three.crateMeshes[crate.id]);
+      delete three.crateMeshes[crate.id];
+    }
+    var scrapAmt = crate.scrap || (crate.isBreakableProp ? 6 : 15);
+    spawnDrop('scrap', crate.x, crate.y, scrapAmt);
+
+    if (crate.isBreakableProp) {
+      // Zelda-style small breakable: frequent scrap, occasional small health orb, rare bonus gear
+      var roll = Math.random();
+      if (roll < 0.045) {
+        spawnDrop('item', crate.x + 0.24, crate.y, Sys.rollRandomLoot(state.map.level || 1, 'crate'));
+      } else if (roll < 0.145) {
+        spawnDrop('health', crate.x - 0.18, crate.y, 18);
       }
-      spawnDrop('scrap', crate.x, crate.y, crate.scrap || 15);
+    } else {
       var crateChance = Sys.getDropChance ? Sys.getDropChance('crate') : 0.28;
       if (Math.random() < crateChance) {
         spawnDrop('item', crate.x + 0.28, crate.y, Sys.rollRandomLoot(state.map.level || 1, 'crate'));
@@ -34125,6 +34422,13 @@ button.skill-node.maxed:disabled {
       p.dashTimer -= dt;
       p.vx = p.dashDx * speed * 2.75;
       p.vy = p.dashDy * speed * 2.75;
+      // v2.3: Rolling/dashing through breakables shatters them on contact
+      for (var dci = 0; dci < state.crates.length; dci++) {
+        var dcr = state.crates[dci];
+        if (!dcr.broken && Sys.dist(p.x, p.y, dcr.x, dcr.y) <= 0.95) {
+          damageCrate(dcr, 999);
+        }
+      }
     } else {
       p.vx = ix * speed;
       p.vy = iy * speed;
@@ -36657,7 +36961,15 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v2.2 — Multi-Select Bulk Scrap (Bag &amp; Stash)</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v2.3 — Themed Industrial Destructibles</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>6 Breakable Industrial Props:</strong> Populated all 5 combat zones with 30+ clusters of smashable Oil Drums, Tire Stacks, Car Battery Banks, Pressurized Paint Canisters, Overflowing Scrap Bins, and Spare Parts Crates.</li>' +
+          '<li><strong>Smash for Scrap:</strong> Break props with any weapon, skill, projectile, or by <strong>Dashing / Rolling</strong> right through them for small Zelda-style Scrap payouts, kind-matched shatter sparks, and occasional health/gear drops.</li>' +
+          '<li><strong>Zone Persistence:</strong> Broken destructibles and remaining clusters stay saved cleanly across mid-zone checkpoints.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-card">' +
+        '<h4><span>v2.2 — Multi-Select Bulk Scrap (Bag &amp; Stash)</span></h4>' +
         '<ul>' +
           '<li><strong>Multi-Select Bulk Scrap</strong>: Added a <strong>☑ Bulk Scrap</strong> toggle to the Inventory Bag (<em>Weapons</em>, <em>Apparel</em>, <em>All Bag</em>) and <em>Garage Tool Stash</em>. Tap items to mark them, view the live total scrap payout, use <strong>Select All Shown</strong> or <strong>Clear</strong>, and scrap everything selected in one tap—while keeping <strong>Auto-Salvage Low</strong> right beside it for fast mid-run clearing.</li>' +
           '<li><strong>Direct Stash Salvage</strong>: Added a single-item scrap button directly in the Stash Inspector so you no longer need to move items to your bag before scrapping.</li>' +
@@ -37830,12 +38142,12 @@ button.skill-node.maxed:disabled {
     requestAnimationFrame(loop);
 })();
 </script>
-  <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
-  </script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
