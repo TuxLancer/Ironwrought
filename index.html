@@ -3395,6 +3395,122 @@ button.skill-node.maxed:disabled {
     .zone-card.paint { border-color: #a855f7; }
     .zone-card.proving { border-color: #ef4444; }
     
+    
+    /* v2.2 — Multi-Select Bulk Scrap (Bag & Stash) */
+    .bag-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-bulk-toggle {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: #f8fafc;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-bulk-toggle.active {
+      background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+      border-color: #fca5a5;
+      color: #fef2f2;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+    .bulk-scrap-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.38), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid rgba(248, 113, 113, 0.55);
+    }
+    .bulk-scrap-summary {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef08a;
+    }
+    .bulk-scrap-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bulk-check {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 6px;
+      border: 2px solid #64748b;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      margin-right: 4px;
+    }
+    .bulk-check.checked {
+      border-color: #fca5a5;
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+    .skyrim-item-row.bulk-selectable {
+      cursor: pointer;
+    }
+    .skyrim-item-row.bulk-selected {
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.32), rgba(15, 23, 42, 0.92)) !important;
+      box-shadow: inset 0 0 0 1.5px rgba(248, 113, 113, 0.78);
+    }
+    .bulk-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.78);
+      white-space: nowrap;
+    }
+    .bulk-pill.marked {
+      border-color: #fca5a5;
+      color: #fef2f2;
+      background: rgba(185, 28, 28, 0.65);
+    }
+    .bag-slot.bulk-selected {
+      box-shadow: 0 0 0 2px #ef4444, inset 0 0 14px rgba(239, 68, 68, 0.45) !important;
+      background: rgba(127, 29, 29, 0.35);
+    }
+    .bag-slot-check {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #94a3b8;
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .bag-slot-check.checked {
+      border-color: #fca5a5;
+      background: #dc2626;
+    }
+
     /* v2.1.1 — Campaign Act Dispatch & Roadmap Cards */
     .act-list {
       display: flex;
@@ -3827,9 +3943,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🔊 MUSIC</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v2.1.4</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v2.2</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v2.1.4</div>
+    <div id="menu-version" class="menu-version-tag">v2.2</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -31918,7 +32034,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v2.1.4 — Mobile Thumbstick Ergonomics & iPhone Safe-Area Polish)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v2.2 — Multi-Select Bulk Scrap for Bag & Stash)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -32011,6 +32127,8 @@ button.skill-node.maxed:disabled {
     wbSelectedSlot: 'weapon', // 'weapon' | 'head'|'shirt'|'pants'|'belt'|'boots'|'gloves'
     selectedItemRef: null, // { source: 'bag'|'equip'|'stash'|'weapon', key: indexOrSlot }
     compareBagIndex: null,
+    bulkScrapMode: false,
+    bulkScrapSelected: [], // array of integer indices into active source (inventory or stash)
     exploredFog: null,
     minimapExplored: null,
     minimapFogW: 64,
@@ -35377,6 +35495,8 @@ button.skill-node.maxed:disabled {
     state.paused = (name === 'pause');
     state.selectedItemRef = null;
     state.compareBagIndex = null;
+    state.bulkScrapMode = false;
+    state.bulkScrapSelected = [];
     state.autoInteractTarget = null;
     if (name === 'zones') {
       state.selectedAct = null;
@@ -35404,6 +35524,8 @@ button.skill-node.maxed:disabled {
     state.modalOpen = null;
     state.paused = false;
     state.compareBagIndex = null;
+    state.bulkScrapMode = false;
+    state.bulkScrapSelected = [];
     if (dom.modalSubtitle) dom.modalSubtitle.style.display = 'none';
     if (dom.modalBox) {
       dom.modalBox.classList.remove('modal-quest-npc');
@@ -35459,7 +35581,9 @@ button.skill-node.maxed:disabled {
     } else if (ref.source === 'equip') {
       btns += '<button class="btn-slate btn-sm" data-act="unequip-slot" data-key="' + ref.key + '">UNEQUIP TO BAG</button>';
     } else if (ref.source === 'stash') {
+      var stSellVal = getItemSellPrice(item);
       btns += '<button class="btn-blue btn-sm" data-act="to-bag" data-key="' + ref.key + '">TAKE TO BAG</button>';
+      btns += '<button class="btn-red btn-sm" data-act="salvage-stash" data-key="' + ref.key + '" title="Scrap for +' + stSellVal + ' Scrap">⚙ +' + stSellVal + '</button>';
     } else if (ref.source === 'weapon') {
       btns += '<button class="btn-amber btn-sm" data-act="select-weapon" data-key="' + ref.key + '">SET ACTIVE TOOL</button>';
     }
@@ -35580,8 +35704,12 @@ button.skill-node.maxed:disabled {
       var affLinesHtml = (item.affixes && item.affixes.length)
         ? '<div class="skyrim-item-affixes">' + renderAffixLinesHtml(item.affixes) + '</div>'
         : '';
-      out += '<div class="skyrim-item-row ' + (sel ? 'selected' : '') + '" style="border-color:' + col + '" data-inspect="bag" data-key="' + idx + '">' +
+      var isBulk = !!state.bulkScrapMode;
+      var isBulkChecked = isBulk && state.bulkScrapSelected.indexOf(idx) !== -1;
+      var sellVal = getItemSellPrice(item);
+      out += '<div class="skyrim-item-row ' + (sel && !isBulk ? 'selected ' : '') + (isBulk ? 'bulk-selectable ' : '') + (isBulkChecked ? 'bulk-selected' : '') + '" style="border-color:' + col + '" ' + (isBulk ? ('data-bulk-toggle="' + idx + '"') : ('data-inspect="bag" data-key="' + idx + '"')) + '>' +
         '<div class="skyrim-item-left">' +
+          (isBulk ? ('<div class="bulk-check ' + (isBulkChecked ? 'checked' : '') + '">' + (isBulkChecked ? '✓' : '') + '</div>') : '') +
           '<div class="skyrim-item-icon" style="border-color:' + col + '"><img src="' + getIconDataUrl(item.iconKey, item.toolKey || item.slot) + '" alt="" /></div>' +
           '<div class="skyrim-item-meta">' +
             '<div class="skyrim-item-name" style="color:' + col + '">' + item.name + ' ' + buildComparisonBadgeHtml(item) + '</div>' +
@@ -35590,7 +35718,11 @@ button.skill-node.maxed:disabled {
           '</div>' +
         '</div>' +
         (function () {
-          var sellVal = getItemSellPrice(item);
+          if (isBulk) {
+            return '<div class="skyrim-item-actions">' +
+              '<span class="bulk-pill ' + (isBulkChecked ? 'marked' : '') + '">' + (isBulkChecked ? ('✓ ⚙ +' + sellVal) : ('⚙ +' + sellVal)) + '</span>' +
+            '</div>';
+          }
           if (isWpn) {
             return '<div class="skyrim-item-actions-stacked">' +
               '<div class="skyrim-action-row">' +
@@ -35644,11 +35776,44 @@ button.skill-node.maxed:disabled {
       (state.mode === 'garage' ? '<button class="arpg-tab ' + (state.modalTab === 'stash' ? 'active' : '') + '" data-tab="stash">🧰 Stash (' + state.progress.stash.length + '/' + Sys.MAX_STASH_SLOTS + ')</button>' : '') +
     '</div>';
 
-    // Persistent Bag Toolbar with Auto-Salvage Low Rarity button (always accessible, even in combat zones!)
+    var canBulkHere = (state.modalTab === 'weapons' || state.modalTab === 'apparel' || state.modalTab === 'all' || state.modalTab === 'stash');
+    var bulkListArr = (state.modalTab === 'stash') ? (state.progress.stash || []) : inv;
+    if (!canBulkHere && state.bulkScrapMode) {
+      state.bulkScrapMode = false;
+      state.bulkScrapSelected = [];
+    }
+    // Prune any out-of-range indices cleanly
+    var validSel = [];
+    var bulkTotalScrap = 0;
+    for (var bs = 0; bs < (state.bulkScrapSelected || []).length; bs++) {
+      var bIdx = state.bulkScrapSelected[bs];
+      if (bIdx >= 0 && bIdx < bulkListArr.length && bulkListArr[bIdx] && validSel.indexOf(bIdx) === -1) {
+        validSel.push(bIdx);
+        bulkTotalScrap += getItemSellPrice(bulkListArr[bIdx]);
+      }
+    }
+    state.bulkScrapSelected = validSel;
+
+    // Persistent Bag Toolbar with Auto-Salvage Low Rarity & Multi-Select Bulk Scrap
     out += '<div class="bag-toolbar">' +
-      '<span class="bag-toolbar-info">🎒 Bag Capacity: ' + inv.length + ' / ' + Sys.MAX_BAG_SLOTS + ' • ⚙ ' + state.progress.scrap + ' Scrap</span>' +
-      '<button class="btn-auto-salvage" data-auto-salvage="uncommon" ' + (lowRarityCount > 0 ? '' : 'disabled') + '>♻️ Auto-Salvage Low Rarity' + (lowRarityCount > 0 ? (' (' + lowRarityCount + ')') : '') + '</button>' +
+      '<span class="bag-toolbar-info">🎒 Bag: ' + inv.length + '/' + Sys.MAX_BAG_SLOTS + ' • ⚙ ' + state.progress.scrap + ' Scrap</span>' +
+      '<div class="bag-toolbar-actions">' +
+        (canBulkHere ? ('<button class="btn-bulk-toggle ' + (state.bulkScrapMode ? 'active' : '') + '" data-bulk-act="toggle" ' + (bulkListArr.length > 0 ? '' : 'disabled') + '>' + (state.bulkScrapMode ? '✕ Exit Bulk Scrap' : '☑ Bulk Scrap') + '</button>') : '') +
+        '<button class="btn-auto-salvage" data-auto-salvage="uncommon" ' + (lowRarityCount > 0 ? '' : 'disabled') + '>♻️ Auto-Salvage Low' + (lowRarityCount > 0 ? (' (' + lowRarityCount + ')') : '') + '</button>' +
+      '</div>' +
     '</div>';
+
+    if (canBulkHere && state.bulkScrapMode) {
+      var selCount = validSel.length;
+      out += '<div class="bulk-scrap-bar">' +
+        '<div class="bulk-scrap-summary">☑ Selected: ' + selCount + ' item' + (selCount === 1 ? '' : 's') + ' • Total: ⚙ +' + bulkTotalScrap + ' Scrap</div>' +
+        '<div class="bulk-scrap-btns">' +
+          '<button class="btn-slate btn-sm" data-bulk-act="select-all">Select All Shown</button>' +
+          (selCount > 0 ? '<button class="btn-slate btn-sm" data-bulk-act="clear">Clear</button>' : '') +
+          '<button class="btn-red btn-sm" data-bulk-act="confirm" ' + (selCount > 0 ? '' : 'disabled') + '>⚙ Scrap Selected (' + selCount + ') +' + bulkTotalScrap + '</button>' +
+        '</div>' +
+      '</div>';
+    }
 
     if (state.modalTab === 'equipped') {
       var slotsHtml = Sys.GEAR_SLOT_ORDER.map(function (slotKey) {
@@ -35737,7 +35902,10 @@ button.skill-node.maxed:disabled {
         var sItem = state.progress.stash[s];
         var sSel = state.selectedItemRef && state.selectedItemRef.source === 'stash' && state.selectedItemRef.key === s;
         if (sItem) {
-          stHtml += '<div class="bag-slot filled ' + (sSel ? 'selected' : '') + '" style="border-color:' + (sItem.color || '#cbd5e1') + '" data-inspect="stash" data-key="' + s + '">' +
+          var sBulk = !!state.bulkScrapMode;
+          var sBulkChecked = sBulk && state.bulkScrapSelected.indexOf(s) !== -1;
+          stHtml += '<div class="bag-slot filled ' + (sSel && !sBulk ? 'selected ' : '') + (sBulkChecked ? 'bulk-selected' : '') + '" style="border-color:' + (sItem.color || '#cbd5e1') + '" ' + (sBulk ? ('data-bulk-toggle="' + s + '"') : ('data-inspect="stash" data-key="' + s + '"')) + '>' +
+            (sBulk ? ('<span class="bag-slot-check ' + (sBulkChecked ? 'checked' : '') + '">' + (sBulkChecked ? '✓' : '') + '</span>') : '') +
             '<img src="' + getIconDataUrl(sItem.iconKey, sItem.toolKey || sItem.slot) + '" alt="" />' +
             '<span class="bag-slot-tag">L' + (sItem.level || 1) + '</span>' +
           '</div>';
@@ -36489,7 +36657,14 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v2.1.4 — Mobile Thumbstick Ergonomics &amp; Safe-Area Polish</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v2.2 — Multi-Select Bulk Scrap (Bag &amp; Stash)</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Multi-Select Bulk Scrap</strong>: Added a <strong>☑ Bulk Scrap</strong> toggle to the Inventory Bag (<em>Weapons</em>, <em>Apparel</em>, <em>All Bag</em>) and <em>Garage Tool Stash</em>. Tap items to mark them, view the live total scrap payout, use <strong>Select All Shown</strong> or <strong>Clear</strong>, and scrap everything selected in one tap—while keeping <strong>Auto-Salvage Low</strong> right beside it for fast mid-run clearing.</li>' +
+          '<li><strong>Direct Stash Salvage</strong>: Added a single-item scrap button directly in the Stash Inspector so you no longer need to move items to your bag before scrapping.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v2.1.4 — Mobile Thumbstick Ergonomics &amp; Safe-Area Polish</span></h4>' +
         '<ul>' +
           '<li><strong>Larger, Edge-Safe Thumbstick</strong>: Scaled the on-screen virtual joystick up by ~22% (<code>138×138px</code> zone, <code>106px</code> base, <code>44px</code> knob, <code>52px</code> travel) and inset it cleanly from the left and bottom edges with iPhone safe-area padding so edge-swipes no longer interrupt play.</li>' +
           '<li><strong>Right Cluster Safe-Area Alignment</strong>: Added iPhone safe-area right/bottom padding to the action buttons for comfortable landscape &amp; portrait play.</li>' +
@@ -37082,11 +37257,103 @@ button.skill-node.maxed:disabled {
 
     var tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) {
-      state.modalTab = tabBtn.getAttribute('data-tab');
+      var prevTab = state.modalTab;
+      var nextTab = tabBtn.getAttribute('data-tab');
+      state.modalTab = nextTab;
       state.selectedItemRef = null;
       state.compareBagIndex = null;
+      // Clear selection when leaving bag<->stash or entering equipped tab
+      if (nextTab === 'equipped' || (prevTab === 'stash') !== (nextTab === 'stash')) {
+        state.bulkScrapSelected = [];
+        if (nextTab === 'equipped') state.bulkScrapMode = false;
+      }
       Audio.playSfx('ui');
       renderModalContent();
+      return;
+    }
+
+    // 4b. Multi-Select Bulk Scrap controls (Bag & Stash)
+    var bulkActBtn = e.target.closest('[data-bulk-act]');
+    if (bulkActBtn) {
+      if (bulkActBtn.disabled) return;
+      var bAct = bulkActBtn.getAttribute('data-bulk-act');
+      var isStashTab = (state.modalTab === 'stash');
+      var srcArr = isStashTab ? (state.progress.stash || []) : (state.progress.inventory || []);
+      if (bAct === 'toggle') {
+        state.bulkScrapMode = !state.bulkScrapMode;
+        state.bulkScrapSelected = [];
+        state.compareBagIndex = null;
+        Audio.playSfx('ui');
+        renderModalContent();
+        return;
+      } else if (bAct === 'clear') {
+        state.bulkScrapSelected = [];
+        Audio.playSfx('ui');
+        renderModalContent();
+        return;
+      } else if (bAct === 'select-all') {
+        var toSelect = [];
+        for (var si = 0; si < srcArr.length; si++) {
+          var sIt = srcArr[si];
+          if (!sIt) continue;
+          if (!isStashTab) {
+            if (state.modalTab === 'weapons' && !isBagWeapon(sIt)) continue;
+            if (state.modalTab === 'apparel' && isBagWeapon(sIt)) continue;
+          }
+          toSelect.push(si);
+        }
+        state.bulkScrapSelected = toSelect;
+        Audio.playSfx('ui');
+        renderModalContent();
+        return;
+      } else if (bAct === 'confirm') {
+        var uniqueIdxs = [];
+        for (var ui = 0; ui < state.bulkScrapSelected.length; ui++) {
+          var idxVal = state.bulkScrapSelected[ui];
+          if (idxVal >= 0 && idxVal < srcArr.length && srcArr[idxVal] && uniqueIdxs.indexOf(idxVal) === -1) {
+            uniqueIdxs.push(idxVal);
+          }
+        }
+        // Sort descending so splicing never shifts earlier indices
+        uniqueIdxs.sort(function (a, b) { return b - a; });
+        var scrappedCount = 0;
+        var scrappedTotal = 0;
+        for (var di = 0; di < uniqueIdxs.length; di++) {
+          var rmIdx = uniqueIdxs[di];
+          var rmItem = srcArr[rmIdx];
+          if (!rmItem) continue;
+          scrappedTotal += getItemSellPrice(rmItem);
+          srcArr.splice(rmIdx, 1);
+          scrappedCount++;
+        }
+        if (scrappedCount > 0) {
+          state.progress.scrap = (state.progress.scrap || 0) + scrappedTotal;
+          state.bulkScrapSelected = [];
+          state.selectedItemRef = null;
+          state.compareBagIndex = null;
+          if (srcArr.length === 0) state.bulkScrapMode = false;
+          Audio.playSfx('crate');
+          Sys.saveProgress(state.progress);
+          triggerAutoSave(true);
+          updateHud();
+          showToast('⚙ Bulk Scrapped ' + scrappedCount + ' item' + (scrappedCount === 1 ? '' : 's') + ' for +' + scrappedTotal + ' Scrap!', '#fbbf24');
+          renderModalContent();
+        }
+        return;
+      }
+    }
+
+    var bulkToggleEl = e.target.closest('[data-bulk-toggle]');
+    if (bulkToggleEl && state.bulkScrapMode) {
+      var tIdx = parseInt(bulkToggleEl.getAttribute('data-bulk-toggle'), 10);
+      if (!isNaN(tIdx)) {
+        var pos = state.bulkScrapSelected.indexOf(tIdx);
+        if (pos === -1) state.bulkScrapSelected.push(tIdx);
+        else state.bulkScrapSelected.splice(pos, 1);
+        state.selectedItemRef = { source: (state.modalTab === 'stash' ? 'stash' : 'bag'), key: tIdx };
+        Audio.playSfx('ui');
+        renderModalContent();
+      }
       return;
     }
 
@@ -37143,6 +37410,18 @@ button.skill-node.maxed:disabled {
         state.selectedItemRef = null;
         state.compareBagIndex = null;
         if (gained > 0) showToast('Salvaged for +' + gained + ' Scrap!', '#fbbf24');
+      } else if (act === 'salvage-stash') {
+        var stIdx = parseInt(aKey, 10);
+        var stArr = state.progress.stash || [];
+        var stIt = stArr[stIdx];
+        if (stIt) {
+          var stGain = getItemSellPrice(stIt);
+          stArr.splice(stIdx, 1);
+          state.progress.scrap = (state.progress.scrap || 0) + stGain;
+          state.selectedItemRef = null;
+          Audio.playSfx('crate');
+          showToast('Salvaged from Stash for +' + stGain + ' Scrap!', '#fbbf24');
+        }
       } else if (act === 'to-stash') {
         var okS = Sys.moveBagToStash(state.progress, parseInt(aKey, 10));
         if (!okS) showToast('Stash is full!', '#ef4444');
