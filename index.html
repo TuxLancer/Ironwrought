@@ -3827,9 +3827,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🔊 MUSIC</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v2.1.2</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v2.1.3</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v2.1.2</div>
+    <div id="menu-version" class="menu-version-tag">v2.1.3</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -18877,7 +18877,9 @@ button.skill-node.maxed:disabled {
     var group = new THREE.Group();
     group.name = isSkill ? 'vfx_flame_nova' : 'vfx_fire_cone';
     applyOrigin(group, origin);
-    group.rotation.y = dirAngle || 0;
+    // Fire cone extends along local +Z; rotating +Z by (PI/2 - dirAngle) around +Y
+    // maps (0,0,1) -> (cos(dirAngle), 0, sin(dirAngle)), matching exact player/boss aim!
+    group.rotation.y = (Math.PI * 0.5) - (dirAngle || 0);
 
     var r = range > 0 ? range : (isSkill ? 3.2 : 3.6);
     var elapsed = 0;
@@ -18983,9 +18985,9 @@ button.skill-node.maxed:disabled {
         });
       }
     } else {
-      // Multi-layered translucent glowing 3D flame cone along +Z
+      // Multi-layered translucent glowing 3D flame cone along +Z (origin is already at torch height ~0.9)
       var conePivot = new THREE.Group();
-      conePivot.position.set(0, 0.85, 0.38);
+      conePivot.position.set(0, 0.06, 0.16);
       group.add(conePivot);
 
       var mouthR = r * 0.36;
@@ -19023,7 +19025,7 @@ button.skill-node.maxed:disabled {
         group,
         new THREE.RingGeometry(0.01, mouthR * 1.15, 22),
         groundMat,
-        [0, 0.04, r * 0.52],
+        [0, -0.82, r * 0.52],
         [-Math.PI / 2, 0, 0],
         [0.85, 1.25, 1.0],
         true
@@ -31916,7 +31918,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v2.1.2 — Interaction Reliability & Click-to-Interact Fixes)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v2.1.3 — Torch Aim & NPC Modal Interaction Fixes)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -34202,15 +34204,16 @@ button.skill-node.maxed:disabled {
       var target = candidates[c].target;
       var hw = st.halfW || 0.55;
       var hh = st.halfH || 0.55;
-      var hitRadiusPx = Math.max(66, Math.min(115, 58 + Math.max(hw, hh) * 26));
+      var hitRadiusPx = Math.max(76, Math.min(128, 66 + Math.max(hw, hh) * 28));
       var samplePts = [
         [st.x, st.y, 0.45],
-        [st.x, st.y, 1.15],
-        [st.x, st.y, 2.25],
-        [st.x - hw * 0.72, st.y, 0.9],
-        [st.x + hw * 0.72, st.y, 0.9],
-        [st.x, st.y - hh * 0.72, 0.9],
-        [st.x, st.y + hh * 0.72, 0.9]
+        [st.x, st.y, 1.2],
+        [st.x, st.y, 2.2],
+        [st.x, st.y, 3.05],
+        [st.x - hw * 0.75, st.y, 1.0],
+        [st.x + hw * 0.75, st.y, 1.0],
+        [st.x, st.y - hh * 0.75, 1.0],
+        [st.x, st.y + hh * 0.75, 1.0]
       ];
       var minD = Infinity;
       for (var s = 0; s < samplePts.length; s++) {
@@ -34231,21 +34234,46 @@ button.skill-node.maxed:disabled {
     if (state.modalOpen || state.storyOpen || state.mode === 'menu' || !state.player) return false;
     var hitSt = findClickedInteractable(clientX, clientY);
     if (!hitSt) return false;
-    var edgeD = getStationEdgeDist(state.player.x, state.player.y, hitSt);
-    if (edgeD <= 3.8 || (state.nearbyStation && state.nearbyStation.id === hitSt.id)) {
+    var p = state.player;
+    // Face the clicked NPC or station cleanly
+    var fdx = hitSt.x - p.x;
+    var fdy = hitSt.y - p.y;
+    var flen = Math.hypot(fdx, fdy);
+    if (flen > 0.05) {
+      p.facingX = fdx / flen;
+      p.facingY = fdy / flen;
+      p.facingAngle = Math.atan2(p.facingY, p.facingX);
+    }
+    if (state.mode === 'garage') {
+      // In the peaceful Garage Hub, tapping any NPC or station opens it immediately from anywhere!
       state.autoInteractTarget = null;
       triggerInteract(hitSt);
-    } else if (state.mode === 'garage') {
-      state.autoInteractTarget = hitSt;
-      Audio.playSfx('ui');
-    } else if (hitSt.id === 'extract_portal' && edgeD <= 4.2) {
-      triggerInteract(hitSt);
+      return true;
     }
-    return true;
+    var edgeD = getStationEdgeDist(p.x, p.y, hitSt);
+    if (hitSt.id === 'extract_portal' && edgeD <= 4.8) {
+      triggerInteract(hitSt);
+      return true;
+    }
+    return false;
   }
 
   function triggerInteract(explicitStation) {
     var st = explicitStation || state.nearbyStation;
+    if (!st && state.mode === 'garage' && state.player && state.map && state.map.interactables) {
+      // Generous fallback reach (4.0 tiles) when pressing E or tapping USE near an NPC/station
+      var bestFb = null;
+      var bestFbDist = 4.0;
+      for (var i = 0; i < state.map.interactables.length; i++) {
+        var cand = state.map.interactables[i];
+        var ed = getStationEdgeDist(state.player.x, state.player.y, cand);
+        if (ed <= bestFbDist) {
+          bestFbDist = ed;
+          bestFb = cand;
+        }
+      }
+      st = bestFb;
+    }
     if (!st) return;
     state.autoInteractTarget = null;
     Audio.playSfx('ui');
@@ -35367,6 +35395,7 @@ button.skill-node.maxed:disabled {
     else if (name === 'stash') state.modalTab = 'stash';
     else if (name === 'dealer') { state.dealerTab = 'buy'; state.rickBanterIdx = (state.rickBanterIdx || 0) + 1; ensureDealerStock(false); }
     else if (name === 'workbench') { state.wbTab = 'craft'; if (!getWorkbenchSelectedItem()) state.wbSelectedSlot = 'weapon'; }
+    state.modalOpenedAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
     dom.modalOverlay.classList.add('open');
     renderModalContent();
   }
@@ -36460,7 +36489,15 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v2.1.2 — Interaction Reliability &amp; Click-to-Interact Fixes</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v2.1.3 — Torch Aim &amp; NPC Interaction Menu Fixes</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Oxy-Acetylene Torch Direction Fix</strong>: Corrected the 3D flame cone orientation (<code>PI/2 - aimAngle</code>) and nozzle height so the torch jet fires straight out of the weapon in the exact direction the Mechanic is facing and damaging enemies.</li>' +
+          '<li><strong>NPC &amp; Station Menu Ghost-Close Fix</strong>: Fixed a touch/pointer race condition where tapping an NPC or the <code>USE</code> button could open a menu on <code>pointerdown</code> and immediately close it on the following backdrop <code>click</code> unless the NPC was centered on screen.</li>' +
+          '<li><strong>Instant Garage Hub Tap-to-Interact</strong>: Tapping Chief Hank, Slick Rick (or their floating <code>!</code>/<code>?</code>/<code>$</code> icons or tool truck), or any Garage station now opens its menu immediately without getting snagged on props.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v2.1.2 — Interaction Reliability &amp; Click-to-Interact Fixes</span></h4>' +
         '<ul>' +
           '<li><strong>360° Edge-Distance Nearest Station Detection</strong>: Replaced center-only first-match checks with bounding-box edge distance and nearest-target selection, fixing cases where wide stations (Workbench, Service Bay Door, Tool Chest) or neighboring stations (Shop Sink vs. Tool Chest) failed to trigger from certain angles.</li>' +
           '<li><strong>Direct Click &amp; Tap-to-Interact</strong>: Clicking or tapping directly on Chief Hank, Slick Rick (or the SLACK-OFF Tool Truck), any Garage station, floating nameplate, or the Extraction Portal now opens immediately when nearby or smoothly walks you to the station and opens it automatically.</li>' +
@@ -37315,7 +37352,10 @@ button.skill-node.maxed:disabled {
     }
     dom.modalClose.addEventListener('click', closeModal);
     dom.modalOverlay.addEventListener('click', function (e) {
-      if (e.target === dom.modalOverlay) closeModal();
+      if (e.target !== dom.modalOverlay) return;
+      var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (nowMs - (state.modalOpenedAt || 0) < 350) return;
+      closeModal();
     });
     dom.modalBody.addEventListener('click', handleModalClick);
     if (dom.storyNextBtn) dom.storyNextBtn.addEventListener('click', advanceStorySlide);
@@ -37405,7 +37445,10 @@ button.skill-node.maxed:disabled {
         if (e.button !== undefined && e.button !== 0) return;
         if (state.mode === 'menu' || state.modalOpen || state.storyOpen) return;
         ensureAudio(false);
-        handleWorldInteractClick(e.clientX, e.clientY);
+        if (handleWorldInteractClick(e.clientX, e.clientY)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
       });
     }
 
