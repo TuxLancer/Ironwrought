@@ -4076,16 +4076,921 @@ button.skill-node.maxed:disabled {
       }
     }
 
+  
+    /* =====================================================================
+       v4.0.5 FORGED INDUSTRIAL MODAL UI OVERHAUL
+       Chamfered gunmetal-steel chassis, inline SVG rivets & corner brackets,
+       brushed-metal/scratched-paint procedural texture, cool teal shadow
+       edges, molten amber highlights, heavy-shutter animations, and zero
+       generic rounded web-app popups.
+       ===================================================================== */
+    @keyframes ironShutterIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-18px) scaleY(0.92) scaleX(0.985);
+        filter: brightness(1.35) contrast(1.1);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(2px) scaleY(1.006) scaleX(1);
+        filter: brightness(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1) scaleX(1);
+        filter: brightness(1);
+      }
+    }
+    @keyframes ironShutterOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-14px) scaleY(0.93);
+      }
+    }
+
+    #modal-overlay {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(15, 59, 70, 0.24) 0%, rgba(4, 7, 11, 0.88) 72%, rgba(2, 4, 7, 0.96) 100%) !important;
+      backdrop-filter: blur(4px) saturate(0.85);
+      -webkit-backdrop-filter: blur(4px) saturate(0.85);
+    }
+
+    #modal-overlay.open .modal-box {
+      animation: ironShutterIn 175ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    }
+    #modal-overlay.closing {
+      display: flex !important;
+      pointer-events: none;
+    }
+    #modal-overlay.closing .modal-box {
+      animation: ironShutterOut 130ms cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    /* Main Forged Steel Chassis */
+    #modal-overlay .modal-box {
+      position: relative;
+      border-radius: 0 !important;
+      clip-path: polygon(
+        16px 0, calc(100% - 16px) 0,
+        100% 16px, 100% calc(100% - 16px),
+        calc(100% - 16px) 100%, 16px 100%,
+        0 calc(100% - 16px), 0 16px
+      );
+      border: 2px solid #475569 !important;
+      background-color: #0d1219 !important;
+      /* Layered procedural brushed-metal + diagonal paint-scratch SVG texture over charcoal-slate + cool teal edge shadows */
+      background-image:
+        linear-gradient(180deg, rgba(245, 158, 11, 0.10) 0%, rgba(15, 23, 34, 0.0) 64px),
+        radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.09) 0%, transparent 55%),
+        radial-gradient(ellipse at 0% 100%, rgba(20, 184, 166, 0.14) 0%, transparent 48%),
+        radial-gradient(ellipse at 100% 100%, rgba(14, 116, 144, 0.16) 0%, transparent 52%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg stroke='%2394a3b8' stroke-opacity='0.045' stroke-width='1'%3E%3Cline x1='0' y1='14' x2='160' y2='14'/%3E%3Cline x1='0' y1='38' x2='160' y2='38'/%3E%3Cline x1='0' y1='71' x2='160' y2='71'/%3E%3Cline x1='0' y1='103' x2='160' y2='103'/%3E%3Cline x1='0' y1='139' x2='160' y2='139'/%3E%3C/g%3E%3Cg stroke='%23cbd5e1' stroke-opacity='0.04' stroke-width='0.8'%3E%3Cpath d='M12 22 L46 28 M95 54 L138 48 M24 118 L62 110 M112 132 L149 140'/%3E%3C/g%3E%3Cg stroke='%23020617' stroke-opacity='0.28' stroke-width='1'%3E%3Cpath d='M4 84 L55 88 M88 18 L120 23 M65 148 L118 144'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(165deg, #161e29 0%, #0e141c 46%, #0a0f15 100%) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(148, 163, 184, 0.34),
+        inset 0 -3px 0 rgba(2, 6, 12, 0.92),
+        inset 3px 0 14px rgba(15, 59, 70, 0.42),
+        inset -3px 0 14px rgba(15, 59, 70, 0.42),
+        0 0 0 1px rgba(15, 23, 42, 0.95),
+        0 24px 60px rgba(0, 0, 0, 0.85) !important;
+      overflow: hidden;
+    }
+
+    /* Corner Gusset Brackets & Hex Bolts */
+    .modal-corner-svg {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      z-index: 6;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
+    }
+    .modal-corner-svg.tl { top: 0; left: 0; }
+    .modal-corner-svg.tr { top: 0; right: 0; transform: scaleX(-1); }
+    .modal-corner-svg.bl { bottom: 0; left: 0; transform: scaleY(-1); }
+    .modal-corner-svg.br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+    /* Subtle Weathered Grime & Edge Vignette Overlay */
+    .modal-grime-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background:
+        radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(2, 6, 12, 0.48) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      box-shadow: inset 0 0 28px rgba(8, 35, 44, 0.45);
+    }
+
+    /* Forged Header Plate */
+    #modal-overlay .modal-header {
+      position: relative;
+      z-index: 3;
+      border-radius: 0 !important;
+      padding: 13px 18px 11px 22px !important;
+      background:
+        linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, rgba(20, 30, 43, 0.94) 38%, rgba(12, 20, 30, 0.98) 100%) !important;
+      border-bottom: 2px solid #334155 !important;
+      box-shadow:
+        inset 0 2px 0 rgba(251, 191, 36, 0.35),
+        inset 0 -1px 0 rgba(20, 184, 166, 0.28),
+        0 4px 12px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    #modal-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'Barlow Condensed', 'Oswald', 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', 'Segoe UI', sans-serif !important;
+      font-size: 18px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.09em !important;
+      text-transform: uppercase !important;
+      color: #f8fafc !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(245, 158, 11, 0.25) !important;
+    }
+    #modal-title .iw-svg-ico {
+      color: #fbbf24;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.55));
+    }
+
+    .modal-header-sub {
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      font-size: 12px !important;
+      letter-spacing: 0.07em !important;
+      text-transform: uppercase !important;
+      color: #94a3b8 !important;
+      margin-top: 4px !important;
+    }
+
+    /* Inline SVG Icon Standard */
+    .iw-svg-ico {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      vertical-align: -2px;
+      flex-shrink: 0;
+    }
+
+    /* Modal Body Scroll Area */
+    #modal-body {
+      position: relative;
+      z-index: 3;
+      padding: 14px 18px 18px !important;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #0b0f16;
+    }
+
+    /* Eliminate ALL soft rounded corners inside modals */
+    #modal-overlay .modal-card,
+    #modal-overlay .zone-card,
+    #modal-overlay .act-card,
+    #modal-overlay .wb-craft-card,
+    #modal-overlay .wb-slot-btn,
+    #modal-overlay .save-slot-card,
+    #modal-overlay .quest-lore-note,
+    #modal-overlay .paperdoll-slot,
+    #modal-overlay .inv-item-card,
+    #modal-overlay .item-card,
+    #modal-overlay .dealer-item-card,
+    #modal-overlay .bounty-card,
+    #modal-overlay .perk-card,
+    #modal-overlay .skill-card,
+    #modal-overlay .stat-box,
+    #modal-overlay .ctrl-card,
+    #modal-overlay .wb-mod-row,
+    #modal-overlay .wb-pip,
+    #modal-overlay .arpg-card,
+    #modal-overlay .badge,
+    #modal-overlay .rarity-pill,
+    #modal-overlay input[type="text"],
+    #modal-overlay select {
+      border-radius: 0 !important;
+    }
+
+    /* Chamfered Gunmetal-Steel Plate Cards Inside Modals */
+    #modal-overlay .zone-card,
+    #modal-overlay .act-card,
+    #modal-overlay .wb-craft-card,
+    #modal-overlay .save-slot-card,
+    #modal-overlay .quest-lore-note,
+    #modal-overlay .wb-mod-row {
+      clip-path: polygon(
+        9px 0, calc(100% - 9px) 0,
+        100% 9px, 100% calc(100% - 9px),
+        calc(100% - 9px) 100%, 9px 100%,
+        0 calc(100% - 9px), 0 9px
+      );
+      background:
+        linear-gradient(180deg, rgba(30, 41, 56, 0.92) 0%, rgba(15, 22, 32, 0.96) 100%) !important;
+      border: 1.5px solid #334155 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(148, 163, 184, 0.2),
+        inset 0 -2px 0 rgba(2, 6, 12, 0.8),
+        inset 0 0 16px rgba(15, 59, 70, 0.25) !important;
+    }
+
+    #modal-overlay .wb-slot-btn {
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+      background: linear-gradient(180deg, #1a2433 0%, #0f1620 100%) !important;
+      border: 1.5px solid #334155 !important;
+      box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.18), inset 0 -2px 0 rgba(0, 0, 0, 0.75) !important;
+    }
+    #modal-overlay .wb-slot-btn.selected {
+      border-color: #f59e0b !important;
+      background: linear-gradient(180deg, #2a2115 0%, #151821 100%) !important;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.55), 0 0 12px rgba(245, 158, 11, 0.35) !important;
+    }
+
+    /* Override inline-styled rounded cards inside #modal-body */
+    #modal-body [style*="border-radius"] {
+      border-radius: 0 !important;
+    }
+
+    /* =====================================================================
+       FORGED INDUSTRIAL TABS (.arpg-tabs / .arpg-tab)
+       ===================================================================== */
+    #modal-overlay .arpg-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px !important;
+      margin-bottom: 12px !important;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.85);
+    }
+    #modal-overlay .arpg-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 13px !important;
+      border-radius: 0 !important;
+      clip-path: polygon(
+        7px 0, calc(100% - 7px) 0,
+        100% 7px, 100% 100%,
+        0 100%, 0 7px
+      );
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.07em !important;
+      text-transform: uppercase !important;
+      color: #94a3b8 !important;
+      background: linear-gradient(180deg, #1d2633 0%, #111822 100%) !important;
+      border: 1.5px solid #334155 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(148, 163, 184, 0.2),
+        inset 0 -2px 0 rgba(2, 6, 12, 0.85) !important;
+      transition: transform 65ms ease, filter 90ms ease, border-color 90ms ease, color 90ms ease;
+    }
+    #modal-overlay .arpg-tab:hover {
+      color: #e2e8f0 !important;
+      border-color: #64748b !important;
+      filter: brightness(1.12);
+    }
+    #modal-overlay .arpg-tab:active {
+      transform: translateY(2px) scale(0.985) !important;
+    }
+    #modal-overlay .arpg-tab.active {
+      color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      background: linear-gradient(180deg, #92400e 0%, #6b2b0a 52%, #451a03 100%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(253, 224, 71, 0.45),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.75),
+        0 0 14px rgba(245, 158, 11, 0.35) !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    #modal-overlay .arpg-tab.active .iw-svg-ico {
+      color: #fde68a;
+    }
+
+    /* =====================================================================
+       CUSTOM FORGED STEEL BUTTONS
+       Beveled steel plates, notched polygon corners, engraved inner borders,
+       molten furnace-amber glow on primary actions, crisp press-down motion.
+       ===================================================================== */
+    #modal-close,
+    #modal-overlay .btn-primary,
+    #modal-overlay .btn-amber,
+    #modal-overlay .btn-blue,
+    #modal-overlay .btn-slate,
+    #modal-overlay .btn-red,
+    #modal-overlay .btn-sm,
+    #modal-overlay button.pause-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 0 !important;
+      clip-path: polygon(
+        8px 0, calc(100% - 8px) 0,
+        100% 8px, 100% calc(100% - 8px),
+        calc(100% - 8px) 100%, 8px 100%,
+        0 calc(100% - 8px), 0 8px
+      );
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      min-height: 40px;
+      padding: 8px 15px;
+      font-size: 13.5px;
+      line-height: 1.15;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 60ms ease, filter 90ms ease, box-shadow 90ms ease !important;
+    }
+
+    #modal-overlay .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      clip-path: polygon(
+        6px 0, calc(100% - 6px) 0,
+        100% 6px, 100% calc(100% - 6px),
+        calc(100% - 6px) 100%, 6px 100%,
+        0 calc(100% - 6px), 0 6px
+      );
+    }
+
+    /* Engraved Steel Close Button */
+    #modal-close {
+      min-height: 36px !important;
+      padding: 6px 13px !important;
+      font-size: 12.5px !important;
+      color: #e2e8f0 !important;
+      border: 1.5px solid #475569 !important;
+      background: linear-gradient(180deg, #273242 0%, #171f2b 55%, #0f151f 100%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(203, 213, 225, 0.25),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+        inset 0 0 0 1px rgba(15, 59, 70, 0.5) !important;
+    }
+    #modal-close:hover {
+      border-color: #f59e0b !important;
+      color: #fef3c7 !important;
+      filter: brightness(1.12);
+    }
+
+    /* Primary & Furnace-Amber Forged Plates (Molten Amber Glow) */
+    #modal-overlay .btn-amber,
+    #modal-overlay .btn-primary {
+      color: #fffbeb !important;
+      border: 1.5px solid #f59e0b !important;
+      background:
+        linear-gradient(180deg, #c2610c 0%, #9a3d0a 48%, #6c2706 100%) !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(254, 240, 138, 0.48),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1px rgba(251, 191, 36, 0.28),
+        0 0 16px rgba(245, 158, 11, 0.34),
+        0 3px 8px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    /* Tempered Teal-Steel Plate (.btn-blue) */
+    #modal-overlay .btn-blue {
+      color: #e0f2fe !important;
+      border: 1.5px solid #0e7490 !important;
+      background:
+        linear-gradient(180deg, #164e63 0%, #113a4b 52%, #0a2532 100%) !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(103, 232, 249, 0.32),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.82),
+        inset 0 0 0 1px rgba(34, 211, 238, 0.18),
+        0 3px 8px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    /* Gunmetal Steel Plate (.btn-slate) */
+    #modal-overlay .btn-slate {
+      color: #e2e8f0 !important;
+      border: 1.5px solid #475569 !important;
+      background:
+        linear-gradient(180deg, #2a3545 0%, #1b2330 52%, #111722 100%) !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(203, 213, 225, 0.24),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(100, 116, 139, 0.22),
+        0 3px 8px rgba(0, 0, 0, 0.55) !important;
+    }
+
+    /* Forge-Crimson Danger Plate (.btn-red) */
+    #modal-overlay .btn-red {
+      color: #fee2e2 !important;
+      border: 1.5px solid #b91c1c !important;
+      background:
+        linear-gradient(180deg, #991b1b 0%, #7f1d1d 52%, #450a0a 100%) !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(252, 165, 165, 0.34),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(239, 68, 68, 0.24),
+        0 3px 8px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    #modal-overlay .btn-primary:hover,
+    #modal-overlay .btn-amber:hover,
+    #modal-overlay .btn-blue:hover,
+    #modal-overlay .btn-slate:hover,
+    #modal-overlay .btn-red:hover {
+      filter: brightness(1.14) !important;
+    }
+
+    /* Crisp Metallic Press-Down Displacement on Tap */
+    #modal-close:active,
+    #modal-overlay .btn-primary:active,
+    #modal-overlay .btn-amber:active,
+    #modal-overlay .btn-blue:active,
+    #modal-overlay .btn-slate:active,
+    #modal-overlay .btn-red:active,
+    #modal-overlay .btn-sm:active {
+      transform: translateY(2px) scale(0.985) !important;
+      filter: brightness(0.94) !important;
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(245, 158, 11, 0.35) !important;
+    }
+
+    #modal-overlay button:disabled {
+      opacity: 0.45 !important;
+      filter: grayscale(0.5) !important;
+      cursor: not-allowed !important;
+      transform: none !important;
+    }
+
+    /* Mobile Touch Ergonomics inside Forged Modals */
+    @media (max-width: 640px) {
+      #modal-overlay .modal-box {
+        width: 97vw !important;
+        max-height: 92vh !important;
+      }
+      #modal-title {
+        font-size: 16px !important;
+      }
+      #modal-overlay .arpg-tab {
+        min-height: 40px;
+        padding: 8px 11px !important;
+        font-size: 12.5px !important;
+      }
+      #modal-overlay .btn-primary,
+      #modal-overlay .btn-amber,
+      #modal-overlay .btn-blue,
+      #modal-overlay .btn-slate,
+      #modal-overlay .btn-red {
+        min-height: 42px;
+      }
+    }
+
+  
+    /* =====================================================================
+       v4.0.5 FULL-GAME FORGED INDUSTRIAL UI SYSTEM
+       Extends the chamfered gunmetal-steel, brushed-metal texture, cool teal
+       edge shadow, molten amber highlight, and heavy-shutter aesthetic to:
+       Main Menu, Top HUD, Boss Bar, Touch Controls, Toasts, & Story Overlay.
+       ===================================================================== */
+
+    /* ---- 1. MAIN MENU DOCK & FORGED BUTTONS ---- */
+    #main-menu .btn-play,
+    #main-menu .btn-forged {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 0 !important;
+      font-family: 'Barlow Condensed', 'Oswald', 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', 'Segoe UI', sans-serif !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.11em !important;
+      text-transform: uppercase !important;
+      transition: transform 65ms ease, filter 95ms ease, box-shadow 95ms ease !important;
+    }
+
+    #main-menu .btn-play {
+      clip-path: polygon(
+        13px 0, calc(100% - 13px) 0,
+        100% 13px, 100% calc(100% - 13px),
+        calc(100% - 13px) 100%, 13px 100%,
+        0 calc(100% - 13px), 0 13px
+      ) !important;
+      border: 2px solid #f59e0b !important;
+      color: #fffbeb !important;
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #c2610c 0%, #9a3d0a 48%, #6c2706 100%) !important;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92), 0 0 12px rgba(251, 191, 36, 0.45) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(254, 240, 138, 0.52),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.8),
+        inset 0 0 0 1px rgba(251, 191, 36, 0.3),
+        0 0 24px rgba(245, 158, 11, 0.42),
+        0 8px 24px rgba(0, 0, 0, 0.78) !important;
+    }
+    #main-menu .btn-play:hover { filter: brightness(1.14) !important; }
+    #main-menu .btn-play:active {
+      transform: translateY(2px) scale(0.985) !important;
+      filter: brightness(0.94) !important;
+    }
+
+    #main-menu .btn-forged {
+      clip-path: polygon(
+        8px 0, calc(100% - 8px) 0,
+        100% 8px, 100% calc(100% - 8px),
+        calc(100% - 8px) 100%, 8px 100%,
+        0 calc(100% - 8px), 0 8px
+      ) !important;
+      border: 1.5px solid #475569 !important;
+      color: #e2e8f0 !important;
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #273242 0%, #171f2b 52%, #0e141d 100%) !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(203, 213, 225, 0.28),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.86),
+        inset 0 0 12px rgba(15, 59, 70, 0.38),
+        0 4px 12px rgba(0, 0, 0, 0.65) !important;
+    }
+    #main-menu .btn-forged:hover {
+      border-color: #f59e0b !important;
+      color: #fef3c7 !important;
+      filter: brightness(1.14) !important;
+    }
+    #main-menu .btn-forged:active {
+      transform: translateY(2px) scale(0.985) !important;
+    }
+    #main-menu .btn-forged .iw-svg-ico {
+      color: #fbbf24;
+    }
+
+    #menu-version.menu-version-tag,
+    #menu-audio-hint {
+      border-radius: 0 !important;
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      letter-spacing: 0.09em !important;
+      text-transform: uppercase !important;
+      background: linear-gradient(180deg, rgba(22, 30, 41, 0.92) 0%, rgba(10, 15, 22, 0.95) 100%) !important;
+      border: 1px solid #334155 !important;
+      box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.25), 0 4px 10px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    /* ---- 2. TOP IN-GAME HUD PANELS, BUTTONS & MINIMAP ---- */
+    #game-ui .hud-panel {
+      border-radius: 0 !important;
+      clip-path: polygon(
+        8px 0, calc(100% - 8px) 0,
+        100% 8px, 100% calc(100% - 8px),
+        calc(100% - 8px) 100%, 8px 100%,
+        0 calc(100% - 8px), 0 8px
+      ) !important;
+      border: 1.5px solid #475569 !important;
+      background-color: #0d131b !important;
+      background-image:
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, rgba(29, 39, 53, 0.95) 0%, rgba(12, 18, 27, 0.96) 100%) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(148, 163, 184, 0.28),
+        inset 0 -2px 0 rgba(2, 6, 12, 0.88),
+        inset 0 0 14px rgba(15, 59, 70, 0.36),
+        0 5px 14px rgba(0, 0, 0, 0.7) !important;
+    }
+
+    #game-ui .lvl-pill,
+    #game-ui .zone-pill,
+    #game-ui .hud-xp-track,
+    #game-ui #hud-wpn-icon-box {
+      border-radius: 0 !important;
+    }
+
+    #game-ui .lvl-pill {
+      clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%) !important;
+      border: 1px solid #f59e0b !important;
+      color: #fffbeb !important;
+    }
+
+    #game-ui .zone-pill,
+    #game-ui #hud-wpn-name,
+    #game-ui .qt-title {
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      letter-spacing: 0.07em !important;
+      text-transform: uppercase !important;
+    }
+
+    #game-ui #hud-wpn-icon-box {
+      clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+      border: 1px solid #475569 !important;
+      background: linear-gradient(180deg, #1b2534 0%, #0d131c 100%) !important;
+    }
+
+    #game-ui .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 0 !important;
+      clip-path: polygon(
+        6px 0, calc(100% - 6px) 0,
+        100% 6px, 100% calc(100% - 6px),
+        calc(100% - 6px) 100%, 6px 100%,
+        0 calc(100% - 6px), 0 6px
+      ) !important;
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      border: 1.5px solid #475569 !important;
+      background: linear-gradient(180deg, #273344 0%, #161f2c 55%, #0e141d 100%) !important;
+      color: #e2e8f0 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(203, 213, 225, 0.25),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+        inset 0 0 10px rgba(15, 59, 70, 0.35),
+        0 3px 8px rgba(0, 0, 0, 0.65) !important;
+      transition: transform 60ms ease, filter 90ms ease !important;
+    }
+    #game-ui .hud-btn:active {
+      transform: translateY(2px) scale(0.97) !important;
+    }
+    #game-ui .hud-btn.sky {
+      border-color: #0e7490 !important;
+      background: linear-gradient(180deg, #164e63 0%, #0f3647 55%, #09222e 100%) !important;
+      color: #e0f2fe !important;
+    }
+    #game-ui .hud-btn.amber {
+      border-color: #f59e0b !important;
+      background: linear-gradient(180deg, #b45309 0%, #8a3808 55%, #5c2205 100%) !important;
+      color: #fffbeb !important;
+      box-shadow:
+        inset 0 1px 0 rgba(254, 240, 138, 0.45),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+        0 0 12px rgba(245, 158, 11, 0.35) !important;
+    }
+    #game-ui .hud-btn.enemy-pill {
+      border-color: #b91c1c !important;
+      background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%) !important;
+      color: #fecaca !important;
+    }
+    #game-ui .hud-btn.mini-ctrl .iw-svg-ico {
+      width: 15px;
+      height: 15px;
+      color: #e2e8f0;
+    }
+
+    #game-ui .minimap-frame {
+      border-radius: 0 !important;
+      clip-path: polygon(
+        8px 0, calc(100% - 8px) 0,
+        100% 8px, 100% calc(100% - 8px),
+        calc(100% - 8px) 100%, 8px 100%,
+        0 calc(100% - 8px), 0 8px
+      ) !important;
+      border: 2px solid #475569 !important;
+      background: #090d14 !important;
+      box-shadow:
+        inset 0 0 12px rgba(15, 59, 70, 0.55),
+        0 4px 14px rgba(0, 0, 0, 0.75) !important;
+    }
+
+    /* ---- 3. TOP-CENTER BOSS HEALTH & POISE CHASSIS ---- */
+    #boss-bar-wrap {
+      border-radius: 0 !important;
+      padding: 6px 12px 7px !important;
+      clip-path: polygon(
+        10px 0, calc(100% - 10px) 0,
+        100% 10px, 100% calc(100% - 10px),
+        calc(100% - 10px) 100%, 10px 100%,
+        0 calc(100% - 10px), 0 10px
+      );
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, rgba(23, 30, 42, 0.94) 0%, rgba(10, 14, 21, 0.96) 100%) !important;
+      border: 1.5px solid #475569 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(251, 191, 36, 0.35),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.9),
+        inset 0 0 16px rgba(15, 59, 70, 0.4),
+        0 8px 22px rgba(0, 0, 0, 0.8) !important;
+    }
+    #boss-bar-name,
+    #boss-bar-phase,
+    #boss-attack-callout {
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      letter-spacing: 0.09em !important;
+      text-transform: uppercase !important;
+    }
+    #boss-bar-wrap .boss-hp-track,
+    #boss-bar-wrap #boss-stagger-track,
+    #boss-bar-wrap #boss-hp-fill,
+    #boss-bar-wrap #boss-stagger-fill {
+      border-radius: 0 !important;
+    }
+    #boss-bar-wrap .boss-hp-track {
+      border: 1.5px solid #64748b !important;
+      background: #090d13 !important;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85) !important;
+    }
+    #boss-bar-wrap #boss-stagger-track {
+      border: 1px solid #334155 !important;
+      background: #0a0f16 !important;
+    }
+
+    /* ---- 4. TOAST & AUTOSAVE INDUSTRIAL PLATES ---- */
+    #game-toast,
+    #autosave-pill {
+      border-radius: 0 !important;
+      clip-path: polygon(
+        8px 0, calc(100% - 8px) 0,
+        100% 8px, 100% calc(100% - 8px),
+        calc(100% - 8px) 100%, 8px 100%,
+        0 calc(100% - 8px), 0 8px
+      ) !important;
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      background: linear-gradient(180deg, rgba(26, 35, 48, 0.96) 0%, rgba(11, 16, 24, 0.98) 100%) !important;
+      border: 1.5px solid #f59e0b !important;
+      color: #fef3c7 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(254, 240, 138, 0.38),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+        inset 0 0 14px rgba(15, 59, 70, 0.4),
+        0 6px 18px rgba(0, 0, 0, 0.78) !important;
+    }
+    #autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-color: #475569 !important;
+      color: #cbd5e1 !important;
+    }
+    #autosave-pill .iw-svg-ico { color: #fbbf24; width: 13px; height: 13px; }
+
+    /* ---- 5. BOTTOM TOUCH CONTROLS (FORGED OCTAGONAL PLATES & MACHINED JOYSTICK) ---- */
+    #joy-base {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(13, 19, 27, 0.72) 0%, rgba(20, 29, 41, 0.86) 68%, rgba(10, 15, 22, 0.94) 100%) !important;
+      border: 2px solid #475569 !important;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.78),
+        inset 0 0 14px rgba(15, 59, 70, 0.48),
+        inset 0 1.5px 4px rgba(203, 213, 225, 0.18) !important;
+    }
+    #joy-knob {
+      background:
+        radial-gradient(circle at 35% 30%, #64748b 0%, #334155 45%, #111827 100%) !important;
+      border: 2px solid #f59e0b !important;
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.82),
+        0 0 10px rgba(245, 158, 11, 0.4),
+        inset 0 1px 2px rgba(254, 240, 138, 0.45) !important;
+    }
+
+    .action-cluster .act-btn {
+      border-radius: 0 !important;
+      clip-path: polygon(
+        24% 0%, 76% 0%,
+        100% 24%, 100% 76%,
+        76% 100%, 24% 100%,
+        0% 76%, 0% 24%
+      ) !important;
+      border: 2px solid #475569 !important;
+      background:
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #273345 0%, #151e2b 58%, #0c121a 100%) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(203, 213, 225, 0.25),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.85),
+        inset 0 0 12px rgba(15, 59, 70, 0.45) !important;
+      transition: transform 55ms ease, filter 80ms ease !important;
+    }
+    .action-cluster #btn-atk {
+      border-color: #f59e0b !important;
+      background:
+        linear-gradient(180deg, #b45309 0%, #7c2d12 58%, #451a03 100%) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(254, 240, 138, 0.45),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.85),
+        0 0 14px rgba(245, 158, 11, 0.35) !important;
+    }
+    .action-cluster #btn-interact.ready {
+      border-color: #fbbf24 !important;
+      background: linear-gradient(180deg, #b45309 0%, #78350f 100%) !important;
+    }
+    .action-cluster .act-btn:active {
+      transform: translateY(2px) scale(0.95) !important;
+      filter: brightness(0.92) !important;
+    }
+    .action-cluster .act-pill {
+      border-radius: 0 !important;
+      clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      background: rgba(9, 13, 20, 0.92) !important;
+      border: 1px solid #475569 !important;
+    }
+
+    /* ---- 6. FORGED STORY DIALOGUE OVERLAY (#story-overlay) ---- */
+    #story-overlay {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(15, 59, 70, 0.25) 0%, rgba(4, 7, 11, 0.88) 72%, rgba(2, 4, 7, 0.96) 100%) !important;
+    }
+    #story-overlay.open .story-card {
+      animation: ironShutterIn 180ms cubic-bezier(0.18, 0.9, 0.25, 1) both;
+    }
+    #story-overlay .story-card {
+      position: relative;
+      border-radius: 0 !important;
+      clip-path: polygon(
+        14px 0, calc(100% - 14px) 0,
+        100% 14px, 100% calc(100% - 14px),
+        calc(100% - 14px) 100%, 14px 100%,
+        0 calc(100% - 14px), 0 14px
+      ) !important;
+      border: 2px solid #475569 !important;
+      background-color: #0d1219 !important;
+      background-image:
+        linear-gradient(180deg, rgba(245, 158, 11, 0.10) 0%, rgba(15, 23, 34, 0) 56px),
+        radial-gradient(ellipse at 0% 100%, rgba(20, 184, 166, 0.14) 0%, transparent 50%),
+        linear-gradient(165deg, #161e29 0%, #0d131b 55%, #090d14 100%) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(148, 163, 184, 0.32),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.9),
+        inset 0 0 18px rgba(15, 59, 70, 0.4),
+        0 20px 50px rgba(0, 0, 0, 0.85) !important;
+    }
+    #story-overlay .story-portrait-large,
+    #story-overlay .story-dot {
+      border-radius: 0 !important;
+    }
+    #story-overlay .story-portrait-large {
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      border: 2px solid #f59e0b !important;
+    }
+    #story-overlay .story-scene-title,
+    #story-overlay .story-speaker-name,
+    #story-overlay .story-speaker-role {
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+    }
+    #story-skip-btn,
+    #story-next-btn {
+      border-radius: 0 !important;
+      clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px) !important;
+      font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.09em !important;
+      text-transform: uppercase !important;
+      min-height: 38px;
+      transition: transform 60ms ease, filter 90ms ease !important;
+    }
+    #story-skip-btn {
+      border: 1.5px solid #475569 !important;
+      background: linear-gradient(180deg, #273242 0%, #141c28 100%) !important;
+      color: #cbd5e1 !important;
+    }
+    #story-next-btn {
+      border: 1.5px solid #f59e0b !important;
+      background: linear-gradient(180deg, #c2610c 0%, #8a3808 55%, #5c2205 100%) !important;
+      color: #fffbeb !important;
+      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.45), 0 0 14px rgba(245, 158, 11, 0.35) !important;
+    }
+    #story-skip-btn:active,
+    #story-next-btn:active {
+      transform: translateY(2px) scale(0.98) !important;
+    }
+
   </style>
-  <meta name="theme-color" content="#121417" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IRONWROUGHT" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="IRONWROUGHT">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -4100,12 +5005,12 @@ button.skill-node.maxed:disabled {
     <div class="menu-dock">
       <button id="btn-play" class="btn-play">ENTER GARAGE</button>
       <div class="menu-sub-row">
-        <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
-        <button id="btn-menu-mute" class="btn-forged">🎵 MUSIC 1/22</button>
+        <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
+        <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.5.1</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.0.5</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.0.3</div>
+    <div id="menu-version" class="menu-version-tag">v4.0.5</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -4160,7 +5065,7 @@ button.skill-node.maxed:disabled {
           </div>
         </div>
         <div class="hud-panel quest-tracker-pill" id="hud-quest-pill" style="display:none;">
-          <span class="qt-icon" id="hud-quest-icon">📋</span>
+          <span class="qt-icon" id="hud-quest-icon"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.2" y="3.6" width="11.6" height="14.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7.2" y="2" width="5.6" height="2.8" fill="currentColor"/><path d="M6.8 8.4h6.4M6.8 11.4h6.4M6.8 14.4h4.2" stroke="currentColor" stroke-width="1.5"/></svg></span>
           <span class="qt-title" id="hud-quest-title">Work Order</span>
           <span class="qt-count" id="hud-quest-count">0/5</span>
         </div>
@@ -4170,25 +5075,25 @@ button.skill-node.maxed:disabled {
         <div class="hud-btn-row">
           <div class="hud-zone-row">
             <button id="btn-zones" class="hud-btn sky"><img id="ui-icon-zones" class="hud-btn-icon" alt="Zones" />ZONES</button>
-            <div id="hud-enemy-pill" class="hud-btn enemy-pill" style="display:none;" title="Remaining Enemies">💀 <span id="hud-enemy-count">0</span></div>
+            <div id="hud-enemy-pill" class="hud-btn enemy-pill" style="display:none;" title="Remaining Enemies"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.3C5.8 2.3 3.2 5 3.2 8.7c0 2.3 1.1 3.9 2.5 4.9v2.8h8.6v-2.8c1.4-1 2.5-2.6 2.5-4.9 0-3.7-2.6-6.4-6.8-6.4z" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="6.6" y="8" width="2.2" height="2.2" fill="currentColor"/><rect x="11.2" y="8" width="2.2" height="2.2" fill="currentColor"/><path d="M8 14.2v2.2M10 14.2v2.2M12 14.2v2.2" stroke="currentColor" stroke-width="1.4"/></svg> <span id="hud-enemy-count">0</span></div>
           </div>
           <button id="btn-open-bag" class="hud-btn"><img id="ui-icon-bag" class="hud-btn-icon" alt="Bag" /><span id="hud-bag-count">0/20</span></button>
-          <button id="btn-return-garage" class="hud-btn amber" style="display:none;">🏠 GARAGE</button>
+          <button id="btn-return-garage" class="hud-btn amber" style="display:none;"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><polygon points="2.5,8.5 10,3 17.5,8.5 17.5,17 2.5,17" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 17v-6.5h8V17M6 12.8h8M6 15h8" stroke="currentColor" stroke-width="1.4"/></svg><span>GARAGE</span></button>
         </div>
         <div class="minimap-col">
           <div class="minimap-frame">
             <canvas id="minimap-canvas" width="96" height="96"></canvas>
           </div>
           <div class="minimap-controls">
-            <button id="btn-mute" class="hud-btn mini-ctrl" title="Toggle Music &amp; SFX">🔊</button>
-            <button id="btn-pause" class="hud-btn mini-ctrl" title="Pause Game">⏸</button>
+            <button id="btn-mute" class="hud-btn mini-ctrl" title="Toggle Music &amp; SFX" aria-label="Toggle Audio"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><polygon points="3,7.5 7,7.5 11.5,3.8 11.5,16.2 7,12.5 3,12.5" fill="currentColor"/><path d="M14 7a4.2 4.2 0 0 1 0 6M16.2 4.8a7.2 7.2 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+            <button id="btn-pause" class="hud-btn mini-ctrl" title="Pause Game" aria-label="Pause Game"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.6" y="3.4" width="3.8" height="13.2" fill="currentColor"/><rect x="11.6" y="3.4" width="3.8" height="13.2" fill="currentColor"/></svg></button>
           </div>
         </div>
       </div>
     </div>
 
     <div id="game-toast"></div>
-    <div id="autosave-pill" aria-live="polite">💾 Saved</div>
+    <div id="autosave-pill" aria-live="polite"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.4 3h11l2.2 2.2V17H3.4V3z" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="6.4" y="3" width="6.4" height="4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="11" width="8" height="6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>SAVED</span></div>
 
     <!-- Left Virtual Joystick -->
     <div id="joy-zone">
@@ -4206,12 +5111,34 @@ button.skill-node.maxed:disabled {
     </div>
   </div>
 
-  <!-- MODALS -->
+  <!-- MODALS (v4.0.5 FORGED INDUSTRIAL CHASSIS) -->
   <div id="modal-overlay">
     <div class="modal-box">
+      <!-- Forged Steel Corner Gusset Brackets & Hex Bolts -->
+      <svg class="modal-corner-svg tl" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/>
+        <polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+        <circle cx="15" cy="14" r="1.4" fill="#0b0e13"/>
+      </svg>
+      <svg class="modal-corner-svg tr" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/>
+        <polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+        <circle cx="15" cy="14" r="1.4" fill="#0b0e13"/>
+      </svg>
+      <svg class="modal-corner-svg bl" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/>
+        <polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+        <circle cx="15" cy="14" r="1.4" fill="#0b0e13"/>
+      </svg>
+      <svg class="modal-corner-svg br" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/>
+        <polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/>
+        <circle cx="15" cy="14" r="1.4" fill="#0b0e13"/>
+      </svg>
+      <div class="modal-grime-overlay" aria-hidden="true"></div>
       <div class="modal-header">
-        <span id="modal-title">Inventory &amp; Gear</span>
-        <button id="modal-close">✕ Close</button>
+        <span id="modal-title">INVENTORY &amp; GEAR</span>
+        <button id="modal-close" aria-label="Close"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5L15.5 15.5M15.5 4.5L4.5 15.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg><span>CLOSE</span></button>
         <div id="modal-subtitle" class="modal-header-sub" style="display:none;"></div>
       </div>
       <div id="modal-body"></div>
@@ -4222,9 +5149,13 @@ button.skill-node.maxed:disabled {
   <div id="story-overlay" role="dialog" aria-modal="true" aria-labelledby="story-speaker-name">
     <div class="story-stage">
       <div class="story-portrait-showcase">
-        <div id="story-speaker-icon" class="story-speaker-badge story-portrait-large">⚙️</div>
+        <div id="story-speaker-icon" class="story-speaker-badge story-portrait-large"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 1.8h3l.6 2.1a5.8 5.8 0 0 1 1.6.7l1.9-1.1 2.1 2.1-1.1 1.9c.3.5.5 1 .7 1.6l2.1.6v3l-2.1.6a5.8 5.8 0 0 1-.7 1.6l1.1 1.9-2.1 2.1-1.9-1.1c-.5.3-1 .5-1.6.7l-.6 2.1h-3l-.6-2.1a5.8 5.8 0 0 1-1.6-.7l-1.9 1.1-2.1-2.1 1.1-1.9a5.8 5.8 0 0 1-.7-1.6l-2.1-.6v-3l2.1-.6c.2-.6.4-1.1.7-1.6L2.3 5.6l2.1-2.1 1.9 1.1c.5-.3 1-.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
       </div>
       <div class="story-card">
+        <svg class="modal-corner-svg tl" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/><polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/></svg>
+        <svg class="modal-corner-svg tr" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/><polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/></svg>
+        <svg class="modal-corner-svg bl" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/><polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/></svg>
+        <svg class="modal-corner-svg br" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 35 L1 12 L12 1 L35 1 L35 7 L15 7 L7 15 L7 35 Z" fill="#2c3849" stroke="#64748b" stroke-width="1.2"/><polygon points="15,10 18.5,12 18.5,16 15,18 11.5,16 11.5,12" fill="#475569" stroke="#0f172a" stroke-width="1"/></svg>
         <div class="story-header">
           <div class="story-speaker-wrap">
             <div class="story-speaker-meta">
@@ -10264,13 +11195,16 @@ button.skill-node.maxed:disabled {
     pickup: 32,
     crate: 45,
     wrench: 38,
-    ui: 25
+    ui: 25,
+    modal_shutter: 60,
+    modal_close: 60
   };
-  var PRIORITY_CUES = { crit: true, hammer_slam: true, boss_slam: true, player_hurt: true, upgrade: true };
+  var PRIORITY_CUES = { crit: true, hammer_slam: true, boss_slam: true, player_hurt: true, upgrade: true, modal_shutter: true, modal_close: true };
   var CUE_DURATION_SEC = {
     boss_slam: 0.52, hammer_slam: 0.42, portal: 0.45, sink_refill: 0.42,
     upgrade: 0.36, enemy_die: 0.34, breaker: 0.32, metal_clang: 0.28,
-    arc_crackle: 0.26, cables: 0.26, torch: 0.25, crit: 0.24
+    arc_crackle: 0.26, cables: 0.26, torch: 0.25, crit: 0.24,
+    modal_shutter: 0.22, modal_close: 0.18
   };
 
   function notifyRunning() {
@@ -11173,29 +12107,86 @@ button.skill-node.maxed:disabled {
       playMetalRing(now + 0.32, 620 * p, 0.18, 0.14, [1.0, 1.52, 2.34]);
     },
 
-    // 17. UI — Crisp mechanical toggle-switch / socket-wrench detent click
+    // 17. UI — Forged steel ratchet detent & beveled plate clank (v4.0.4)
     ui: function (now) {
-      var p = variedPitch('ui', 0.90, 1.12);
+      var p = variedPitch('ui', 0.92, 1.10);
 
+      // Crisp metallic contact transient
       playNoise({
         start: now,
-        dur: 0.016,
+        dur: 0.018,
         filterType: 'bandpass',
-        freq: 2900 * p,
-        q: 2.6,
-        gain: 0.15,
+        freq: 3200 * p,
+        q: 3.0,
+        gain: 0.17,
         attack: 0.001
       });
+      // Mechanical ratchet body clack
       playTone({
         start: now,
-        dur: 0.035,
+        dur: 0.038,
         type: 'triangle',
-        freq: 760 * p,
-        freqEnd: 420 * p,
+        freq: 690 * p,
+        freqEnd: 310 * p,
         expFreq: true,
-        gain: 0.12,
+        gain: 0.14,
         attack: 0.001
       });
+      // Short steel harmonic ring
+      playMetalRing(now + 0.003, 1480 * p, 0.055, 0.06, [1.0, 1.68]);
+    },
+
+    // 17b. Modal Shutter Open — Heavy steel blast-shutter latch
+    modal_shutter: function (now) {
+      var p = variedPitch('modal_shutter', 0.94, 1.06);
+      // Hydraulic rail slide scrape
+      playNoise({
+        start: now,
+        dur: 0.075,
+        filterType: 'bandpass',
+        freq: 1350 * p,
+        q: 1.8,
+        gain: 0.14,
+        attack: 0.004
+      });
+      // Heavy steel bolt lock thump
+      playTone({
+        start: now + 0.045,
+        dur: 0.11,
+        type: 'triangle',
+        freq: 175 * p,
+        freqEnd: 68 * p,
+        expFreq: true,
+        gain: 0.22,
+        attack: 0.002
+      });
+      // Riveted latch ping
+      playMetalRing(now + 0.052, 860 * p, 0.12, 0.09, [1.0, 1.48, 2.24]);
+    },
+
+    // 17c. Modal Shutter Close — Lower-pitched mechanical disengage clank
+    modal_close: function (now) {
+      var p = variedPitch('modal_close', 0.94, 1.06);
+      playNoise({
+        start: now,
+        dur: 0.055,
+        filterType: 'bandpass',
+        freq: 1050 * p,
+        q: 2.0,
+        gain: 0.12,
+        attack: 0.002
+      });
+      playTone({
+        start: now + 0.02,
+        dur: 0.09,
+        type: 'triangle',
+        freq: 145 * p,
+        freqEnd: 56 * p,
+        expFreq: true,
+        gain: 0.18,
+        attack: 0.002
+      });
+      playMetalRing(now + 0.025, 640 * p, 0.09, 0.07, [1.0, 1.56]);
     },
 
     // 18. METAL_CLANG (v3.9) — Layered forged-steel anvil clang + high metallic strike transient + resonant body
@@ -42170,7 +43161,7 @@ button.skill-node.maxed:disabled {
       inst.hp = se.hp;
       inst.maxHp = se.maxHp || inst.maxHp;
       if (typeof se.damage === 'number') inst.damage = se.damage;
-      // v4.0.3 Souls-like combat balance: tankier bosses for full moveset playout, crisp punchy regular mobs
+      // v4.0.5 Souls-like combat balance: tankier bosses for full moveset playout, crisp punchy regular mobs
       if (se.isBoss) {
         inst.maxHp = Math.round((inst.maxHp || inst.hp || 400) * 1.85);
         inst.hp = inst.maxHp;
@@ -42451,7 +43442,7 @@ button.skill-node.maxed:disabled {
     if (!dom.btnMenuMute) return;
     var idx = (typeof state.menuTrackIdx === 'number') ? state.menuTrackIdx : 0;
     var tr = getSelectedMenuTrack();
-    dom.btnMenuMute.textContent = '🎵 MUSIC ' + (idx + 1) + '/' + MENU_SOUNDTRACKS.length;
+    dom.btnMenuMute.innerHTML = svgIcon('music') + '<span>MUSIC ' + (idx + 1) + '/' + MENU_SOUNDTRACKS.length + '</span>';
     dom.btnMenuMute.title = 'Now Playing: ' + tr.title + ' (click to cycle)';
   }
 
@@ -42495,7 +43486,7 @@ button.skill-node.maxed:disabled {
     try { Audio.unlock(); } catch (e) {}
     if (Audio.isMuted) {
       Audio.toggleMute();
-      if (dom.btnMute) dom.btnMute.textContent = '🔊';
+      if (dom.btnMute) dom.btnMute.innerHTML = svgIcon('volume');
     }
     state.menuTrackIdx = ((typeof state.menuTrackIdx === 'number' ? state.menuTrackIdx : 0) + 1) % MENU_SOUNDTRACKS.length;
     try { localStorage.setItem(MENU_TRACK_STORAGE_KEY, String(state.menuTrackIdx)); } catch (e) {}
@@ -42513,7 +43504,7 @@ button.skill-node.maxed:disabled {
       try { Audio.unlock(); } catch (e) {}
       state.audioUnlocked = true;
     }
-    if (dom.btnMute) dom.btnMute.textContent = muted ? '🔇' : '🔊';
+    if (dom.btnMute) dom.btnMute.innerHTML = svgIcon(muted ? 'muted' : 'volume');
     if (state.mode === 'menu') {
       updateMenuAudioHint(!muted, muted);
     }
@@ -44634,7 +45625,7 @@ button.skill-node.maxed:disabled {
     }
   }
 
-  // v4.0.3 Souls-like 5-Attack Boss Moveset (clear windup -> active -> recovery punish windows)
+  // v4.0.5 Souls-like 5-Attack Boss Moveset (clear windup -> active -> recovery punish windows)
   var SOULS_BOSS_MOVESET = {
     sweeping_cleave: {
       name: 'Sweeping Cleave', shape: 'cone', range: 5.4, arcDeg: 155,
@@ -45319,7 +46310,7 @@ button.skill-node.maxed:disabled {
       }
 
       // ---------------------------------------------------------------------
-      // 1. MULTI-PHASE SOULS-LIKE BOSSES (v4.0.3: Windup -> Active -> Recovery + Phase 2 Furnace Overdrive)
+      // 1. MULTI-PHASE SOULS-LIKE BOSSES (v4.0.5: Windup -> Active -> Recovery + Phase 2 Furnace Overdrive)
       // ---------------------------------------------------------------------
       if (e.isBoss) {
         if ((e.phase2ArmorTimer || 0) > 0) {
@@ -46084,7 +47075,7 @@ button.skill-node.maxed:disabled {
       if (qs.active) {
         dom.hudQuestPill.style.display = 'flex';
         dom.hudQuestPill.classList.toggle('complete', qs.isComplete);
-        if (dom.hudQuestIcon) dom.hudQuestIcon.textContent = qs.isComplete ? '🏆' : '📋';
+        if (dom.hudQuestIcon) dom.hudQuestIcon.innerHTML = svgIcon(qs.isComplete ? 'trophy' : 'clipboard');
         if (dom.hudQuestTitle) dom.hudQuestTitle.textContent = qs.title;
         if (dom.hudQuestCount) dom.hudQuestCount.textContent = qs.isComplete ? 'RETURN TO HANK!' : (qs.cur + '/' + qs.target);
       } else {
@@ -46300,6 +47291,40 @@ button.skill-node.maxed:disabled {
     return state.progress.dealerStock;
   }
 
+  // v4.0.5 Sharp Custom Inline SVG Icon Library (replaces generic modal emojis)
+  var FORGED_SVG_ICONS = {
+    gear: '<path d="M8.5 1.8h3l.6 2.1a5.8 5.8 0 0 1 1.6.7l1.9-1.1 2.1 2.1-1.1 1.9c.3.5.5 1 .7 1.6l2.1.6v3l-2.1.6a5.8 5.8 0 0 1-.7 1.6l1.1 1.9-2.1 2.1-1.9-1.1c-.5.3-1 .5-1.6.7l-.6 2.1h-3l-.6-2.1a5.8 5.8 0 0 1-1.6-.7l-1.9 1.1-2.1-2.1 1.1-1.9a5.8 5.8 0 0 1-.7-1.6l-2.1-.6v-3l2.1-.6c.2-.6.4-1.1.7-1.6L2.3 5.6l2.1-2.1 1.9 1.1c.5-.3 1-.5 1.6-.7z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    wrench: '<path d="M13.8 2.4a4.4 4.4 0 0 0-4.9 5.9L3.1 14.1a1.9 1.9 0 0 0 2.7 2.7l5.8-5.8a4.4 4.4 0 0 0 5.9-4.9l-2.6 2.6-2.4-.7-.7-2.4 2-3.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter"/>',
+    flask: '<path d="M7.2 2.5h5.6M8.3 2.5v4.4L4.2 14.8a1.8 1.8 0 0 0 1.6 2.7h8.4a1.8 1.8 0 0 0 1.6-2.7l-4.1-7.9V2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 12.2h7.2l1.2 2.6H5.2z" fill="currentColor" opacity="0.55"/>',
+    bolt: '<polygon points="11.2,1.8 4.4,10.8 9.6,10.8 8.4,18.2 15.6,9.0 10.4,9.0" fill="currentColor"/>',
+    skull: '<path d="M10 2.3C5.8 2.3 3.2 5 3.2 8.7c0 2.3 1.1 3.9 2.5 4.9v2.8h8.6v-2.8c1.4-1 2.5-2.6 2.5-4.9 0-3.7-2.6-6.4-6.8-6.4z" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="6.6" y="8" width="2.2" height="2.2" fill="currentColor"/><rect x="11.2" y="8" width="2.2" height="2.2" fill="currentColor"/><path d="M8 14.2v2.2M10 14.2v2.2M12 14.2v2.2" stroke="currentColor" stroke-width="1.4"/>',
+    shield: '<path d="M10 2.2L3.2 4.8v5.1c0 4 2.8 6.8 6.8 8.1 4-1.3 6.8-4.1 6.8-8.1V4.8L10 2.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 4.8v10.4M6.2 8.2h7.6" stroke="currentColor" stroke-width="1.3" opacity="0.65"/>',
+    sword: '<path d="M15.8 3.2l1 1-7.8 7.8 1.8 1.8-1.4 1.4-1.8-1.8-2.6 2.6-1.6-1.6 2.6-2.6-1.8-1.8 1.4-1.4 1.8 1.8 7.8-7.8z" fill="currentColor"/>',
+    vest: '<path d="M6.2 2.8L3.4 5.4l1.4 3.4v8.4h10.4V8.8l1.4-3.4-2.8-2.6-1.8 2.8H8L6.2 2.8z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 5.6v11.6" stroke="currentColor" stroke-width="1.4"/>',
+    crate: '<polygon points="10,2.2 17.2,5.8 17.2,14.2 10,17.8 2.8,14.2 2.8,5.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2.8 5.8L10 9.4l7.2-3.6M10 9.4v8.4" stroke="currentColor" stroke-width="1.5"/>',
+    toolbox: '<rect x="2.6" y="6.8" width="14.8" height="10" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.2 6.8V4.4h5.6v2.4M2.6 11h14.8M8.8 11v2.4h2.4V11" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    clipboard: '<rect x="4.2" y="3.6" width="11.6" height="14.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7.2" y="2" width="5.6" height="2.8" fill="currentColor"/><path d="M6.8 8.4h6.4M6.8 11.4h6.4M6.8 14.4h4.2" stroke="currentColor" stroke-width="1.5"/>',
+    crosshair: '<circle cx="10" cy="10" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 1.8v3.4M10 14.8v3.4M1.8 10h3.4M14.8 10h3.4" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/>',
+    cart: '<path d="M2.2 4h2.4l1.8 8.2h8.8l1.8-6H5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.4" cy="15.8" r="1.4" fill="currentColor"/><circle cx="14.2" cy="15.8" r="1.4" fill="currentColor"/>',
+    coin: '<polygon points="10,2.4 16.4,6.2 16.4,13.8 10,17.6 3.6,13.8 3.6,6.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 6v8M7.8 8.2h3.6a1.4 1.4 0 0 1 0 2.8H8.4a1.4 1.4 0 0 0 0 2.8h3.8" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    pause: '<rect x="4.6" y="3.4" width="3.8" height="13.2" fill="currentColor"/><rect x="11.6" y="3.4" width="3.8" height="13.2" fill="currentColor"/>',
+    controls: '<rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/>',
+    scroll: '<path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/>',
+    save: '<path d="M3.4 3h11l2.2 2.2V17H3.4V3z" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="6.4" y="3" width="6.4" height="4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="11" width="8" height="6" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+    map: '<polygon points="2.6,4.4 7.6,2.8 12.4,4.4 17.4,2.8 17.4,15.6 12.4,17.2 7.6,15.6 2.6,17.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.6 2.8v12.8M12.4 4.4v12.8" stroke="currentColor" stroke-width="1.4"/>',
+    music: '<path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/>',
+    volume: '<polygon points="3,7.5 7,7.5 11.5,3.8 11.5,16.2 7,12.5 3,12.5" fill="currentColor"/><path d="M14 7a4.2 4.2 0 0 1 0 6M16.2 4.8a7.2 7.2 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    muted: '<polygon points="3,7.5 7,7.5 11.5,3.8 11.5,16.2 7,12.5 3,12.5" fill="currentColor"/><path d="M13.5 7.2l4 5.6M17.5 7.2l-4 5.6" stroke="currentColor" stroke-width="1.8"/>',
+    trophy: '<path d="M5.5 3.2h9v4.6a4.5 4.5 0 0 1-9 0V3.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 4.8H3v2.4a2.4 2.4 0 0 0 2.5 2.3M14.5 4.8H17v2.4a2.4 2.4 0 0 1-2.5 2.3M10 12.3v3.5M6.8 16.2h6.4" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+  };
+
+  function svgIcon(name, cls) {
+    var body = FORGED_SVG_ICONS[name] || FORGED_SVG_ICONS.gear;
+    return '<svg class="iw-svg-ico' + (cls ? (' ' + cls) : '') + '" viewBox="0 0 20 20" aria-hidden="true">' + body + '</svg>';
+  }
+
+  var modalCloseTimer = null;
+
   function openModal(name) {
     state.modalOpen = name;
     state.paused = (name === 'pause');
@@ -46326,11 +47351,15 @@ button.skill-node.maxed:disabled {
     else if (name === 'dealer') { state.dealerTab = 'buy'; state.rickBanterIdx = (state.rickBanterIdx || 0) + 1; ensureDealerStock(false); }
     else if (name === 'workbench') { state.wbTab = 'craft'; if (!getWorkbenchSelectedItem()) state.wbSelectedSlot = 'weapon'; }
     state.modalOpenedAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+    dom.modalOverlay.classList.remove('closing');
     dom.modalOverlay.classList.add('open');
+    if (Audio && typeof Audio.playSfx === 'function') Audio.playSfx('modal_shutter');
     renderModalContent();
   }
 
   function closeModal() {
+    var wasOpen = !!state.modalOpen;
     state.modalOpen = null;
     state.paused = false;
     state.compareBagIndex = null;
@@ -46341,7 +47370,19 @@ button.skill-node.maxed:disabled {
       dom.modalBox.classList.remove('modal-quest-npc');
       dom.modalBox.classList.remove('modal-dealer');
     }
-    dom.modalOverlay.classList.remove('open');
+    if (wasOpen && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('modal_close');
+    if (wasOpen && dom.modalOverlay.classList.contains('open')) {
+      dom.modalOverlay.classList.remove('open');
+      dom.modalOverlay.classList.add('closing');
+      if (modalCloseTimer) clearTimeout(modalCloseTimer);
+      modalCloseTimer = setTimeout(function () {
+        dom.modalOverlay.classList.remove('closing');
+        modalCloseTimer = null;
+      }, 135);
+    } else {
+      dom.modalOverlay.classList.remove('open');
+      dom.modalOverlay.classList.remove('closing');
+    }
   }
 
   function getSelectedItemObject() {
@@ -46579,11 +47620,11 @@ button.skill-node.maxed:disabled {
     }
 
     var out = '<div class="arpg-tabs">' +
-      '<button class="arpg-tab ' + (state.modalTab === 'equipped' ? 'active' : '') + '" data-tab="equipped">🛡️ Equipped Gear</button>' +
-      '<button class="arpg-tab ' + (state.modalTab === 'weapons' ? 'active' : '') + '" data-tab="weapons">⚔️ Weapons (' + wpnEntries.length + ')</button>' +
-      '<button class="arpg-tab ' + (state.modalTab === 'apparel' ? 'active' : '') + '" data-tab="apparel">🦺 Apparel (' + appEntries.length + ')</button>' +
-      '<button class="arpg-tab ' + (state.modalTab === 'all' ? 'active' : '') + '" data-tab="all">📦 All Bag (' + inv.length + '/' + Sys.MAX_BAG_SLOTS + ')</button>' +
-      (state.mode === 'garage' ? '<button class="arpg-tab ' + (state.modalTab === 'stash' ? 'active' : '') + '" data-tab="stash">🧰 Stash (' + state.progress.stash.length + '/' + Sys.MAX_STASH_SLOTS + ')</button>' : '') +
+      '<button class="arpg-tab ' + (state.modalTab === 'equipped' ? 'active' : '') + '" data-tab="equipped">' + svgIcon('shield') + '<span>Equipped Gear</span></button>' +
+      '<button class="arpg-tab ' + (state.modalTab === 'weapons' ? 'active' : '') + '" data-tab="weapons">' + svgIcon('sword') + '<span>Weapons (' + wpnEntries.length + ')</span></button>' +
+      '<button class="arpg-tab ' + (state.modalTab === 'apparel' ? 'active' : '') + '" data-tab="apparel">' + svgIcon('vest') + '<span>Apparel (' + appEntries.length + ')</span></button>' +
+      '<button class="arpg-tab ' + (state.modalTab === 'all' ? 'active' : '') + '" data-tab="all">' + svgIcon('crate') + '<span>All Bag (' + inv.length + '/' + Sys.MAX_BAG_SLOTS + ')</span></button>' +
+      (state.mode === 'garage' ? '<button class="arpg-tab ' + (state.modalTab === 'stash' ? 'active' : '') + '" data-tab="stash">' + svgIcon('toolbox') + '<span>Stash (' + state.progress.stash.length + '/' + Sys.MAX_STASH_SLOTS + ')</span></button>' : '') +
     '</div>';
 
     var canBulkHere = (state.modalTab === 'weapons' || state.modalTab === 'apparel' || state.modalTab === 'all' || state.modalTab === 'stash');
@@ -46903,8 +47944,8 @@ button.skill-node.maxed:disabled {
         '</div>' +
       '</div>' +
       '<div class="arpg-tabs" style="margin-bottom:8px;">' +
-        '<button class="arpg-tab ' + (hankTab === 'story' ? 'active' : '') + '" data-hank-tab="story">📋 Story Orders</button>' +
-        '<button class="arpg-tab ' + (hankTab === 'bounties' ? 'active' : '') + '" data-hank-tab="bounties">🎯 Zone Bounties' + bountyTabBadge + '</button>' +
+        '<button class="arpg-tab ' + (hankTab === 'story' ? 'active' : '') + '" data-hank-tab="story">' + svgIcon('clipboard') + '<span>Story Orders</span></button>' +
+        '<button class="arpg-tab ' + (hankTab === 'bounties' ? 'active' : '') + '" data-hank-tab="bounties">' + svgIcon('crosshair') + '<span>Zone Bounties</span>' + bountyTabBadge + '</button>' +
       '</div>' +
       bodyHtml +
     '</div>';
@@ -46942,8 +47983,8 @@ button.skill-node.maxed:disabled {
     '</div>' +
     banterHtml +
     '<div class="arpg-tabs">' +
-      '<button class="arpg-tab ' + (state.dealerTab === 'buy' ? 'active' : '') + '" data-dealer-tab="buy">🛒 Buy Stock (' + stock.length + ')</button>' +
-      '<button class="arpg-tab ' + (state.dealerTab === 'sell' ? 'active' : '') + '" data-dealer-tab="sell">💰 Sell Loot (' + inv.length + ')</button>' +
+      '<button class="arpg-tab ' + (state.dealerTab === 'buy' ? 'active' : '') + '" data-dealer-tab="buy">' + svgIcon('cart') + '<span>Buy Stock (' + stock.length + ')</span></button>' +
+      '<button class="arpg-tab ' + (state.dealerTab === 'sell' ? 'active' : '') + '" data-dealer-tab="sell">' + svgIcon('coin') + '<span>Sell Loot (' + inv.length + ')</span></button>' +
     '</div>';
 
     if (state.dealerTab === 'buy') {
@@ -47160,8 +48201,8 @@ button.skill-node.maxed:disabled {
     var sp = state.progress.skillPoints || 0;
     var spBadge = sp > 0 ? ('<span class="sp-pulse-badge">' + sp + ' SP</span>') : '';
     var out = '<div class="arpg-tabs">' +
-      '<button class="arpg-tab ' + (state.wbTab === 'craft' ? 'active' : '') + '" data-wbtab="craft">🔧 Craft Slotted Gear</button>' +
-      '<button class="arpg-tab ' + (state.wbTab === 'perks' ? 'active' : '') + '" data-wbtab="perks">⚡ Shop Upgrades' + spBadge + '</button>' +
+      '<button class="arpg-tab ' + (state.wbTab === 'craft' ? 'active' : '') + '" data-wbtab="craft">' + svgIcon('wrench') + '<span>Craft Slotted Gear</span></button>' +
+      '<button class="arpg-tab ' + (state.wbTab === 'perks' ? 'active' : '') + '" data-wbtab="perks">' + svgIcon('bolt') + '<span>Shop Upgrades</span>' + spBadge + '</button>' +
     '</div>';
 
     if (state.wbTab === 'perks') {
@@ -47827,41 +48868,41 @@ button.skill-node.maxed:disabled {
     var html = '';
     if (dom.modalSubtitle) dom.modalSubtitle.style.display = 'none';
     if (state.modalOpen === 'controls') {
-      dom.modalTitle.textContent = '🎮 IRONWROUGHT CONTROLS';
+      dom.modalTitle.innerHTML = svgIcon('controls') + '<span>IRONWROUGHT CONTROLS</span>';
       html = renderControlsModalHtml();
     } else if (state.modalOpen === 'patch_notes') {
-      dom.modalTitle.textContent = '📜 IRONWROUGHT PATCH NOTES';
+      dom.modalTitle.innerHTML = svgIcon('scroll') + '<span>IRONWROUGHT PATCH NOTES</span>';
       html = renderPatchNotesModalHtml();
     } else if (state.modalOpen === 'save_slots') {
-      dom.modalTitle.textContent = state.mode === 'menu' ? '💾 SELECT MECHANIC SAVE' : '💾 SAVE / LOAD GAME';
+      dom.modalTitle.innerHTML = svgIcon('save') + '<span>' + (state.mode === 'menu' ? 'SELECT MECHANIC SAVE' : 'SAVE / LOAD GAME') + '</span>';
       html = renderSaveSlotsModalHtml();
     } else if (state.modalOpen === 'new_character') {
-      dom.modalTitle.textContent = '🔧 NEW MECHANIC';
+      dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>NEW MECHANIC</span>';
       html = renderNewCharacterModalHtml();
     } else if (state.modalOpen === 'pause') {
-      dom.modalTitle.textContent = '⏸ GAME PAUSED';
+      dom.modalTitle.innerHTML = svgIcon('pause') + '<span>GAME PAUSED</span>';
       if (dom.modalSubtitle) {
         dom.modalSubtitle.textContent = '★ ' + ((state.progress && state.progress.characterName) || 'Mechanic') + ' • Mechanic Lv ' + ((state.progress && state.progress.level) || 1);
         dom.modalSubtitle.style.display = 'block';
       }
       html = renderPauseMenuHtml();
     } else if (state.modalOpen === 'quest_npc') {
-      dom.modalTitle.textContent = '📋 IRONWROUGHT DISPATCH — SHOP MANAGER';
+      dom.modalTitle.innerHTML = svgIcon('clipboard') + '<span>IRONWROUGHT DISPATCH — SHOP MANAGER</span>';
       html = renderQuestNpcModalHtml();
     } else if (state.modalOpen === 'quest_reminder') {
-      dom.modalTitle.textContent = '📋 ACTIVE WORK ORDER REMINDER';
+      dom.modalTitle.innerHTML = svgIcon('clipboard') + '<span>ACTIVE WORK ORDER REMINDER</span>';
       html = renderQuestReminderModalHtml();
     } else if (state.modalOpen === 'dealer') {
-      dom.modalTitle.textContent = '🔧 SLACK-OFF TOOL DEALER';
+      dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>SLACK-OFF TOOL DEALER</span>';
       html = renderDealerModalHtml();
     } else if (state.modalOpen === 'workbench') {
-      dom.modalTitle.textContent = '🔧 Gear Workbench • ⚙ ' + state.progress.scrap + ' Scrap';
+      dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>GEAR WORKBENCH • </span>' + svgIcon('gear') + '<span>' + state.progress.scrap + ' SCRAP</span>';
       html = renderWorkbenchHtml();
     } else if (state.modalOpen === 'bag' || state.modalOpen === 'stash') {
       var mLv = state.progress.level || 1;
       var mXp = state.progress.xp || 0;
       var mXpNext = state.progress.xpToNext || (Sys && Sys.getXpToNextLevel ? Sys.getXpToNextLevel(mLv) : (100 + (mLv - 1) * 65));
-      dom.modalTitle.textContent = '🎒 Mechanic Inventory & Gear';
+      dom.modalTitle.innerHTML = svgIcon('toolbox') + '<span>MECHANIC INVENTORY &amp; GEAR</span>';
       if (dom.modalSubtitle) {
         dom.modalSubtitle.textContent = '★ ' + ((state.progress && state.progress.characterName) || 'Mechanic') + ' • Mechanic Level ' + mLv + ' • XP ' + mXp + '/' + mXpNext;
         dom.modalSubtitle.style.display = 'block';
@@ -47891,7 +48932,7 @@ button.skill-node.maxed:disabled {
       );
 
       if (!state.selectedAct) {
-        dom.modalTitle.textContent = '🗺 Campaign Dispatch — Select Act';
+        dom.modalTitle.innerHTML = svgIcon('map') + '<span>CAMPAIGN DISPATCH — SELECT ACT</span>';
         var act1MetaHtml = '<span class="badge">' + act1ClearedCount + ' / ' + act1Zones.length + ' Zones Cleared</span>';
         if (act1ClearedCount >= act1Zones.length && act1Zones.length > 0) {
           act1MetaHtml += '<span class="badge-cleared">✓ ACT 1 COMPLETE</span>';
@@ -47943,7 +48984,7 @@ button.skill-node.maxed:disabled {
         var isAct2 = state.selectedAct === 'act2';
         var curZones = isAct2 ? act2Zones : act1Zones;
         var curClearedCount = isAct2 ? act2ClearedCount : act1ClearedCount;
-        dom.modalTitle.textContent = isAct2 ? '🗺 Act 2 : The Iron Underground' : '🗺 Act 1 : The Proving Grounds';
+        dom.modalTitle.innerHTML = svgIcon('map') + '<span>' + (isAct2 ? 'ACT 2 : THE IRON UNDERGROUND' : 'ACT 1 : THE PROVING GROUNDS') + '</span>';
         html = '<div class="act-back-bar">' +
             '<button class="btn-back-acts" data-select-act="">← Back to Acts</button>' +
             '<span class="badge">' + curClearedCount + ' / ' + curZones.length + ' Cleared</span>' +
@@ -48834,12 +49875,39 @@ button.skill-node.maxed:disabled {
     }
     dom.modalClose.addEventListener('click', closeModal);
     dom.modalOverlay.addEventListener('click', function (e) {
+      if (e.target && typeof e.target.closest === 'function') {
+        var clickedBtn = e.target.closest('button');
+        if (clickedBtn && clickedBtn.id !== 'modal-close' && !clickedBtn.disabled) {
+          if (Audio && typeof Audio.playSfx === 'function') Audio.playSfx('ui');
+        }
+      }
       if (e.target !== dom.modalOverlay) return;
       var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       if (nowMs - (state.modalOpenedAt || 0) < 350) return;
       closeModal();
     });
     dom.modalBody.addEventListener('click', handleModalClick);
+    // v4.0.5 Global forged mechanical ratchet click on Title, HUD, and Story buttons
+    ['main-menu', 'story-overlay'].forEach(function (cid) {
+      var el = document.getElementById(cid);
+      if (el) {
+        el.addEventListener('click', function (e) {
+          if (e.target && typeof e.target.closest === 'function') {
+            var b = e.target.closest('button');
+            if (b && !b.disabled && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('ui');
+          }
+        });
+      }
+    });
+    var hudTopEl = document.querySelector('.hud-top');
+    if (hudTopEl) {
+      hudTopEl.addEventListener('click', function (e) {
+        if (e.target && typeof e.target.closest === 'function') {
+          var b = e.target.closest('button');
+          if (b && !b.disabled && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('ui');
+        }
+      });
+    }
     if (dom.storyNextBtn) dom.storyNextBtn.addEventListener('click', advanceStorySlide);
     if (dom.storySkipBtn) dom.storySkipBtn.addEventListener('click', function () {
       if (Audio && Audio.playSfx) Audio.playSfx('ui');
@@ -49033,7 +50101,7 @@ button.skill-node.maxed:disabled {
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').catch(function () {});
   });
