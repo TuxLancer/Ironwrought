@@ -4056,6 +4056,7 @@ button.skill-node.maxed:disabled {
         font-size: 48px !important;
       }
     }
+
   </style>
   <meta name="theme-color" content="#121417" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -4083,9 +4084,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🎵 MUSIC 1/22</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.7</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.2.2</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.1.7</div>
+    <div id="menu-version" class="menu-version-tag">v3.2.2</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -18188,7 +18189,12 @@ button.skill-node.maxed:disabled {
     'foundry_floor',
     'dyno_vault',
     'paint_booth',
-    'proving_grounds'
+    'proving_grounds',
+    'freight',
+    'coolant',
+    'stamping',
+    'reactor',
+    'core'
   ];
 
   var VALID_THEMES = {
@@ -18200,7 +18206,17 @@ button.skill-node.maxed:disabled {
     dyno_vault: 'dyno_vault',
     dyno: 'dyno_vault',
     paint_booth: 'paint_booth',
-    proving_grounds: 'proving_grounds'
+    proving_grounds: 'proving_grounds',
+    freight: 'freight',
+    freight_tunnels: 'freight',
+    coolant: 'coolant',
+    coolant_works: 'coolant',
+    stamping: 'stamping',
+    stamping_mill: 'stamping',
+    reactor: 'reactor',
+    reactor_conduit: 'reactor',
+    core: 'core',
+    directorate_core: 'core'
   };
 
   var TILE_TYPES = {
@@ -18397,64 +18413,114 @@ button.skill-node.maxed:disabled {
     var palette;
     if (theme === 'salvage_yard') {
       palette = {
-        bg: 0x070b14,
-        floor: 0x0e1118,
-        wall: 0x131a28,
-        stripMain: 0xbde0ff,   // Cool cyan-white shop tube / moonlight strip
-        stripWarm: 0xff8f24,   // Warm amber sodium / fire-pit bounce panel
-        stripCool: 0x38bdf8,   // Cool steel-cyan rim accent
-        floorGlow: 0xd95b16    // Subtle recessed pit glow
+        bg: 0x061016,
+        floor: 0x0d151a,
+        wall: 0x12222b,
+        stripMain: 0x458b99,   // Cool teal-slate overhead gantry strip
+        stripWarm: 0xff8b1f,   // Warm amber sodium / furnace bounce panel
+        stripCool: 0x2dd4bf,   // Teal-cyan metallic rim catchlight
+        floorGlow: 0xd96414
       };
     } else if (theme === 'foundry_floor') {
       palette = {
-        bg: 0x0d0706,
-        floor: 0x240f07,
-        wall: 0x161f2e,
-        stripMain: 0xa6cff5,   // Cool industrial skylight / god-ray strip
-        stripWarm: 0xff6210,   // Blazing molten lava moat bounce
-        stripCool: 0x356499,
+        bg: 0x0b0b0c,
+        floor: 0x261108,
+        wall: 0x13222b,
+        stripMain: 0x3b7c8c,   // Cool teal industrial skylight strip
+        stripWarm: 0xff6210,   // Blazing molten slag & furnace bounce
+        stripCool: 0x2299aa,
         floorGlow: 0xff5a0c
       };
     } else if (theme === 'dyno_vault') {
       palette = {
-        bg: 0x050912,
-        floor: 0x0c1320,
-        wall: 0x121b2b,
-        stripMain: 0xd9f5ff,   // Crisp cold cyan-white lab tubes
-        stripWarm: 0xf97316,   // Amber/crimson warning bounce
-        stripCool: 0x22d3ee,   // Electric cyan Tesla bounce
+        bg: 0x050e15,
+        floor: 0x0b161f,
+        wall: 0x10222e,
+        stripMain: 0x4d99a8,   // Crisp cold teal-cyan lab tubes
+        stripWarm: 0xff8a24,   // Warm amber warning / dyno exhaust bounce
+        stripCool: 0x22d3ee,
         floorGlow: 0x0ea5e9
       };
     } else if (theme === 'paint_booth') {
       palette = {
-        bg: 0x070d12,
-        floor: 0x10161e,
-        wall: 0x16222c,
-        stripMain: 0xeaf9ff,   // High-CRI daylight-cyan spray booth tubes
-        stripWarm: 0xff9430,   // Warm IR bake-lamp curing bounce
-        stripCool: 0x67e8f9,   // Crisp booth reflection accent
-        floorGlow: 0x1e293b
+        bg: 0x061116,
+        floor: 0x0e181e,
+        wall: 0x14262f,
+        stripMain: 0x62a8b5,   // High-CRI teal-daylight spray booth tubes
+        stripWarm: 0xff942e,   // Warm amber IR bake-lamp bounce
+        stripCool: 0x5eead4,
+        floorGlow: 0x16313b
       };
     } else if (theme === 'proving_grounds') {
       palette = {
-        bg: 0x090c12,
-        floor: 0x14151a,
-        wall: 0x1b2029,
-        stripMain: 0xd6e8ff,   // Overcast dusk-steel skylight strip
-        stripWarm: 0xff9b38,   // Halogen tower flood & exhaust glow
-        stripCool: 0x60a5fa,   // Cool steel perimeter fill
+        bg: 0x071016,
+        floor: 0x12171c,
+        wall: 0x17242c,
+        stripMain: 0x4c8a99,   // Overcast teal-slate dusk skylight
+        stripWarm: 0xff9730,   // Halogen amber tower flood & exhaust glow
+        stripCool: 0x38bdf8,
+        floorGlow: 0x9a3a12
+      };
+    } else if (theme === 'freight') {
+      palette = {
+        bg: 0x070e13,
+        floor: 0x121518,
+        wall: 0x16232b,
+        stripMain: 0x3f7f8a,   // Tunnel teal-slate signal strips
+        stripWarm: 0xff851b,   // Locomotive firebox & amber rail lanterns
+        stripCool: 0x2dd4bf,
+        floorGlow: 0xb45309
+      };
+    } else if (theme === 'coolant') {
+      palette = {
+        bg: 0x041016,
+        floor: 0x091922,
+        wall: 0x0e2733,
+        stripMain: 0x4ca1b0,   // Sub-zero cryo teal fluorescent banks
+        stripWarm: 0xf59e0b,   // Warm amber pressure-gauge contrast
+        stripCool: 0x22d3ee,
+        floorGlow: 0x0891b2
+      };
+    } else if (theme === 'stamping') {
+      palette = {
+        bg: 0x080f14,
+        floor: 0x151416,
+        wall: 0x18252d,
+        stripMain: 0x43828f,   // Industrial teal gantry overheads
+        stripWarm: 0xff7b1a,   // Red-hot stamped billet & furnace glow
+        stripCool: 0x38bdf8,
+        floorGlow: 0xc2410c
+      };
+    } else if (theme === 'reactor') {
+      palette = {
+        bg: 0x040f15,
+        floor: 0x0b1620,
+        wall: 0x112531,
+        stripMain: 0x3d95a6,   // High-voltage arc-teal conduit strips
+        stripWarm: 0xff9224,   // Overheated copper busbar amber bounce
+        stripCool: 0x06b6d4,
+        floorGlow: 0x0284c7
+      };
+    } else if (theme === 'core') {
+      palette = {
+        bg: 0x080a12,
+        floor: 0x12111c,
+        wall: 0x162230,
+        stripMain: 0x3c8391,   // Cold Directorate teal skylight
+        stripWarm: 0xff7315,   // Black-Arc furnace core amber-crimson
+        stripCool: 0x38bdf8,
         floorGlow: 0x9a3412
       };
     } else {
-      // 'garage' — dark slate-steel & soot shop contrasting cyan-white tubes + warm sconces
+      // 'garage' — signature teal-and-amber concept art shop
       palette = {
-        bg: 0x080c12,
-        floor: 0x10131a,       // Dark oil-stained concrete / soot floor
-        wall: 0x171d26,
-        stripMain: 0xdcf4ff,   // Cool cyan-white fluorescent shop tube strips
-        stripWarm: 0xff9a2e,   // Warm amber neon wrench & sconce bounce
-        stripCool: 0x38bdf8,   // Subtle cyan pegboard light reflection
-        floorGlow: 0x3b2414
+        bg: 0x061016,
+        floor: 0x0e141a,
+        wall: 0x14222b,
+        stripMain: 0x4d94a3,   // Cool teal-slate fluorescent bay tubes
+        stripWarm: 0xff9424,   // Warm amber workbench sconce & neon wrench
+        stripCool: 0x2dd4bf,   // Teal metallic bevel catchlight
+        floorGlow: 0x452410
       };
     }
 
@@ -20446,102 +20512,239 @@ button.skill-node.maxed:disabled {
     return null;
   }
 
+  var _activeShadowRig = null;
+
+  function updateShadowTarget(px, pz) {
+    if (!_activeShadowRig || !_activeShadowRig.dirLight) return;
+    var rig = _activeShadowRig;
+    var dl = rig.dirLight;
+    // Snap shadow target to shadow-map texel grid to prevent shimmering while walking
+    var frustumSize = (rig.frustumExtent || 15) * 2;
+    var texelSize = frustumSize / (rig.shadowMapSize || 1024);
+    var sx = Math.round(px / texelSize) * texelSize;
+    var sz = Math.round(pz / texelSize) * texelSize;
+    dl.target.position.set(sx, 0, sz);
+    dl.position.set(sx + rig.offset[0], rig.offset[1], sz + rig.offset[2]);
+    dl.target.updateMatrixWorld();
+    if (rig.rimLight) {
+      rig.rimLight.target.position.set(px, 0.8, pz);
+      rig.rimLight.position.set(px - 10.5, 8.2, pz - 10.5);
+      rig.rimLight.target.updateMatrixWorld();
+    }
+    if (rig.kickerLight) {
+      rig.kickerLight.target.position.set(px, 0.6, pz);
+      rig.kickerLight.position.set(px + 7.5, 3.6, pz - 8.5);
+      rig.kickerLight.target.updateMatrixWorld();
+    }
+  }
+
   function applyZoneAtmosphere(scene, mapData, parentGroup, animatedObjects, renderer) {
     var THREE = global.THREE;
-    var safeMap = mapData || { width: 18, height: 18, theme: 'garage' };
+    var safeMap = (mapData && typeof mapData === 'object') ? mapData : { width: 18, height: 18, theme: 'garage' };
     var theme = resolveTheme(safeMap);
     var targetGroup = parentGroup || scene || new THREE.Group();
-    var animList = Array.isArray(animatedObjects) ? animatedObjects : null;
+    var animList = Array.isArray(animatedObjects) ? animatedObjects : [];
+    var isMobile = (typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) ||
+      (typeof window !== 'undefined' && window.innerWidth < 900);
 
     var w = safeMap.width || 18;
     var h = safeMap.height || 18;
     var cx = w * 0.5;
     var cz = h * 0.5;
-    var span = Math.max(w, h);
 
+    // v3.2.2 Ultra Moody Teal-and-Amber Atmosphere Profiles (All 11 Zones)
     var profile;
     if (theme === 'salvage_yard') {
       profile = {
-        bgHex: 0x070b14,
-        fogHex: 0x070b14,
-        fogDensity: 0.020,
-        exposure: 1.06,
-        hemiSky: 0x5c85bd,    // Cool cyan-slate overhead fill
-        hemiGround: 0x2c1b12, // Deep soot & ember floor bounce
-        hemiInt: 0.46,
-        dirColor: 0x9ec4ff,   // Crisp raking key catching rusted steel edges
-        dirInt: 1.22,
-        dirOffset: [13, 17, 10]
+        bgHex: 0x04090d,
+        fogHex: 0x050b10,
+        fogDensity: 0.024,
+        exposure: 0.68,
+        hemiSky: 0x2a6675,
+        hemiGround: 0x1a0e07,
+        hemiInt: 0.16,
+        dirColor: 0x7bc2d1,
+        dirInt: 0.66,
+        dirOffset: [11, 17, 9],
+        rimColor: 0x38d6e8,
+        rimInt: 0.34,
+        kickerColor: 0xff8520,
+        kickerInt: 0.16
       };
     } else if (theme === 'foundry_floor') {
       profile = {
-        bgHex: 0x0d0706,
-        fogHex: 0x0d0706,
-        fogDensity: 0.019,
-        exposure: 1.12,
-        hemiSky: 0x2e5482,    // Cool industrial skylight overhead fill
-        hemiGround: 0x6e2508, // Intense molten lava floor bounce
-        hemiInt: 0.52,
-        dirColor: 0x89bcf0,   // Cool steel-blue raking key clashing with blazing magma
-        dirInt: 1.16,
-        dirOffset: [12, 18, 9]
+        bgHex: 0x070607,
+        fogHex: 0x090809,
+        fogDensity: 0.024,
+        exposure: 0.68,
+        hemiSky: 0x225566,
+        hemiGround: 0x3d1405,
+        hemiInt: 0.17,
+        dirColor: 0x6ab3c7,
+        dirInt: 0.64,
+        dirOffset: [11, 18, 9],
+        rimColor: 0x2ec7d9,
+        rimInt: 0.34,
+        kickerColor: 0xff6614,
+        kickerInt: 0.20
       };
     } else if (theme === 'dyno_vault') {
       profile = {
-        bgHex: 0x050912,
-        fogHex: 0x050912,
-        fogDensity: 0.017,
-        exposure: 1.10,
-        hemiSky: 0x427ec4,
-        hemiGround: 0x161226,
-        hemiInt: 0.46,
-        dirColor: 0xbde0ff,   // Cold high-contrast lab directional key
-        dirInt: 1.24,
-        dirOffset: [11, 19, 9]
+        bgHex: 0x03090f,
+        fogHex: 0x040b12,
+        fogDensity: 0.023,
+        exposure: 0.68,
+        hemiSky: 0x29697d,
+        hemiGround: 0x120d17,
+        hemiInt: 0.16,
+        dirColor: 0x82ccd9,
+        dirInt: 0.66,
+        dirOffset: [10, 18, 9],
+        rimColor: 0x2edef0,
+        rimInt: 0.35,
+        kickerColor: 0xff8224,
+        kickerInt: 0.15
       };
     } else if (theme === 'paint_booth') {
       profile = {
-        bgHex: 0x070d12,
-        fogHex: 0x070d12,
-        fogDensity: 0.014,
-        exposure: 1.10,
-        hemiSky: 0x8ad8f0,    // Crisp daylight-cyan spray booth fill
-        hemiGround: 0x2a211b,
-        hemiInt: 0.50,
-        dirColor: 0xebf8ff,   // Clean overhead clearcoat key
-        dirInt: 1.28,
-        dirOffset: [10, 19, 8]
+        bgHex: 0x040b0f,
+        fogHex: 0x050d12,
+        fogDensity: 0.020,
+        exposure: 0.69,
+        hemiSky: 0x3c7d8c,
+        hemiGround: 0x1a120d,
+        hemiInt: 0.17,
+        dirColor: 0x99dce6,
+        dirInt: 0.68,
+        dirOffset: [10, 18, 8],
+        rimColor: 0x45d6c4,
+        rimInt: 0.33,
+        kickerColor: 0xff8c2b,
+        kickerInt: 0.16
       };
     } else if (theme === 'proving_grounds') {
       profile = {
-        bgHex: 0x090c12,
-        fogHex: 0x090c12,
-        fogDensity: 0.016,
-        exposure: 1.08,
-        hemiSky: 0x6985ab,    // Overcast steel sky fill
-        hemiGround: 0x362417, // Dusty rusted ground bounce
-        hemiInt: 0.48,
-        dirColor: 0xdcebff,   // Low-angle raking dusk key for deep architectural shadows
-        dirInt: 1.26,
-        dirOffset: [14, 16, 10]
+        bgHex: 0x050a0f,
+        fogHex: 0x060c12,
+        fogDensity: 0.023,
+        exposure: 0.68,
+        hemiSky: 0x2d6275,
+        hemiGround: 0x21130b,
+        hemiInt: 0.16,
+        dirColor: 0x83c2d1,
+        dirInt: 0.66,
+        dirOffset: [12, 16, 10],
+        rimColor: 0x3cd0e0,
+        rimInt: 0.34,
+        kickerColor: 0xff8a26,
+        kickerInt: 0.17
+      };
+    } else if (theme === 'freight') {
+      profile = {
+        bgHex: 0x040a0e,
+        fogHex: 0x050b10,
+        fogDensity: 0.025,
+        exposure: 0.68,
+        hemiSky: 0x265e6e,
+        hemiGround: 0x1f1008,
+        hemiInt: 0.16,
+        dirColor: 0x73b8c7,
+        dirInt: 0.65,
+        dirOffset: [11, 17, 9],
+        rimColor: 0x36cedb,
+        rimInt: 0.34,
+        kickerColor: 0xff7e1a,
+        kickerInt: 0.17
+      };
+    } else if (theme === 'coolant') {
+      profile = {
+        bgHex: 0x030a0f,
+        fogHex: 0x040c12,
+        fogDensity: 0.024,
+        exposure: 0.68,
+        hemiSky: 0x317a8c,
+        hemiGround: 0x0d171c,
+        hemiInt: 0.17,
+        dirColor: 0x8cdbe6,
+        dirInt: 0.67,
+        dirOffset: [10, 18, 9],
+        rimColor: 0x47e4f2,
+        rimInt: 0.36,
+        kickerColor: 0xf59e0b,
+        kickerInt: 0.14
+      };
+    } else if (theme === 'stamping') {
+      profile = {
+        bgHex: 0x060a0e,
+        fogHex: 0x070c10,
+        fogDensity: 0.024,
+        exposure: 0.68,
+        hemiSky: 0x285e6e,
+        hemiGround: 0x291208,
+        hemiInt: 0.16,
+        dirColor: 0x75b6c4,
+        dirInt: 0.65,
+        dirOffset: [11, 17, 9],
+        rimColor: 0x35cbd9,
+        rimInt: 0.34,
+        kickerColor: 0xff7214,
+        kickerInt: 0.18
+      };
+    } else if (theme === 'reactor') {
+      profile = {
+        bgHex: 0x030a0f,
+        fogHex: 0x040c12,
+        fogDensity: 0.024,
+        exposure: 0.68,
+        hemiSky: 0x286f85,
+        hemiGround: 0x170f0a,
+        hemiInt: 0.16,
+        dirColor: 0x7cd0de,
+        dirInt: 0.66,
+        dirOffset: [10, 18, 9],
+        rimColor: 0x2ce3f5,
+        rimInt: 0.36,
+        kickerColor: 0xff881f,
+        kickerInt: 0.16
+      };
+    } else if (theme === 'core') {
+      profile = {
+        bgHex: 0x05070d,
+        fogHex: 0x060810,
+        fogDensity: 0.024,
+        exposure: 0.68,
+        hemiSky: 0x255c70,
+        hemiGround: 0x2e1008,
+        hemiInt: 0.16,
+        dirColor: 0x72bad0,
+        dirInt: 0.65,
+        dirOffset: [11, 18, 9],
+        rimColor: 0x34d9f0,
+        rimInt: 0.36,
+        kickerColor: 0xff6414,
+        kickerInt: 0.19
       };
     } else {
-      // 'garage' — deep industrial shadows, crisp metallic bevels, high mobile/desktop readability
+      // 'garage' — Ultra Moody teal-and-amber concept art shop
       profile = {
-        bgHex: 0x080c12,
-        fogHex: 0x080c12,
-        fogDensity: 0.013,
-        exposure: 1.08,
-        hemiSky: 0x8fbbe0,    // Cool cyan-white fluorescent bounce
-        hemiGround: 0x2f231a, // Rich dark oil-soot floor ground
-        hemiInt: 0.48,
-        dirColor: 0xe6f3ff,   // Crisp raking fluorescent key catching beveled metal
-        dirInt: 1.28,
-        dirOffset: [12, 18, 9]
+        bgHex: 0x040a0f,
+        fogHex: 0x050b10,
+        fogDensity: 0.021,
+        exposure: 0.68,
+        hemiSky: 0x327382,
+        hemiGround: 0x1c110a,
+        hemiInt: 0.16,
+        dirColor: 0x8cd0dc,
+        dirInt: 0.66,
+        dirOffset: [11, 17, 9],
+        rimColor: 0x3ad6e6,
+        rimInt: 0.34,
+        kickerColor: 0xff8a24,
+        kickerInt: 0.16
       };
     }
 
-    // Apply scene background, fog, exposure & theme envMap
+    // Apply scene background, exponential depth fog, exposure & teal-amber envMap
     if (scene) {
       if (scene.background && scene.background.isColor) {
         scene.background.setHex(profile.bgHex);
@@ -20573,38 +20776,42 @@ button.skill-node.maxed:disabled {
     var particles = [];
 
     function registerAnim(obj) {
-      if (animList && obj) animList.push(obj);
+      if (obj) animList.push(obj);
     }
 
-    // 1. Hemisphere Fill (balanced for deep shadows without crushing dark concrete/steel)
+    // 1. Cool Teal-Slate Overhead Hemisphere Fill + Warm Soot-Amber Ground Bounce
     var hemi = new THREE.HemisphereLight(profile.hemiSky, profile.hemiGround, profile.hemiInt);
     hemi.position.set(cx, 16, cz);
     atmoGroup.add(hemi);
     lights.push(hemi);
 
-    // 2. Shadow-Casting Raking Key DirectionalLight (2048x2048 soft shadows)
+    // 2. Grounded Soft Shadow-Casting Teal-Slate Overhead Key Light (tracks player!)
     var dirLight = new THREE.DirectionalLight(profile.dirColor, profile.dirInt);
     dirLight.position.set(cx + profile.dirOffset[0], profile.dirOffset[1], cz + profile.dirOffset[2]);
     dirLight.target.position.set(cx, 0, cz);
     dirLight.castShadow = true;
 
-    var frustumExtent = Math.min(26, span * 0.62);
+    var shadowMapSize = isMobile ? 1024 : 2048;
+    var frustumExtent = 15.5;
     if (dirLight.shadow) {
       if (dirLight.shadow.mapSize) {
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.mapSize.width = shadowMapSize;
+        dirLight.shadow.mapSize.height = shadowMapSize;
       }
       if (dirLight.shadow.camera) {
         dirLight.shadow.camera.near = 2;
-        dirLight.shadow.camera.far = 56;
+        dirLight.shadow.camera.far = 48;
         dirLight.shadow.camera.left = -frustumExtent;
         dirLight.shadow.camera.right = frustumExtent;
         dirLight.shadow.camera.top = frustumExtent;
         dirLight.shadow.camera.bottom = -frustumExtent;
       }
-      dirLight.shadow.bias = -0.00045;
+      dirLight.shadow.bias = -0.00035;
       if ('normalBias' in dirLight.shadow) {
-        dirLight.shadow.normalBias = 0.022;
+        dirLight.shadow.normalBias = 0.028;
+      }
+      if ('radius' in dirLight.shadow) {
+        dirLight.shadow.radius = isMobile ? 2.5 : 3.0;
       }
     }
 
@@ -20612,15 +20819,47 @@ button.skill-node.maxed:disabled {
     atmoGroup.add(dirLight.target);
     lights.push(dirLight);
 
-    // 3. Theme-Specific Accent Lights & Volumetric Light Shafts
+    // 2b. Subtle Rim Lighting on Characters, NPCs & Enemies (cool teal back-rim + warm amber low kicker)
+    var rimLight = new THREE.DirectionalLight(profile.rimColor || 0x4de8f5, profile.rimInt || 0.70);
+    rimLight.position.set(cx - 10.5, 8.2, cz - 10.5);
+    rimLight.target.position.set(cx, 0.8, cz);
+    rimLight.castShadow = false;
+    atmoGroup.add(rimLight);
+    atmoGroup.add(rimLight.target);
+    lights.push(rimLight);
+
+    var kickerLight = new THREE.DirectionalLight(profile.kickerColor || 0xff942e, profile.kickerInt || 0.30);
+    kickerLight.position.set(cx + 7.5, 3.6, cz - 8.5);
+    kickerLight.target.position.set(cx, 0.6, cz);
+    kickerLight.castShadow = false;
+    atmoGroup.add(kickerLight);
+    atmoGroup.add(kickerLight.target);
+    lights.push(kickerLight);
+
+    _activeShadowRig = {
+      hemiLight: hemi,
+      dirLight: dirLight,
+      rimLight: rimLight,
+      kickerLight: kickerLight,
+      pointLights: [],
+      offset: profile.dirOffset,
+      frustumExtent: frustumExtent,
+      shadowMapSize: shadowMapSize,
+      baseProfile: profile
+    };
+
+    // 3. Warm Amber Point Lights Near Furnaces, Slag Pits, Sparks & Overhead Teal Shafts
+    var maxWarmPts = isMobile ? 4 : 5;
     if (theme === 'garage') {
-      // Warm amber sconce/neon glow over Workbench & Bays vs. cool cyan fluorescent tubes
+      // Warm amber workbench sconce & welding spark glow vs cool teal bay tubes
       var wbProps = findPropsByTypes(safeMap, ['workbench']);
       var wbPos = wbProps.length ? [wbProps[0].x, wbProps[0].y] : [3.4, 12.6];
-      var wbLight = new THREE.PointLight(0xff9d33, 1.55, 10.5, 1.55);
-      wbLight.position.set(wbPos[0], 2.7, wbPos[1]);
+      var wbLight = new THREE.PointLight(0xff8e24, 2.46, 11.5, 1.5);
+      wbLight.position.set(wbPos[0], 2.5, wbPos[1]);
+      wbLight.userData = { animType: 'pbr_atmosphere', pbrKind: 'flicker_light', baseIntensity: 2.46, phase: 0.7 };
       atmoGroup.add(wbLight);
       lights.push(wbLight);
+      registerAnim(wbLight);
 
       var liftProps = findPropsByTypes(safeMap, ['car_on_lift', 'lift']);
       var liftPositions = liftProps.length
@@ -20629,245 +20868,135 @@ button.skill-node.maxed:disabled {
 
       for (var li = 0; li < liftPositions.length; li++) {
         var lp = liftPositions[li];
-        var bayPt = new THREE.PointLight(li === 1 ? 0xffae45 : 0xcceeff, 1.35, 11.5, 1.5);
+        var bayPt = new THREE.PointLight(li === 1 ? 0xff9b33 : 0x7ee6f2, li === 1 ? 1.98 : 1.55, 11.5, 1.5);
         bayPt.position.set(lp[0], 3.8, lp[1]);
         atmoGroup.add(bayPt);
         lights.push(bayPt);
 
-        var bayShaft = createLightShaftMesh(0xd6f2ff, 0.052, 0.35, 2.25, 5.2);
+        var bayShaft = createLightShaftMesh(0x8be8f2, 0.056, 0.35, 2.35, 5.2);
         bayShaft.position.set(lp[0], 5.4, lp[1]);
         atmoGroup.add(bayShaft);
         shafts.push(bayShaft);
         registerAnim(bayShaft);
       }
 
-      var sinkProps = findPropsByTypes(safeMap, ['shop_sink', 'sink']);
+      var sinkProps = findPropsByTypes(safeMap, ['shop_sink', 'sink', 'tool_chest']);
       var sinkPos = sinkProps.length ? [sinkProps[0].x, sinkProps[0].y] : [13.6, 11.2];
-      var sinkLight = new THREE.PointLight(0x38bdf8, 1.35, 10.5, 1.55);
-      sinkLight.position.set(sinkPos[0], 2.8, sinkPos[1]);
+      var sinkLight = new THREE.PointLight(0x2dd4bf, 1.35, 10.5, 1.55);
+      sinkLight.position.set(sinkPos[0], 2.9, sinkPos[1]);
       atmoGroup.add(sinkLight);
       lights.push(sinkLight);
-    } else if (theme === 'salvage_yard') {
-      // Flickering warm amber sodium floods & fire-pit glow contrasted with cool cyan shop tubes
-      var floodProps = findPropsByTypes(safeMap, ['floodlight', 'slag_pit', 'furnace']);
-      var floodCoords = [];
-      for (var fi = 0; fi < Math.min(floodProps.length, 4); fi++) {
-        floodCoords.push([floodProps[fi].x, floodProps[fi].y]);
+    } else {
+      // Universal Furnace / Slag Pit / Spark / Brazier / Floodlight Amber Point Light Scanner
+      var warmPropTypes = [
+        'furnace', 'foundry_furnace', 'slag_pit', 'forge', 'brazier',
+        'floodlight', 'welder', 'spark', 'hydraulic_press', 'reactor_core',
+        'furnace_stack', 'molten_vat', 'smelter'
+      ];
+      var warmProps = findPropsByTypes(safeMap, warmPropTypes);
+      var warmCoords = [];
+      for (var wi = 0; wi < Math.min(warmProps.length, maxWarmPts); wi++) {
+        warmCoords.push([warmProps[wi].x, warmProps[wi].y]);
       }
-      if (!floodCoords.length) {
-        floodCoords = [
-          [cx * 0.55, cz * 0.55],
-          [cx * 1.45, cz * 0.65],
-          [cx * 0.75, cz * 1.45]
-        ];
-      }
-
-      for (var s = 0; s < floodCoords.length; s++) {
-        var fc = floodCoords[s];
-        var sodiumLight = new THREE.PointLight(0xff8c24, 1.75, 13.5, 1.5);
-        sodiumLight.position.set(fc[0], 3.6, fc[1]);
-        sodiumLight.userData = {
-          animType: 'pbr_atmosphere',
-          pbrKind: 'flicker_light',
-          baseIntensity: 1.75,
-          phase: s * 2.37
-        };
-        atmoGroup.add(sodiumLight);
-        lights.push(sodiumLight);
-        registerAnim(sodiumLight);
-
-        var floodShaft = createLightShaftMesh(0xff9e38, 0.06, 0.25, 2.5, 5.4);
-        floodShaft.position.set(fc[0], 5.2, fc[1]);
-        floodShaft.rotation.z = (s % 2 === 0 ? 0.16 : -0.16);
-        floodShaft.rotation.x = 0.12;
-        atmoGroup.add(floodShaft);
-        shafts.push(floodShaft);
-        registerAnim(floodShaft);
-      }
-
-      // Cool cyan overhead bench tube contrast
-      var tubeLight = new THREE.PointLight(0x67e8f9, 1.15, 12.0, 1.6);
-      tubeLight.position.set(cx * 1.35, 3.8, cz * 1.35);
-      atmoGroup.add(tubeLight);
-      lights.push(tubeLight);
-    } else if (theme === 'foundry_floor') {
-      // Intense pulsing molten-orange point lights over lava moats, slag grates & furnaces
-      var slagProps = findPropsByTypes(safeMap, ['slag_pit', 'furnace']);
-      var slagCoords = [];
-      for (var si = 0; si < Math.min(slagProps.length, 5); si++) {
-        slagCoords.push([slagProps[si].x, slagProps[si].y]);
-      }
-      if (!slagCoords.length && safeMap.rooms && safeMap.rooms.length) {
-        for (var ri = 0; ri < Math.min(safeMap.rooms.length, 4); ri++) {
+      if (!warmCoords.length && safeMap.rooms && safeMap.rooms.length) {
+        for (var ri = 0; ri < Math.min(safeMap.rooms.length, maxWarmPts); ri++) {
           var rm = safeMap.rooms[ri];
-          slagCoords.push([
+          warmCoords.push([
             (rm.cx !== undefined ? rm.cx : rm.x + rm.w * 0.5) + 0.5,
             (rm.cy !== undefined ? rm.cy : rm.y + rm.h * 0.5) + 0.5
           ]);
         }
       }
-      if (!slagCoords.length) {
-        slagCoords = [[cx * 0.6, cz * 0.6], [cx * 1.4, cz * 0.7], [cx, cz * 1.4]];
+      if (!warmCoords.length) {
+        warmCoords = [[cx * 0.58, cz * 0.58], [cx * 1.42, cz * 0.68], [cx * 0.85, cz * 1.42]];
       }
 
-      for (var m = 0; m < slagCoords.length; m++) {
-        var sc = slagCoords[m];
-        var moltenLight = new THREE.PointLight(0xff6a14, 2.25, 13.5, 1.5);
-        moltenLight.position.set(sc[0], 2.1, sc[1]);
-        moltenLight.userData = {
+      var isMoltenZone = (theme === 'foundry_floor' || theme === 'stamping' || theme === 'core');
+      var isCryoZone = (theme === 'coolant' || theme === 'dyno_vault' || theme === 'reactor');
+      var amberHex = isMoltenZone ? 0xff6814 : 0xff8c1f;
+      var amberBaseInt = isMoltenZone ? 2.82 : (isCryoZone ? 2.22 : 2.46);
+
+      for (var s = 0; s < warmCoords.length; s++) {
+        var wc = warmCoords[s];
+        var warmPt = new THREE.PointLight(amberHex, amberBaseInt, 13.5, 1.5);
+        warmPt.position.set(wc[0], isMoltenZone ? 2.1 : 3.2, wc[1]);
+        warmPt.userData = {
+          animType: 'pbr_atmosphere',
+          pbrKind: isMoltenZone ? 'forge_pulse_light' : 'flicker_light',
+          baseIntensity: amberBaseInt,
+          phase: s * 2.13
+        };
+        atmoGroup.add(warmPt);
+        lights.push(warmPt);
+        registerAnim(warmPt);
+
+        if (s < 3) {
+          var shaftCol = (s % 2 === 0) ? 0x7fe5f0 : 0xff9a38;
+          var shaft = createLightShaftMesh(shaftCol, 0.055, 0.28, 2.4, 5.4);
+          shaft.position.set(wc[0], 5.3, wc[1]);
+          shaft.rotation.z = (s % 2 === 0 ? 0.16 : -0.16);
+          shaft.rotation.x = 0.10;
+          atmoGroup.add(shaft);
+          shafts.push(shaft);
+          registerAnim(shaft);
+        }
+      }
+
+      // Cool teal-cyan accent contrast light (pylons, cryo vats, or boss chamber)
+      var bossRoom = findRoomByKind(safeMap, 'boss');
+      if (bossRoom) {
+        var bx = (bossRoom.cx !== undefined ? bossRoom.cx : bossRoom.x + bossRoom.w * 0.5) + 0.5;
+        var bz = (bossRoom.cy !== undefined ? bossRoom.cy : bossRoom.y + bossRoom.h * 0.5) + 0.5;
+        var bossHex = (theme === 'dyno_vault' || theme === 'core') ? 0xff5a26 : (isCryoZone ? 0x22d3ee : 0xff8a1f);
+        var bossLight = new THREE.PointLight(bossHex, 2.64, 15.0, 1.5);
+        bossLight.position.set(bx, 4.0, bz);
+        bossLight.userData = {
           animType: 'pbr_atmosphere',
           pbrKind: 'forge_pulse_light',
-          baseIntensity: 2.25,
-          phase: m * 1.85
+          baseIntensity: 2.64,
+          phase: 0.5
         };
-        atmoGroup.add(moltenLight);
-        lights.push(moltenLight);
-        registerAnim(moltenLight);
-
-        if (m < 3) {
-          var forgeShaft = createLightShaftMesh(m === 0 ? 0x8cc4f0 : 0xff7b24, 0.052, 0.3, 2.2, 5.0);
-          forgeShaft.position.set(sc[0], 5.0, sc[1]);
-          if (m === 0) {
-            forgeShaft.rotation.z = -0.22;
-          }
-          atmoGroup.add(forgeShaft);
-          shafts.push(forgeShaft);
-          registerAnim(forgeShaft);
-        }
-      }
-    } else if (theme === 'dyno_vault') {
-      // Pulsing electric-cyan lights around Tesla pylons + crimson beacon over Boss Arena
-      var pylonProps = findPropsByTypes(safeMap, ['tesla_pylon']);
-      var pylonCoords = [];
-      for (var pi = 0; pi < Math.min(pylonProps.length, 4); pi++) {
-        pylonCoords.push([pylonProps[pi].x, pylonProps[pi].y]);
-      }
-      if (!pylonCoords.length) {
-        pylonCoords = [[cx * 0.5, cz * 0.5], [cx * 1.5, cz * 0.5], [cx * 0.5, cz * 1.5]];
-      }
-
-      for (var ti = 0; ti < pylonCoords.length; ti++) {
-        var pc = pylonCoords[ti];
-        var cyanLight = new THREE.PointLight(0x38bdf8, 1.7, 12.0, 1.55);
-        cyanLight.position.set(pc[0], 3.1, pc[1]);
-        cyanLight.userData = {
-          animType: 'pbr_atmosphere',
-          pbrKind: 'tesla_pulse_light',
-          baseIntensity: 1.7,
-          phase: ti * 1.9
-        };
-        atmoGroup.add(cyanLight);
-        lights.push(cyanLight);
-        registerAnim(cyanLight);
-
-        if (ti < 3) {
-          var cyanShaft = createLightShaftMesh(0x38bdf8, 0.054, 0.28, 1.95, 5.0);
-          cyanShaft.position.set(pc[0], 5.1, pc[1]);
-          atmoGroup.add(cyanShaft);
-          shafts.push(cyanShaft);
-          registerAnim(cyanShaft);
-        }
-      }
-
-      var bossRoom = findRoomByKind(safeMap, 'boss');
-      var bossX = bossRoom ? ((bossRoom.cx !== undefined ? bossRoom.cx : bossRoom.x + bossRoom.w * 0.5) + 0.5) : cx;
-      var bossZ = bossRoom ? ((bossRoom.cy !== undefined ? bossRoom.cy : bossRoom.y + bossRoom.h * 0.5) + 0.5) : cz;
-
-      var beaconLight = new THREE.PointLight(0xef4444, 2.2, 15, 1.5);
-      beaconLight.position.set(bossX, 4.2, bossZ);
-      beaconLight.userData = {
-        animType: 'pbr_atmosphere',
-        pbrKind: 'beacon_light',
-        baseIntensity: 2.2,
-        phase: 0
-      };
-      atmoGroup.add(beaconLight);
-      lights.push(beaconLight);
-      registerAnim(beaconLight);
-
-      var beaconShaft = createLightShaftMesh(0xef4444, 0.068, 0.35, 3.0, 5.2);
-      beaconShaft.position.set(bossX, 5.3, bossZ);
-      beaconShaft.userData.pbrKind = 'beacon_shaft';
-      atmoGroup.add(beaconShaft);
-      shafts.push(beaconShaft);
-      registerAnim(beaconShaft);
-    } else if (theme === 'paint_booth') {
-      // Crisp overhead cyan-white spray booth banks + warm amber IR cure lamps
-      var boothCoords = [[cx * 0.55, cz], [cx * 1.45, cz]];
-      for (var bi = 0; bi < boothCoords.length; bi++) {
-        var bc = boothCoords[bi];
-        var tubePt = new THREE.PointLight(0xb8f0ff, 1.5, 12.5, 1.5);
-        tubePt.position.set(bc[0], 4.2, bc[1]);
-        atmoGroup.add(tubePt);
-        lights.push(tubePt);
-
-        var boothShaft = createLightShaftMesh(0xd6f6ff, 0.056, 0.35, 2.3, 5.2);
-        boothShaft.position.set(bc[0], 5.4, bc[1]);
-        atmoGroup.add(boothShaft);
-        shafts.push(boothShaft);
-        registerAnim(boothShaft);
-      }
-
-      var irLight = new THREE.PointLight(0xff8c2b, 1.65, 11.5, 1.55);
-      irLight.position.set(cx, 3.2, cz * 0.45);
-      irLight.userData = {
-        animType: 'pbr_atmosphere',
-        pbrKind: 'forge_pulse_light',
-        baseIntensity: 1.65,
-        phase: 0.9
-      };
-      atmoGroup.add(irLight);
-      lights.push(irLight);
-      registerAnim(irLight);
-    } else if (theme === 'proving_grounds') {
-      // Warm halogen tower floods + cool perimeter accent shafts
-      var pgCoords = [
-        [cx * 0.5, cz * 0.5],
-        [cx * 1.5, cz * 0.5],
-        [cx * 1.0, cz * 1.5]
-      ];
-      for (var pgi = 0; pgi < pgCoords.length; pgi++) {
-        var pgc = pgCoords[pgi];
-        var isWarm = pgi < 2;
-        var towerLight = new THREE.PointLight(isWarm ? 0xff9b38 : 0x60a5fa, isWarm ? 1.65 : 1.35, 14.0, 1.5);
-        towerLight.position.set(pgc[0], 4.4, pgc[1]);
-        towerLight.userData = {
-          animType: 'pbr_atmosphere',
-          pbrKind: isWarm ? 'flicker_light' : 'tesla_pulse_light',
-          baseIntensity: isWarm ? 1.65 : 1.35,
-          phase: pgi * 2.1
-        };
-        atmoGroup.add(towerLight);
-        lights.push(towerLight);
-        registerAnim(towerLight);
-
-        var towerShaft = createLightShaftMesh(isWarm ? 0xffb35c : 0x93c5fd, 0.05, 0.3, 2.6, 5.5);
-        towerShaft.position.set(pgc[0], 5.6, pgc[1]);
-        towerShaft.rotation.z = pgi === 0 ? 0.18 : (pgi === 1 ? -0.18 : 0);
-        atmoGroup.add(towerShaft);
-        shafts.push(towerShaft);
-        registerAnim(towerShaft);
+        atmoGroup.add(bossLight);
+        lights.push(bossLight);
+        registerAnim(bossLight);
       }
     }
 
     // 4. Atmospheric Particle System (dust motes / rising embers / static sparks)
-    var pts = createAtmosphereParticles(theme, w, h);
+    var ptsTheme = (theme === 'stamping' || theme === 'core' || theme === 'freight')
+      ? 'foundry_floor'
+      : ((theme === 'coolant' || theme === 'reactor') ? 'dyno_vault' : theme);
+    var pts = createAtmosphereParticles(ptsTheme, w, h);
     if (pts) {
       atmoGroup.add(pts);
       particles.push(pts);
       registerAnim(pts);
     }
 
+    if (_activeShadowRig) {
+      for (var pli = 0; pli < lights.length; pli++) {
+        if (lights[pli] && lights[pli].isPointLight) {
+          if (!lights[pli].userData) lights[pli].userData = {};
+          lights[pli].userData._origBaseIntensity = (typeof lights[pli].userData.baseIntensity === 'number')
+            ? lights[pli].userData.baseIntensity
+            : lights[pli].intensity;
+          _activeShadowRig.pointLights.push(lights[pli]);
+        }
+      }
+    }
+
     if (targetGroup && typeof targetGroup.add === 'function') {
       targetGroup.add(atmoGroup);
     }
+
 
     return {
       theme: theme,
       group: atmoGroup,
       lights: lights,
       shafts: shafts,
-      particles: particles
+      particles: particles,
+      animList: animList
     };
   }
 
@@ -20882,6 +21011,9 @@ button.skill-node.maxed:disabled {
       animateMoltenMaterials(t);
     }
 
+    if (animatedObjects && !Array.isArray(animatedObjects) && Array.isArray(animatedObjects.animList)) {
+      animatedObjects = animatedObjects.animList;
+    }
     if (!animatedObjects || !animatedObjects.length) return;
 
     for (var i = 0; i < animatedObjects.length; i++) {
@@ -21044,6 +21176,298 @@ button.skill-node.maxed:disabled {
   }
 
   // =========================================================================
+  // 6b. SELECTIVE EMISSIVE BLOOM & LIGHT ACES FILMIC POST-PROCESSOR (r128)
+  //     Zero external dependencies — blooms emissive eyes, welding arcs & slag
+  // =========================================================================
+  var _bloom = null;
+
+  var BLOOM_VERT = [
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vUv = uv;',
+    '  gl_Position = vec4(position.xy, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+
+  var BLOOM_EXTRACT_FRAG = [
+    'uniform sampler2D tDiffuse;',
+    'uniform float uThreshold;',
+    'uniform float uKnee;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vec3 c = texture2D(tDiffuse, vUv).rgb;',
+    '  float br = max(c.r, max(c.g, c.b));',
+    '  float rq = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);',
+    '  rq = (rq * rq) / max(4.0 * uKnee, 0.0001);',
+    '  float contrib = max(rq, br - uThreshold) / max(br, 0.0001);',
+    '  gl_FragColor = vec4(c * max(contrib, 0.0), 1.0);',
+    '}'
+  ].join('\n');
+
+  var BLOOM_BLUR_FRAG = [
+    'uniform sampler2D tDiffuse;',
+    'uniform vec2 uDirection;',
+    'varying vec2 vUv;',
+    'void main() {',
+    '  vec3 sum = texture2D(tDiffuse, vUv).rgb * 0.227027;',
+    '  sum += texture2D(tDiffuse, vUv + uDirection * 1.384615).rgb * 0.316216;',
+    '  sum += texture2D(tDiffuse, vUv - uDirection * 1.384615).rgb * 0.316216;',
+    '  sum += texture2D(tDiffuse, vUv + uDirection * 3.230769).rgb * 0.070270;',
+    '  sum += texture2D(tDiffuse, vUv - uDirection * 3.230769).rgb * 0.070270;',
+    '  gl_FragColor = vec4(sum, 1.0);',
+    '}'
+  ].join('\n');
+
+  var BLOOM_COMPOSITE_FRAG = [
+    'uniform sampler2D tScene;',
+    'uniform sampler2D tBloom;',
+    'uniform float uBloomStrength;',
+    'uniform float uExposure;',
+    'uniform float uContrast;',
+    'uniform float uUseAces;',
+    'varying vec2 vUv;',
+    'vec3 acesFilmic(vec3 x) {',
+    '  const float a = 2.51;',
+    '  const float b = 0.03;',
+    '  const float c = 2.43;',
+    '  const float d = 0.59;',
+    '  const float e = 0.14;',
+    '  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);',
+    '}',
+    'void main() {',
+    '  vec3 baseCol = texture2D(tScene, vUv).rgb;',
+    '  vec3 bloomCol = texture2D(tBloom, vUv).rgb;',
+    '  vec3 col = baseCol + bloomCol * uBloomStrength;',
+    '  if (uUseAces > 0.5) {',
+    '    col = acesFilmic(col * uExposure);',
+    '    col = pow(col, vec3(1.0 / 2.2));',
+    '  } else {',
+    '    col = clamp(col, 0.0, 1.0);',
+    '  }',
+    '  // Gritty industrial contrast punch (deepens shadows without crushing emissives)',
+    '  col = clamp((col - 0.5) * uContrast + 0.5, 0.0, 1.0);',
+    '  gl_FragColor = vec4(col, 1.0);',
+    '}'
+  ].join('\n');
+
+  function disposeBloom() {
+    if (!_bloom) return;
+    try {
+      if (_bloom.sceneRT) _bloom.sceneRT.dispose();
+      if (_bloom.brightRT) _bloom.brightRT.dispose();
+      if (_bloom.blurRTA) _bloom.blurRTA.dispose();
+      if (_bloom.blurRTB) _bloom.blurRTB.dispose();
+      if (_bloom.quadGeo) _bloom.quadGeo.dispose();
+      if (_bloom.extractMat) _bloom.extractMat.dispose();
+      if (_bloom.blurMat) _bloom.blurMat.dispose();
+      if (_bloom.compositeMat) _bloom.compositeMat.dispose();
+    } catch (e) {}
+    _bloom = null;
+  }
+
+  function initBloom(renderer, width, height, options) {
+    var THREE = global.THREE;
+    disposeBloom();
+    if (!THREE || !renderer) return null;
+    try {
+      var opts = options || {};
+      var isMobile = !!opts.isMobile;
+      var dpr = renderer.getPixelRatio ? renderer.getPixelRatio() : 1;
+      var w = Math.max(2, Math.floor((width || window.innerWidth || 800) * dpr));
+      var h = Math.max(2, Math.floor((height || window.innerHeight || 600) * dpr));
+      var bloomScale = isMobile ? 0.34 : 0.44;
+      var bw = Math.max(2, Math.floor(w * bloomScale));
+      var bh = Math.max(2, Math.floor(h * bloomScale));
+
+      var gl = renderer.getContext ? renderer.getContext() : null;
+      var isWebGL2 = !!(renderer.capabilities && renderer.capabilities.isWebGL2);
+      var hasHalfFloat = isWebGL2
+        ? !!(gl && gl.getExtension('EXT_color_buffer_float'))
+        : !!(gl && gl.getExtension('OES_texture_half_float') && gl.getExtension('OES_texture_half_float_linear'));
+      var useHdr = hasHalfFloat && (THREE.HalfFloatType !== undefined);
+      var rtType = useHdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
+
+      var rtOpts = {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        type: rtType,
+        depthBuffer: true,
+        stencilBuffer: false
+      };
+      var blurOpts = {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        type: rtType,
+        depthBuffer: false,
+        stencilBuffer: false
+      };
+
+      var sceneRT = new THREE.WebGLRenderTarget(w, h, rtOpts);
+      var brightRT = new THREE.WebGLRenderTarget(bw, bh, blurOpts);
+      var blurRTA = new THREE.WebGLRenderTarget(bw, bh, blurOpts);
+      var blurRTB = new THREE.WebGLRenderTarget(bw, bh, blurOpts);
+
+      var quadGeo = new THREE.PlaneBufferGeometry(2, 2);
+      var extractMat = new THREE.ShaderMaterial({
+        vertexShader: BLOOM_VERT,
+        fragmentShader: BLOOM_EXTRACT_FRAG,
+        uniforms: {
+          tDiffuse: { value: null },
+          uThreshold: { value: useHdr ? 1.18 : 0.85 },
+          uKnee: { value: 0.28 }
+        },
+        depthTest: false,
+        depthWrite: false
+      });
+      var blurMat = new THREE.ShaderMaterial({
+        vertexShader: BLOOM_VERT,
+        fragmentShader: BLOOM_BLUR_FRAG,
+        uniforms: {
+          tDiffuse: { value: null },
+          uDirection: { value: new THREE.Vector2(1 / bw, 0) }
+        },
+        depthTest: false,
+        depthWrite: false
+      });
+      var compositeMat = new THREE.ShaderMaterial({
+        vertexShader: BLOOM_VERT,
+        fragmentShader: BLOOM_COMPOSITE_FRAG,
+        uniforms: {
+          tScene: { value: null },
+          tBloom: { value: null },
+          uBloomStrength: { value: isMobile ? 0.24 : 0.28 },
+          uExposure: { value: renderer.toneMappingExposure || 0.68 },
+          uContrast: { value: 1.18 },
+          uUseAces: { value: useHdr ? 1.0 : 0.0 }
+        },
+        depthTest: false,
+        depthWrite: false
+      });
+
+      var quadMesh = new THREE.Mesh(quadGeo, extractMat);
+      var postScene = new THREE.Scene();
+      postScene.add(quadMesh);
+      var postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+      _bloom = {
+        enabled: true,
+        isMobile: isMobile,
+        useHdr: useHdr,
+        bloomScale: bloomScale,
+        bw: bw,
+        bh: bh,
+        sceneRT: sceneRT,
+        brightRT: brightRT,
+        blurRTA: blurRTA,
+        blurRTB: blurRTB,
+        quadGeo: quadGeo,
+        quadMesh: quadMesh,
+        extractMat: extractMat,
+        blurMat: blurMat,
+        compositeMat: compositeMat,
+        postScene: postScene,
+        postCamera: postCamera
+      };
+      return _bloom;
+    } catch (e) {
+      disposeBloom();
+      return null;
+    }
+  }
+
+  function resizeBloom(width, height, pixelRatio) {
+    if (!_bloom) return;
+    var dpr = typeof pixelRatio === 'number' ? pixelRatio : 1;
+    var w = Math.max(2, Math.floor((width || 800) * dpr));
+    var h = Math.max(2, Math.floor((height || 600) * dpr));
+    var bw = Math.max(2, Math.floor(w * _bloom.bloomScale));
+    var bh = Math.max(2, Math.floor(h * _bloom.bloomScale));
+    _bloom.bw = bw;
+    _bloom.bh = bh;
+    _bloom.sceneRT.setSize(w, h);
+    _bloom.brightRT.setSize(bw, bh);
+    _bloom.blurRTA.setSize(bw, bh);
+    _bloom.blurRTB.setSize(bw, bh);
+  }
+
+  function renderWithBloom(renderer, scene, camera) {
+    if (!renderer || !scene || !camera) return;
+    if (!_bloom || !_bloom.enabled) {
+      renderer.render(scene, camera);
+      return;
+    }
+    var THREE = global.THREE;
+    var prevTM = renderer.toneMapping;
+    var prevEnc = renderer.outputEncoding;
+    try {
+      // 1. Render main 3D scene into offscreen RT (linear HDR when HalfFloat is active)
+      if (_bloom.useHdr) {
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.outputEncoding = THREE.LinearEncoding;
+      }
+      renderer.setRenderTarget(_bloom.sceneRT);
+      renderer.clear();
+      renderer.render(scene, camera);
+
+      // Restore renderer state for post passes (composite shader outputs final sRGB)
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.outputEncoding = THREE.LinearEncoding;
+
+      // 2. Bright-pass extraction (isolates glowing eyes, welding arcs, slag pits, neon)
+      _bloom.extractMat.uniforms.tDiffuse.value = _bloom.sceneRT.texture;
+      _bloom.quadMesh.material = _bloom.extractMat;
+      renderer.setRenderTarget(_bloom.brightRT);
+      renderer.render(_bloom.postScene, _bloom.postCamera);
+
+      // 3. Separable 9-tap Gaussian blur (2 passes for velvety optical halo)
+      var invW = 1.0 / Math.max(1, _bloom.bw);
+      var invH = 1.0 / Math.max(1, _bloom.bh);
+      _bloom.quadMesh.material = _bloom.blurMat;
+
+      // Pass A: H -> blurRTA, V -> blurRTB
+      _bloom.blurMat.uniforms.tDiffuse.value = _bloom.brightRT.texture;
+      _bloom.blurMat.uniforms.uDirection.value.set(invW, 0);
+      renderer.setRenderTarget(_bloom.blurRTA);
+      renderer.render(_bloom.postScene, _bloom.postCamera);
+
+      _bloom.blurMat.uniforms.tDiffuse.value = _bloom.blurRTA.texture;
+      _bloom.blurMat.uniforms.uDirection.value.set(0, invH);
+      renderer.setRenderTarget(_bloom.blurRTB);
+      renderer.render(_bloom.postScene, _bloom.postCamera);
+
+      // Pass B: wider soft halo
+      _bloom.blurMat.uniforms.tDiffuse.value = _bloom.blurRTB.texture;
+      _bloom.blurMat.uniforms.uDirection.value.set(invW * 1.75, 0);
+      renderer.setRenderTarget(_bloom.blurRTA);
+      renderer.render(_bloom.postScene, _bloom.postCamera);
+
+      _bloom.blurMat.uniforms.tDiffuse.value = _bloom.blurRTA.texture;
+      _bloom.blurMat.uniforms.uDirection.value.set(0, invH * 1.75);
+      renderer.setRenderTarget(_bloom.blurRTB);
+      renderer.render(_bloom.postScene, _bloom.postCamera);
+
+      // 4. Composite + Light ACES Filmic Tone Mapping to screen
+      _bloom.compositeMat.uniforms.tScene.value = _bloom.sceneRT.texture;
+      _bloom.compositeMat.uniforms.tBloom.value = _bloom.blurRTB.texture;
+      _bloom.compositeMat.uniforms.uExposure.value = renderer.toneMappingExposure || 1.08;
+      _bloom.quadMesh.material = _bloom.compositeMat;
+      renderer.setRenderTarget(null);
+      renderer.render(_bloom.postScene, _bloom.postCamera);
+    } catch (e) {
+      _bloom.enabled = false;
+      renderer.setRenderTarget(null);
+      renderer.toneMapping = prevTM;
+      renderer.outputEncoding = prevEnc;
+      renderer.render(scene, camera);
+      return;
+    }
+    renderer.toneMapping = prevTM;
+    renderer.outputEncoding = prevEnc;
+  }
+
+  // =========================================================================
   // 7. EXPOSE GLOBAL API
   // =========================================================================
   global.IronBayLighting3D = {
@@ -21054,8 +21478,13 @@ button.skill-node.maxed:disabled {
     initRendererPBR: initRendererPBR,
     getStudioEnvMap: getStudioEnvMap,
     applyZoneAtmosphere: applyZoneAtmosphere,
+    updateShadowTarget: updateShadowTarget,
     createPBRTileMaterial: createPBRTileMaterial,
     updateAtmosphere: updateAtmosphere,
+    initBloom: initBloom,
+    resizeBloom: resizeBloom,
+    renderWithBloom: renderWithBloom,
+    disposeBloom: disposeBloom,
     disposeCache: disposeCache,
     getV2Texture: getV2Texture,
     createV2Material: createV2Material,
@@ -37647,29 +38076,20 @@ button.skill-node.maxed:disabled {
       }
     }
 
-    // --- Setup Theme-Specific Lighting, Atmosphere & Fog ---
+    // --- Setup Theme-Specific Lighting, Atmosphere & Fog (v3.2 Teal & Amber PBR) ---
     var L3D = global.IronBayLighting3D;
-    var l3dSupportsTheme = !!(L3D && Array.isArray(L3D.THEMES) && L3D.THEMES.indexOf(theme) !== -1);
     var usedLighting3D = false;
-    if (l3dSupportsTheme && typeof L3D.applyZoneAtmosphere === 'function') {
+    if (L3D && typeof L3D.applyZoneAtmosphere === 'function') {
       try {
-        var atmosResult = L3D.applyZoneAtmosphere(scene, theme, mapData, mapGroup);
+        var activeRenderer = (scene && scene.userData && scene.userData._renderer) ? scene.userData._renderer : null;
+        var atmosResult = L3D.applyZoneAtmosphere(scene, mapData, mapGroup, animatedObjects, activeRenderer);
         if (atmosResult !== false) {
           _activeAtmosphere = atmosResult || null;
           mapGroup.userData._atmosphereHandle = _activeAtmosphere;
           usedLighting3D = true;
         }
       } catch (e1) {
-        try {
-          var atmosResult2 = L3D.applyZoneAtmosphere(scene, mapGroup, mapData, theme);
-          if (atmosResult2 !== false) {
-            _activeAtmosphere = atmosResult2 || null;
-            mapGroup.userData._atmosphereHandle = _activeAtmosphere;
-            usedLighting3D = true;
-          }
-        } catch (e2) {
-          usedLighting3D = false;
-        }
+        usedLighting3D = false;
       }
     }
     if (!usedLighting3D) {
@@ -38592,7 +39012,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.7 — Main Menu Soundtrack Jukebox)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.2.2 — Ultra Moody Lighting & Atmosphere Locked In)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -38823,11 +39243,15 @@ button.skill-node.maxed:disabled {
     three.renderer.outputEncoding = THREE.sRGBEncoding;
 
     three.scene = new THREE.Scene();
+    three.scene.userData._renderer = three.renderer;
     if (window.IronBayLighting3D && window.IronBayLighting3D.initRendererPBR) {
       window.IronBayLighting3D.initRendererPBR(three.renderer, three.scene);
     }
-    three.scene.background = new THREE.Color(0x0b111b);
-    three.scene.fog = new THREE.FogExp2(0x0b111b, 0.017);
+    if (window.IronBayLighting3D && window.IronBayLighting3D.initBloom) {
+      window.IronBayLighting3D.initBloom(three.renderer, vpW, vpH, { isMobile: isMobilePerf });
+    }
+    three.scene.background = new THREE.Color(0x061016);
+    three.scene.fog = new THREE.FogExp2(0x061016, 0.016);
 
     three.camera = new THREE.PerspectiveCamera(40, vpW / vpH, 0.1, 140);
     three.camera.position.set(18, 16, 18);
@@ -38874,6 +39298,9 @@ button.skill-node.maxed:disabled {
 
     if (three.renderer && three.camera) {
       three.renderer.setSize(vpW, vpH, false);
+      if (window.IronBayLighting3D && window.IronBayLighting3D.resizeBloom) {
+        window.IronBayLighting3D.resizeBloom(vpW, vpH, three.renderer.getPixelRatio ? three.renderer.getPixelRatio() : 1);
+      }
       three.camera.aspect = vpW / Math.max(1, vpH);
       var narrowBoost = vpW < 640 ? 1.24 : 1.0;
       camOffset.set(10.5 * narrowBoost, 13.5 * narrowBoost, 10.5 * narrowBoost);
@@ -41912,7 +42339,14 @@ button.skill-node.maxed:disabled {
       return;
     }
     if (three.renderer && three.scene && three.camera) {
-      three.renderer.render(three.scene, three.camera);
+      if (window.IronBayLighting3D && window.IronBayLighting3D.updateShadowTarget && state.player) {
+        window.IronBayLighting3D.updateShadowTarget(state.player.x, state.player.y);
+      }
+      if (window.IronBayLighting3D && window.IronBayLighting3D.renderWithBloom) {
+        window.IronBayLighting3D.renderWithBloom(three.renderer, three.scene, three.camera);
+      } else {
+        three.renderer.render(three.scene, three.camera);
+      }
     }
     hudCtx.clearRect(0, 0, vpW, vpH);
     renderOverlayLabels();
@@ -43686,7 +44120,30 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.1.7 — Main Menu Soundtrack Jukebox</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v3.2.2 — Ultra Moody Lighting Locked In</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Ultra Moody Concept-Art Defaults:</strong> Locked in the <em>Ultra Moody</em> lighting profile across the Garage and all 10 Act 1 &amp; Act 2 zones (<code>0.68</code> exposure, <code>1.18</code> gritty contrast, deep <code>0.16</code> ambient fill, <code>0.66</code> cool teal-slate overhead key, <code>0.34</code> cyan rim light, <code>1.20×</code> warm amber furnace/spark glow, <code>0.024</code> exponential depth fog, and <code>0.28</code> selective bloom at <code>1.18</code> threshold).</li>' +
+          '<li><strong>Clean HUD:</strong> Removed the temporary debug Lighting Tuner drawer and button now that the final atmosphere look is locked in.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.2.1 — Gritty Dark Rebalance &amp; Live Lighting Tuner</span></h4>' +
+        '<ul>' +
+          '<li><strong>Restored Dark &amp; Gritty Contrast:</strong> Dialed back over-stacked ambient, key, rim, and IBL intensities, raised the selective bloom threshold to <code>1.28</code> so floors never haze out, lowered default exposure to <code>0.82</code>, and added a gritty filmic contrast curve.</li>' +
+          '<li><strong>Live Lighting Tuner (<code>🎛️</code> / <code>L</code> key):</strong> Added a floating real-time slider drawer under the minimap with presets (<em>Gritty Dark</em>, <em>Ultra Moody</em>, <em>Teal/Amber</em>), live sliders for exposure, contrast, key, ambient, rim, warm amber lights, fog, and bloom, plus a one-click <strong>Copy Values</strong> button to lock in your favorite look.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.2 — Teal &amp; Amber Lighting &amp; Atmosphere Overhaul</span></h4>' +
+        '<ul>' +
+          '<li><strong>Teal-and-Amber Lighting Rig:</strong> Overhauled lighting and PBR reflections across the Garage and all 10 Act 1 &amp; Act 2 zones with cool teal-slate overhead lights, volumetric shafts, and flickering warm amber point lights near furnaces, slag pits, workbenches, and sparks.</li>' +
+          '<li><strong>Character &amp; Enemy Rim Lighting:</strong> Added a dedicated cool teal-cyan back-rim light and warm amber low kicker light so the mechanic, NPCs, enemies, and bosses pop cleanly against dark industrial floors.</li>' +
+          '<li><strong>Grounded Soft Shadows &amp; Depth Fog:</strong> Upgraded shadow tracking to follow the player with a tight texel-snapped soft frustum across 64×64 zones, paired with calibrated exponential depth fog (<code>FogExp2</code>).</li>' +
+          '<li><strong>Light ACES Filmic Tone Mapping &amp; Selective Bloom:</strong> Built a zero-dependency HDR selective bloom post-processor with ACES Filmic tone mapping so glowing eyes, welding arcs, slag pits, neon signs, and loot beams cast a subtle optical halo without washing out concrete or steel.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.1.7 — Main Menu Soundtrack Jukebox</span></h4>' +
         '<ul>' +
           '<li><strong>Menu Soundtrack Cycler:</strong> Clicking the <strong>🎵 MUSIC</strong> button on the main menu now cycles live through all <strong>22 heavy metal &amp; industrial soundtracks</strong> (Menu, Garage, and every Act 1 &amp; Act 2 combat and boss theme), displaying the current track title and remembering your favorite selection.</li>' +
         '</ul>' +
