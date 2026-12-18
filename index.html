@@ -362,6 +362,25 @@
       border-radius: 7px; overflow: hidden; border: 1.5px solid #7f1d1d;
       box-shadow: inset 0 2px 5px rgba(0,0,0,0.85);
     }
+    #boss-stagger-track {
+      position: relative; width: 100%; height: 5px; margin-top: 4px;
+      background: rgba(15, 23, 42, 0.85); border-radius: 999px;
+      overflow: hidden; border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    #boss-stagger-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #fffbeb);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+      transition: width 0.08s linear;
+    }
+    #boss-bar-wrap.staggered {
+      border-color: #facc15;
+      box-shadow: 0 10px 34px rgba(0,0,0,0.88), 0 0 28px rgba(250, 204, 21, 0.65);
+    }
+    #boss-bar-wrap.staggered #boss-bar-phase {
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.42), rgba(180, 83, 9, 0.55));
+      border-color: #fde047; color: #fef9c3;
+    }
     #boss-hp-fill {
       height: 100%; width: 100%;
       background: linear-gradient(180deg, #f87171 0%, #dc2626 42%, #991b1b 100%);
@@ -4084,9 +4103,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🎵 MUSIC 1/22</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.4</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.5.1</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.4</div>
+    <div id="menu-version" class="menu-version-tag">v3.6</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -4103,6 +4122,7 @@ button.skill-node.maxed:disabled {
         <div class="boss-hp-notch"></div>
         <div id="boss-hp-num">1500 / 1500</div>
       </div>
+      <div id="boss-stagger-track"><div id="boss-stagger-fill"></div></div>
       <div id="boss-attack-callout"></div>
     </div>
 
@@ -11399,7 +11419,7 @@ button.skill-node.maxed:disabled {
       iconKey: 'wpn3d_wrench',
       color: '#cbd5e1',
       accentColor: '#f59e0b',
-      description: 'Fast 3-hit melee combo. 3rd hit spins 360° for 1.5x damage and applies Armor Shred (+25% dmg taken, 4s).',
+      description: 'Fast 3-hit brawler combo. 3rd hit unleashes a 360° Torque Spin (1.55x dmg), heavy knockback & Armor Shred (+25% dmg taken, 4.5s).',
       baseDamage: 18,
       attackSpeed: 2.3,
       range: 1.85,
@@ -11438,7 +11458,7 @@ button.skill-node.maxed:disabled {
       iconKey: 'wpn3d_impact',
       color: '#ef4444',
       accentColor: '#fde047',
-      description: 'Fires rapid pressurized bolt projectiles with strong knockback and 25% chance to Stun (1.2s).',
+      description: 'Snappy 3-shot pneumatic striker with kickback recoil. 3rd shot fires an Overpressured 3-bolt Magnum Slug with heavy knockback & Stun chance.',
       baseDamage: 15,
       attackSpeed: 2.8,
       range: 7.2,
@@ -11474,7 +11494,7 @@ button.skill-node.maxed:disabled {
       iconKey: 'wpn3d_torch',
       color: '#f97316',
       accentColor: '#fbbf24',
-      description: 'Continuous short-mid cone flame jet dealing rapid tick damage and stacking Burn DoT (3s).',
+      description: 'Rapid 4-step sweeping flame jet stacking Burn DoT. 4th hit triggers Flashpoint Detonation (+12% bonus dmg per Burn stack) in a wide cone.',
       baseDamage: 9,
       attackSpeed: 5.5,
       range: 3.6,
@@ -11511,7 +11531,7 @@ button.skill-node.maxed:disabled {
       iconKey: 'wpn3d_breaker',
       color: '#94a3b8',
       accentColor: '#c084fc',
-      description: 'Wide heavy cleave with +25% base Crit, Oil Bleed DoT, and +35% bonus damage vs armored/boss foes.',
+      description: 'Deliberate 3-hit armor-crushing cleave (+25% Crit, Oil Bleed, massive boss stagger). 3rd hit unleashes an Overhead Earthbreaker Slam shockwave.',
       baseDamage: 34,
       attackSpeed: 1.15,
       range: 2.35,
@@ -11548,7 +11568,7 @@ button.skill-node.maxed:disabled {
       iconKey: 'wpn3d_cables',
       color: '#38bdf8',
       accentColor: '#ef4444',
-      description: 'Mid-range electric arc that chains lightning to up to 3 nearby enemies and applies Shock (30% slow + bonus dmg).',
+      description: 'Whip-fast 3-hit chain lightning arc applying Shock (slow +18% dmg taken). 3rd hit triggers Overcharge Discharge chaining 5 foes with a shock nova.',
       baseDamage: 17,
       attackSpeed: 1.9,
       range: 4.8,
@@ -24288,20 +24308,32 @@ button.skill-node.maxed:disabled {
     group.position.y = 0.03;
 
     var borderMat = makeBasicMat(col, {
-      opacity: 0.9,
+      opacity: 0.96,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    var glowHaloMat = makeBasicMat(col, {
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    var leadEdgeMat = makeBasicMat(0xfff3d1, {
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide
     });
     var baseFillMat = makeBasicMat(col, {
-      opacity: 0.16,
+      opacity: 0.14,
       side: THREE.DoubleSide
     });
     var innerFillMat = makeBasicMat(col, {
-      opacity: 0.44,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide
     });
 
     var fillMesh = null;
+    var leadMesh = null;
     var mode = shape || 'circle';
 
     if (mode === 'cone') {
@@ -24354,11 +24386,13 @@ button.skill-node.maxed:disabled {
       group.add(fillPivot);
       fillMesh = fillPivot;
     } else {
-      // Default: 'circle'
+      // Default: 'circle' — crisp glowing outer border + bloom halo + bright expanding leading-edge ring
       var radius = prm.radius > 0 ? prm.radius : 2.5;
-      addMesh(group, new THREE.RingGeometry(0.01, radius, 36), baseFillMat, [0, 0, 0], [-Math.PI / 2, 0, 0], null, true);
-      addMesh(group, new THREE.RingGeometry(Math.max(0.02, radius - 0.10), radius, 36), borderMat, [0, 0.005, 0], [-Math.PI / 2, 0, 0], null, true);
-      fillMesh = addMesh(group, new THREE.RingGeometry(0.01, radius, 36), innerFillMat, [0, 0.01, 0], [-Math.PI / 2, 0, 0], [0.001, 0.001, 1], true);
+      addMesh(group, new THREE.RingGeometry(0.01, radius, 40), baseFillMat, [0, 0, 0], [-Math.PI / 2, 0, 0], null, true);
+      addMesh(group, new THREE.RingGeometry(Math.max(0.02, radius - 0.22), radius + 0.12, 40), glowHaloMat, [0, 0.004, 0], [-Math.PI / 2, 0, 0], null, true);
+      addMesh(group, new THREE.RingGeometry(Math.max(0.02, radius - 0.11), radius, 40), borderMat, [0, 0.009, 0], [-Math.PI / 2, 0, 0], null, true);
+      fillMesh = addMesh(group, new THREE.RingGeometry(0.01, radius, 40), innerFillMat, [0, 0.012, 0], [-Math.PI / 2, 0, 0], [0.001, 0.001, 1], true);
+      leadMesh = addMesh(group, new THREE.RingGeometry(Math.max(0.02, radius - 0.09), radius, 40), leadEdgeMat, [0, 0.018, 0], [-Math.PI / 2, 0, 0], [0.001, 0.001, 1], true);
     }
 
     group.userData.fillMesh = fillMesh;
@@ -24375,10 +24409,14 @@ button.skill-node.maxed:disabled {
         fillMesh.scale.set(curScale, curScale, 1);
       } else {
         fillMesh.scale.set(s, s, 1);
+        if (leadMesh) leadMesh.scale.set(s, s, 1);
       }
-      // Brighten fill as impact approaches
-      innerFillMat.opacity = 0.25 + clamped * 0.45;
-      borderMat.opacity = 0.72 + clamped * 0.28;
+      // Crisp escalating pulse & brightness as boss impact approaches
+      var pulse = 0.85 + 0.15 * Math.sin(clamped * Math.PI * (6 + clamped * 6));
+      innerFillMat.opacity = (0.24 + clamped * 0.46) * pulse;
+      borderMat.opacity = Math.min(1.0, (0.80 + clamped * 0.25) * pulse);
+      glowHaloMat.opacity = (0.28 + clamped * 0.42) * pulse;
+      leadEdgeMat.opacity = (0.72 + clamped * 0.28);
     };
 
     group.userData.dispose = function () {
@@ -26681,6 +26719,41 @@ button.skill-node.maxed:disabled {
     // Pulse enemy's built-in warning beacon
     if (p.beacon && p.beacon.mat) {
       p.beacon.mat.emissiveIntensity = 1.1 + 1.1 * (0.5 + 0.5 * Math.sin(t * 9.0));
+    }
+
+    // v3.5 Brief crisp white-amber emissive hit-flash on struck enemies (cached, zero per-frame allocs)
+    var eFlash = (e.hitFlash && e.hitFlash > 0) ? clamp(e.hitFlash / 0.16, 0, 1) : 0;
+    if (eFlash > 0 && rig.group) {
+      if (!rig._flashMats) {
+        var fList = [];
+        var seenM = [];
+        rig.group.traverse(function (ch) {
+          if (ch.isMesh && ch.material && ch.material.emissive && seenM.indexOf(ch.material) === -1) {
+            // Skip already-glowing eyes/cores (emissiveIntensity >= 1.5) so optics stay vibrant
+            if ((ch.material.emissiveIntensity || 0) < 1.5) {
+              seenM.push(ch.material);
+              fList.push({
+                mat: ch.material,
+                origHex: ch.material.emissive.getHex(),
+                origInt: ch.material.emissiveIntensity || 0
+              });
+            }
+          }
+        });
+        rig._flashMats = fList;
+      }
+      var flashPower = eFlash * 1.45;
+      for (var fi = 0; fi < rig._flashMats.length; fi++) {
+        rig._flashMats[fi].mat.emissive.setHex(0xffedd5);
+        rig._flashMats[fi].mat.emissiveIntensity = Math.max(rig._flashMats[fi].origInt, flashPower);
+      }
+      rig._isFlashing = true;
+    } else if (rig._isFlashing && rig._flashMats) {
+      for (var ri = 0; ri < rig._flashMats.length; ri++) {
+        rig._flashMats[ri].mat.emissive.setHex(rig._flashMats[ri].origHex);
+        rig._flashMats[ri].mat.emissiveIntensity = rig._flashMats[ri].origInt;
+      }
+      rig._isFlashing = false;
     }
 
     // Unified state flags: Phase 2, Telegraph, Attack, Moving
@@ -30759,8 +30832,337 @@ button.skill-node.maxed:disabled {
           pl.mesh.rotation.y += step * 3.5;
         }
         d.pillarMat.opacity = invP * 0.85;
+      } else if (entry.type === 'arc_welding_sparks') {
+        d.core.scale.setScalar(Math.max(0.08, (1 - p * 0.85) * (d.crit ? 1.45 : 1.05)));
+        d.coreMat.opacity = invP * invP;
+        if (d.arcs) {
+          for (var ai = 0; ai < d.arcs.length; ai++) {
+            d.arcs[ai].rotation.z += step * (ai % 2 === 0 ? 22 : -26);
+            d.arcs[ai].scale.x = 0.7 + 0.55 * Math.sin(tGlobal * 65 + ai * 2.1);
+          }
+          d.arcMat.opacity = p < 0.55 ? (1 - p * 1.1) : 0;
+        }
+        for (var si = 0; si < d.sparks.length; si++) {
+          var wsp = d.sparks[si];
+          wsp.vy -= 16.5 * step;
+          wsp.mesh.position.x += wsp.vx * step;
+          wsp.mesh.position.y += wsp.vy * step;
+          wsp.mesh.position.z += wsp.vz * step;
+          if (wsp.mesh.position.y < -0.78) {
+            wsp.mesh.position.y = -0.78;
+            wsp.vy *= -0.42;
+            wsp.vx *= 0.72;
+            wsp.vz *= 0.72;
+          }
+          wsp.mesh.scale.setScalar(Math.max(0.10, invP * 1.15));
+        }
+        d.sparkMat.opacity = invP;
+      } else if (entry.type === 'molten_slam_trail') {
+        var growL = Math.min(1, p * 4.2);
+        var coolFade = p < 0.22 ? 1.0 : clamp(1 - (p - 0.22) / 0.78, 0, 1);
+        d.outerStrip.scale.set(0.85 + 0.30 * easeOut, growL, 1);
+        d.outerMat.opacity = coolFade * 0.84;
+        d.innerStrip.scale.set(0.65 + 0.25 * (1 - p), growL, 1);
+        d.innerMat.opacity = coolFade * coolFade * 0.96;
+        for (var ei = 0; ei < d.embers.length; ei++) {
+          var me = d.embers[ei];
+          me.mesh.position.y += me.vy * step;
+          me.mesh.position.x += me.vx * step;
+          me.mesh.position.z += me.vz * step;
+          me.mesh.rotation.x += step * 5.0;
+          me.mesh.rotation.y += step * 4.2;
+          me.mesh.scale.setScalar(Math.max(0.08, coolFade * 1.1));
+        }
+        d.emberMat.opacity = coolFade;
+      } else if (entry.type === 'dash_dust_puff') {
+        for (var di = 0; di < d.puffs.length; di++) {
+          var pf = d.puffs[di];
+          pf.mesh.position.x += pf.vx * step;
+          pf.mesh.position.y += pf.vy * step;
+          pf.mesh.position.z += pf.vz * step;
+          pf.vx *= Math.max(0, 1 - step * 3.8);
+          pf.vz *= Math.max(0, 1 - step * 3.8);
+          var scP = pf.baseScale * (0.55 + easeOut * 1.35);
+          pf.mesh.scale.set(scP, scP * 0.72, scP);
+        }
+        d.puffMat.opacity = invP * invP * 0.56;
+        if (d.scuffRing) {
+          d.scuffRing.scale.setScalar(0.35 + easeOut * 1.15);
+          d.scuffMat.opacity = invP * 0.42;
+        }
       }
     }
+  }
+
+
+  /**
+   * 3e-1. spawnArcWeldingSparks(scene, x, z, isCrit)
+   * Electric-blue & white-cyan arc-welding spark burst + crackling lightning needles on electric hits.
+   */
+  function spawnArcWeldingSparks(scene, x, z, isCrit) {
+    if (!scene) return null;
+    var T = getTHREE();
+    var cache = getSharedCache();
+    var group = new T.Group();
+    group.position.set(x || 0, 0.85, z || 0);
+    var disposables = [];
+
+    var coreMat = makeBasicMat(0xe0f7ff, 1.0, true, false);
+    disposables.push(coreMat);
+    var core = new T.Mesh(cache.geos.impactCore, coreMat);
+    core.scale.setScalar(isCrit ? 1.35 : 0.95);
+    group.add(core);
+
+    // 2 crackling jagged arc-welding lightning needles
+    var arcMat = makeBasicMat(0x38bdf8, 0.98, true, false);
+    disposables.push(arcMat);
+    var arcs = [];
+    for (var a = 0; a < 2; a++) {
+      var arcBar = new T.Mesh(cache.geos.impactSpark, arcMat);
+      arcBar.scale.set(isCrit ? 2.4 : 1.75, 1.5, 1.5);
+      arcBar.rotation.set((Math.random() - 0.5) * 1.2, Math.random() * Math.PI, (Math.random() - 0.5) * 1.5);
+      group.add(arcBar);
+      arcs.push(arcBar);
+    }
+
+    // 8-12 fast bouncing blue-white welding sparks
+    var sparkCount = isCrit ? 12 : 8;
+    var sparkMat = makeBasicMat(0x7dd3fc, 0.98, true, false);
+    disposables.push(sparkMat);
+    var sparks = [];
+    for (var i = 0; i < sparkCount; i++) {
+      var sp = new T.Mesh(cache.geos.impactSpark, sparkMat);
+      var az = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      var spd = (3.4 + Math.random() * 4.2) * (isCrit ? 1.2 : 1.0);
+      sp.rotation.y = -az;
+      group.add(sp);
+      sparks.push({
+        mesh: sp,
+        vx: Math.cos(az) * spd,
+        vy: 1.8 + Math.random() * 3.8,
+        vz: Math.sin(az) * spd
+      });
+    }
+
+    return registerTransient(scene, group, isCrit ? 0.42 : 0.34, 'arc_welding_sparks', {
+      core: core,
+      coreMat: coreMat,
+      arcs: arcs,
+      arcMat: arcMat,
+      sparks: sparks,
+      sparkMat: sparkMat,
+      crit: !!isCrit
+    }, disposables);
+  }
+
+  /**
+   * 3e-2. spawnMoltenSlamTrail(scene, x, z, angle, length, width)
+   * Directional glowing molten-orange ground smear + rising ember wake for heavy slams & cleaves.
+   */
+  function spawnMoltenSlamTrail(scene, x, z, angle, length, width) {
+    if (!scene) return null;
+    var T = getTHREE();
+    var cache = getSharedCache();
+    var len = (typeof length === 'number' && length > 0) ? length : 3.2;
+    var wid = (typeof width === 'number' && width > 0) ? width : 0.92;
+    var ang = (typeof angle === 'number' && isFinite(angle)) ? angle : 0;
+
+    var group = new T.Group();
+    group.position.set(x || 0, 0.06, z || 0);
+    // PlaneGeometry extends along local +Y when rotated -PI/2 around X -> maps to -Z, so rotate around Y to align with (cos(ang), sin(ang))
+    group.rotation.y = Math.PI * 0.5 - ang;
+    var disposables = [];
+
+    var outerGeo = new T.PlaneGeometry(wid, len);
+    outerGeo.translate(0, len * 0.5, 0);
+    disposables.push(outerGeo);
+    var outerMat = makeBasicMat(0xff5a00, 0.84, true, true);
+    disposables.push(outerMat);
+    var outerStrip = new T.Mesh(outerGeo, outerMat);
+    outerStrip.rotation.x = Math.PI * 0.5;
+    group.add(outerStrip);
+
+    var innerGeo = new T.PlaneGeometry(wid * 0.42, len * 0.92);
+    innerGeo.translate(0, len * 0.48, 0);
+    disposables.push(innerGeo);
+    var innerMat = makeBasicMat(0xffd166, 0.96, true, true);
+    disposables.push(innerMat);
+    var innerStrip = new T.Mesh(innerGeo, innerMat);
+    innerStrip.rotation.x = Math.PI * 0.5;
+    innerStrip.position.y = 0.015;
+    group.add(innerStrip);
+
+    var emberMat = makeBasicMat(0xff9e2c, 0.95, true, false);
+    disposables.push(emberMat);
+    var embers = [];
+    for (var i = 0; i < 7; i++) {
+      var em = new T.Mesh(cache.geos.emberFleck, emberMat);
+      var distAlong = (0.15 + (i / 7) * 0.85) * len;
+      em.position.set((Math.random() - 0.5) * wid * 0.7, 0.08 + Math.random() * 0.14, distAlong);
+      group.add(em);
+      embers.push({
+        mesh: em,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: 1.2 + Math.random() * 1.8,
+        vz: (Math.random() - 0.5) * 0.7
+      });
+    }
+
+    return registerTransient(scene, group, 0.62, 'molten_slam_trail', {
+      outerStrip: outerStrip,
+      outerMat: outerMat,
+      innerStrip: innerStrip,
+      innerMat: innerMat,
+      embers: embers,
+      emberMat: emberMat
+    }, disposables);
+  }
+
+  /**
+   * 3e-3. spawnDashDustPuff(scene, x, z, dirX, dirY, count)
+   * Billowing grounded industrial dust/grit puffs kicked up on dashes.
+   */
+  function spawnDashDustPuff(scene, x, z, dirX, dirY, count) {
+    if (!scene) return null;
+    var T = getTHREE();
+    var cache = getSharedCache();
+    var n = Math.min(8, Math.max(2, count || 5));
+    var group = new T.Group();
+    group.position.set(x || 0, 0.08, z || 0);
+    var disposables = [];
+
+    var puffMat = makeBasicMat(0xa8a29e, 0.54, false, false);
+    disposables.push(puffMat);
+    var puffs = [];
+    var bx = -(dirX || 0);
+    var bz = -(dirY || 0);
+    for (var i = 0; i < n; i++) {
+      var pf = new T.Mesh(cache.geos.impactCore, puffMat);
+      var spread = (Math.random() - 0.5) * 0.55;
+      pf.position.set(spread, 0.05 + Math.random() * 0.12, (Math.random() - 0.5) * 0.55);
+      var baseSc = 0.55 + Math.random() * 0.55;
+      pf.scale.set(baseSc, baseSc * 0.7, baseSc);
+      group.add(pf);
+      puffs.push({
+        mesh: pf,
+        vx: bx * (1.2 + Math.random() * 1.6) + (Math.random() - 0.5) * 1.4,
+        vy: 0.45 + Math.random() * 0.85,
+        vz: bz * (1.2 + Math.random() * 1.6) + (Math.random() - 0.5) * 1.4,
+        baseScale: baseSc
+      });
+    }
+
+    var scuffRing = null;
+    var scuffMat = null;
+    if (n >= 4) {
+      scuffMat = makeBasicMat(0x94a3b8, 0.40, false, true);
+      disposables.push(scuffMat);
+      scuffRing = new T.Mesh(cache.geos.impactRing, scuffMat);
+      scuffRing.rotation.x = -Math.PI * 0.5;
+      scuffRing.position.y = 0.02;
+      group.add(scuffRing);
+    }
+
+    return registerTransient(scene, group, 0.42, 'dash_dust_puff', {
+      puffs: puffs,
+      puffMat: puffMat,
+      scuffRing: scuffRing,
+      scuffMat: scuffMat
+    }, disposables);
+  }
+
+  /**
+   * 3e-4. Ambient Drifting Industrial Orange Embers (zero-allocation THREE.Points pool)
+   */
+  var _ambientEmbers = null;
+
+  function createEmberSpriteTexture(T) {
+    if (typeof document === 'undefined') return null;
+    var c = document.createElement('canvas');
+    c.width = 32;
+    c.height = 32;
+    var ctx = c.getContext('2d');
+    var g = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+    g.addColorStop(0.0, 'rgba(255, 240, 200, 1.0)');
+    g.addColorStop(0.35, 'rgba(255, 145, 32, 0.92)');
+    g.addColorStop(0.75, 'rgba(255, 78, 0, 0.35)');
+    g.addColorStop(1.0, 'rgba(255, 60, 0, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 32, 32);
+    var tex = new T.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function updateAmbientEmbers(scene, cx, cz, dt, elapsed) {
+    if (!scene) return;
+    var T = getTHREE();
+    var step = clamp(typeof dt === 'number' && isFinite(dt) ? dt : 0.016, 0.001, 0.08);
+    var t = typeof elapsed === 'number' && isFinite(elapsed) ? elapsed : 0;
+
+    if (!_ambientEmbers) {
+      var count = 56;
+      var positions = new Float32Array(count * 3);
+      var seeds = new Float32Array(count * 4); // vy, driftPhase, driftSpd, maxH
+      for (var i = 0; i < count; i++) {
+        positions[i * 3] = (cx || 0) + (Math.random() - 0.5) * 22;
+        positions[i * 3 + 1] = 0.25 + Math.random() * 4.2;
+        positions[i * 3 + 2] = (cz || 0) + (Math.random() - 0.5) * 22;
+        seeds[i * 4] = 0.38 + Math.random() * 0.65;
+        seeds[i * 4 + 1] = Math.random() * Math.PI * 2;
+        seeds[i * 4 + 2] = 0.6 + Math.random() * 1.1;
+        seeds[i * 4 + 3] = 3.4 + Math.random() * 2.2;
+      }
+      var geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(positions, 3));
+      var tex = createEmberSpriteTexture(T);
+      var mat = new T.PointsMaterial({
+        color: 0xff9a2e,
+        size: 0.24,
+        map: tex || null,
+        transparent: true,
+        opacity: 0.88,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        sizeAttenuation: true
+      });
+      var pts = new T.Points(geo, mat);
+      pts.name = 'ambient_industrial_embers';
+      pts.frustumCulled = false;
+      _ambientEmbers = { points: pts, geo: geo, mat: mat, tex: tex, positions: positions, seeds: seeds, count: count };
+    }
+
+    if (_ambientEmbers.points.parent !== scene) {
+      scene.add(_ambientEmbers.points);
+    }
+
+    var pos = _ambientEmbers.positions;
+    var sds = _ambientEmbers.seeds;
+    var n = _ambientEmbers.count;
+    var px = cx || 0;
+    var pz = cz || 0;
+    for (var j = 0; j < n; j++) {
+      var idx3 = j * 3;
+      var idx4 = j * 4;
+      var vy = sds[idx4];
+      var ph = sds[idx4 + 1];
+      var dSpd = sds[idx4 + 2];
+      var maxH = sds[idx4 + 3];
+
+      pos[idx3] += (Math.sin(t * dSpd + ph) * 0.55 + 0.18) * step;
+      pos[idx3 + 1] += vy * step;
+      pos[idx3 + 2] += (Math.cos(t * dSpd * 0.85 + ph) * 0.48 - 0.10) * step;
+
+      var dx = pos[idx3] - px;
+      var dz = pos[idx3 + 2] - pz;
+      if (pos[idx3 + 1] > maxH || dx > 12 || dx < -12 || dz > 12 || dz < -12) {
+        pos[idx3] = px + (Math.random() - 0.5) * 21;
+        pos[idx3 + 1] = 0.15 + Math.random() * 0.65;
+        pos[idx3 + 2] = pz + (Math.random() - 0.5) * 21;
+      }
+    }
+    _ambientEmbers.geo.attributes.position.needsUpdate = true;
+    _ambientEmbers.mat.opacity = 0.78 + 0.14 * Math.sin(t * 2.8);
   }
 
   /**
@@ -30790,6 +31192,10 @@ button.skill-node.maxed:disabled {
     spawnMuzzleFlash: spawnMuzzleFlash,
     spawnImpactBurst: spawnImpactBurst,
     spawnSkillShockwave: spawnSkillShockwave,
+    spawnArcWeldingSparks: spawnArcWeldingSparks,
+    spawnMoltenSlamTrail: spawnMoltenSlamTrail,
+    spawnDashDustPuff: spawnDashDustPuff,
+    updateAmbientEmbers: updateAmbientEmbers,
     updateVFX: updateVFX,
     clearAllVFX: clearAllVFX,
     getActiveVFXCount: getActiveVFXCount,
@@ -37966,6 +38372,7 @@ button.skill-node.maxed:disabled {
     var br = mapData && mapData.bossRoom;
     if (!br) return;
 
+    var key = VALID_THEMES[theme] ? theme : resolveTheme(mapData);
     var x0 = br.x0 !== undefined ? br.x0 : (br.x || 0);
     var y0 = br.y0 !== undefined ? br.y0 : (br.y || 0);
     var x1 = br.x1 !== undefined ? br.x1 : (x0 + (br.w || 16) - 1);
@@ -37979,83 +38386,90 @@ button.skill-node.maxed:disabled {
 
     var mats = getSharedMaterials();
     var arenaGroup = new THREE.Group();
-    arenaGroup.name = 'circular_lava_boss_arena';
+    arenaGroup.name = 'boss_arena_' + key;
 
-    // Determine entrance angle toward bossRoom door so the guardrail gap & bridge align perfectly
+    // Determine entrance angle toward bossRoom door so guardrail gap & bridge align cleanly
     var doorX = typeof br.doorX === 'number' ? br.doorX : cx;
     var doorY = typeof br.doorY === 'number' ? br.doorY : (y1 + 1.5);
     var entryAngle = Math.atan2(doorY - cz, doorX - cx);
+    var backZ = y0 + 0.62;
 
-    // 1. Surrounding Blazing Animated Molten Lava Moat spanning full bossRoom floor
-    var lavaTex = getV2Tex('molten_lava', createMoltenLavaTexture);
-    lavaTex.wrapS = THREE.RepeatWrapping;
-    lavaTex.wrapT = THREE.RepeatWrapping;
-    lavaTex.repeat.set(Math.max(2, roomW * 0.22), Math.max(2, roomH * 0.22));
-    var lavaMat = new THREE.MeshStandardMaterial({
-      map: lavaTex,
-      emissive: new THREE.Color(0xff5500),
-      emissiveMap: lavaTex,
-      emissiveIntensity: 1.95,
-      roughness: 0.26,
-      metalness: 0.12
-    });
-    var lavaPlane = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), lavaMat);
-    lavaPlane.rotation.x = -Math.PI * 0.5;
-    lavaPlane.position.set(cx, 0.015, cz);
-    arenaGroup.add(lavaPlane);
-
-    // 2. Raised Circular Riveted Iron Turntable Deck (playable center 100% clear & unobstructed!)
-    var deckTex = getV2Tex('boss_turntable', createBossTurntableTexture);
-    var deckMat = getV2Mat('boss_turntable', { map: deckTex, roughness: 0.52, metalness: 0.68 }, function () {
-      return new THREE.MeshStandardMaterial({
-        map: deckTex, roughness: 0.52, metalness: 0.68, envMapIntensity: 1.25
-      });
-    });
-    var deckCyl = new THREE.Mesh(
-      new THREE.CylinderGeometry(R, R + 0.28, 0.06, 48),
-      [mats.foundryIron, deckMat, mats.foundryIron]
-    );
-    deckCyl.position.set(cx, 0.045, cz);
-    deckCyl.receiveShadow = true;
-    arenaGroup.add(deckCyl);
-
-    // Heavy beveled outer dark-iron drum collar
-    var rimRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.04, 0.11, 8, 48), mats.foundryIron);
-    rimRing.rotation.x = Math.PI * 0.5;
-    rimRing.position.set(cx, 0.065, cz);
-    arenaGroup.add(rimRing);
-
-    // 3. Six Recessed Rectangular Floor Grates Glowing Molten-Orange from Beneath
-    var grateGlowMat = new THREE.MeshStandardMaterial({
-      color: 0xfef08a, emissive: 0xff5a00, emissiveIntensity: 2.05, roughness: 0.22
-    });
-    var grateDist = R * 0.62;
-    for (var gi = 0; gi < 6; gi++) {
-      var ga = entryAngle + Math.PI * 0.1667 + (gi / 6) * Math.PI * 2;
-      var gx = cx + Math.cos(ga) * grateDist;
-      var gz = cz + Math.sin(ga) * grateDist;
-      var gr = new THREE.Group();
-      gr.position.set(gx, 0.078, gz);
-      gr.rotation.y = -ga;
-      addBox(gr, 1.32, 0.015, 0.88, mats.darkSteel, 0, 0, 0);
-      addBox(gr, 1.16, 0.018, 0.72, grateGlowMat, 0, 0.004, 0);
-      // Dark iron grate bars over molten glow
-      for (var bx = -0.45; bx <= 0.46; bx += 0.18) {
-        addBox(gr, 0.045, 0.024, 0.76, mats.foundryIron, bx, 0.012, 0);
+    // Per-zone visual & architectural specification for all 10 Act 1 & Act 2 bosses
+    var ARENA_SPECS = {
+      salvage_yard: {
+        deckShape: 'octa', surroundMode: 'dirt_oil', surroundColor: 0x26211c,
+        deckTint: 0x6b5c4d, rimMat: mats.rustHeavy, postMat: mats.rustHeavy, railMat: mats.liftYellow,
+        accentColor: 0xf59e0b, accentEmissive: 0xd97706, accentInt: 1.55,
+        light1: 0xf59e0b, light2: 0xd97706, particleColor: 0xfbbf24,
+        grateMode: 'hazard_plates', setpiece: 'salvage'
+      },
+      foundry_floor: {
+        deckShape: 'circle', surroundMode: 'lava', surroundColor: 0xff5500,
+        deckTint: 0xffffff, rimMat: mats.foundryIron, postMat: mats.rustHeavy, railMat: mats.weatheredIron,
+        accentColor: 0xfef08a, accentEmissive: 0xff5a00, accentInt: 2.05,
+        light1: 0xff6b1a, light2: 0xff5500, particleColor: 0xffc145,
+        grateMode: 'molten', setpiece: 'foundry'
+      },
+      dyno_vault: {
+        deckShape: 'octa', surroundMode: 'tech_pit', surroundColor: 0x101c28,
+        deckTint: 0x4b5c6e, rimMat: mats.darkSteel, postMat: mats.midSteel, railMat: mats.chrome,
+        accentColor: 0x7dd3fc, accentEmissive: 0x0ea5e9, accentInt: 2.25,
+        light1: 0x38bdf8, light2: 0xef4444, particleColor: 0x7dd3fc,
+        grateMode: 'dyno_rollers', setpiece: 'dyno'
+      },
+      paint_booth: {
+        deckShape: 'circle', surroundMode: 'acid_vat', surroundColor: 0x10b981,
+        deckTint: 0xcbd5e1, rimMat: mats.chrome, postMat: mats.lightSteel, railMat: mats.chrome,
+        accentColor: 0x6ee7b7, accentEmissive: 0x00f5a0, accentInt: 2.15,
+        light1: 0x34d399, light2: 0x00e5ff, particleColor: 0x6ee7b7,
+        grateMode: 'acid_drain', setpiece: 'paint'
+      },
+      proving_grounds: {
+        deckShape: 'circle', surroundMode: 'asphalt', surroundColor: 0x191d24,
+        deckTint: 0x2a2f38, rimMat: mats.redGloss, postMat: mats.darkSteel, railMat: mats.gaugeWhite,
+        accentColor: 0xfef08a, accentEmissive: 0xf59e0b, accentInt: 1.75,
+        light1: 0xf8fafc, light2: 0xf59e0b, particleColor: 0xfef08a,
+        grateMode: 'track_curbs', setpiece: 'proving'
+      },
+      freight: {
+        deckShape: 'circle', surroundMode: 'ballast', surroundColor: 0x22201e,
+        deckTint: 0x5c534a, rimMat: mats.foundryIron, postMat: mats.darkSteel, railMat: mats.rustHeavy,
+        accentColor: 0xfdba74, accentEmissive: 0xea580c, accentInt: 1.85,
+        light1: 0xf59e0b, light2: 0xd97706, particleColor: 0xfdba74,
+        grateMode: 'rail_turntable', setpiece: 'freight'
+      },
+      coolant: {
+        deckShape: 'circle', surroundMode: 'cryo_sump', surroundColor: 0x0284c7,
+        deckTint: 0x94b8cc, rimMat: mats.lightSteel, postMat: mats.midSteel, railMat: mats.chrome,
+        accentColor: 0xe0f2fe, accentEmissive: 0x38bdf8, accentInt: 2.25,
+        light1: 0x38bdf8, light2: 0x7dd3fc, particleColor: 0xbae6fd,
+        grateMode: 'cryo_vents', setpiece: 'coolant'
+      },
+      stamping: {
+        deckShape: 'octa', surroundMode: 'press_pit', surroundColor: 0x1e1916,
+        deckTint: 0x524c47, rimMat: mats.liftYellow, postMat: mats.darkSteel, railMat: mats.liftYellow,
+        accentColor: 0xfbbf24, accentEmissive: 0xf97316, accentInt: 2.0,
+        light1: 0xf97316, light2: 0xeab308, particleColor: 0xfde047,
+        grateMode: 'press_channels', setpiece: 'stamping'
+      },
+      reactor: {
+        deckShape: 'octa', surroundMode: 'plasma_pit', surroundColor: 0x312e81,
+        deckTint: 0x3b4259, rimMat: mats.darkSteel, postMat: mats.midSteel, railMat: mats.chrome,
+        accentColor: 0x93c5fd, accentEmissive: 0x6366f1, accentInt: 2.5,
+        light1: 0x6366f1, light2: 0x38bdf8, particleColor: 0xa5b4fc,
+        grateMode: 'busbar_rings', setpiece: 'reactor'
+      },
+      core: {
+        deckShape: 'octa', surroundMode: 'black_arc', surroundColor: 0x1a0b14,
+        deckTint: 0x262934, rimMat: mats.foundryIron, postMat: mats.darkSteel, railMat: mats.redMetal,
+        accentColor: 0xfda4af, accentEmissive: 0xe11d48, accentInt: 2.65,
+        light1: 0xf43f5e, light2: 0x00e5ff, particleColor: 0xfb7185,
+        grateMode: 'core_conduits', setpiece: 'core'
       }
-      addBox(gr, 1.20, 0.024, 0.045, mats.foundryIron, 0, 0.012, 0);
-      arenaGroup.add(gr);
-    }
+    };
+    var spec = ARENA_SPECS[key] || ARENA_SPECS.foundry_floor;
 
-    // 4. Curved Industrial Perimeter Guardrails (InstancedMesh, frustumCulled = false)
-    //    Leaves a wide open entrance gap facing (doorX, doorY)
-    var totalSegs = 40;
-    var postPositions = [];
-    var railTransforms = [];
-    var railR = R - 0.14;
-    var segArc = (Math.PI * 2) / totalSegs;
-    var segLen = 2 * railR * Math.sin(segArc * 0.5) + 0.04;
-
+    // Helper for angle difference
     function angleDiff(a, b) {
       var d = a - b;
       while (d > Math.PI) d -= Math.PI * 2;
@@ -38063,10 +38477,192 @@ button.skill-node.maxed:disabled {
       return Math.abs(d);
     }
 
+    var lavaTex = null;
+    var lavaMat = null;
+    var pourTex = null;
+    var pourMat = null;
+    var pulseMats = [];
+    var spinMeshes = [];
+    var pistonMeshes = [];
+
+    // 1. Zone-Specific Surrounding Boss Room Floor / Moat / Pit
+    if (spec.surroundMode === 'lava' || spec.surroundMode === 'acid_vat' || spec.surroundMode === 'cryo_sump' || spec.surroundMode === 'plasma_pit' || spec.surroundMode === 'black_arc') {
+      lavaTex = createMoltenLavaTexture();
+      lavaTex.wrapS = THREE.RepeatWrapping;
+      lavaTex.wrapT = THREE.RepeatWrapping;
+      lavaTex.repeat.set(Math.max(2, roomW * 0.22), Math.max(2, roomH * 0.22));
+      var moatCol = spec.surroundMode === 'lava' ? 0xffffff
+        : spec.surroundMode === 'acid_vat' ? 0x34d399
+        : spec.surroundMode === 'cryo_sump' ? 0x7dd3fc
+        : spec.surroundMode === 'plasma_pit' ? 0x6366f1
+        : 0xf43f5e;
+      var moatEm = spec.surroundMode === 'lava' ? 0xff5500
+        : spec.surroundMode === 'acid_vat' ? 0x059669
+        : spec.surroundMode === 'cryo_sump' ? 0x0284c7
+        : spec.surroundMode === 'plasma_pit' ? 0x4f46e5
+        : 0xbe123c;
+      lavaMat = new THREE.MeshStandardMaterial({
+        map: lavaTex,
+        color: moatCol,
+        emissive: new THREE.Color(moatEm),
+        emissiveMap: lavaTex,
+        emissiveIntensity: spec.surroundMode === 'lava' ? 1.95 : 1.75,
+        roughness: 0.24,
+        metalness: 0.14
+      });
+      var moatPlane = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), lavaMat);
+      moatPlane.rotation.x = -Math.PI * 0.5;
+      moatPlane.position.set(cx, 0.015, cz);
+      arenaGroup.add(moatPlane);
+    } else {
+      // Solid grounded industrial surround (oil-stained scrap dirt, wet night asphalt, rail ballast, dyno lab floor, press pit)
+      var surMat = new THREE.MeshStandardMaterial({
+        color: spec.surroundColor,
+        roughness: spec.surroundMode === 'asphalt' ? 0.55 : 0.86,
+        metalness: spec.surroundMode === 'tech_pit' || spec.surroundMode === 'press_pit' ? 0.45 : 0.12
+      });
+      var surPlane = new THREE.Mesh(new THREE.PlaneGeometry(roomW, roomH), surMat);
+      surPlane.rotation.x = -Math.PI * 0.5;
+      surPlane.position.set(cx, 0.015, cz);
+      surPlane.receiveShadow = true;
+      arenaGroup.add(surPlane);
+    }
+
+    // 2. Raised Zone-Themed Arena Deck (Circular or Octagonal, playable center 100% clear!)
+    var deckSegs = spec.deckShape === 'octa' ? 8 : 48;
+    var deckTex = getV2Tex('boss_turntable', createBossTurntableTexture);
+    var deckMat = new THREE.MeshStandardMaterial({
+      map: deckTex,
+      color: spec.deckTint,
+      roughness: spec.surroundMode === 'asphalt' ? 0.64 : 0.48,
+      metalness: spec.surroundMode === 'asphalt' ? 0.22 : 0.66,
+      envMapIntensity: 1.25
+    });
+    var deckCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(R, R + 0.28, 0.06, deckSegs),
+      [spec.rimMat, deckMat, spec.rimMat]
+    );
+    deckCyl.position.set(cx, 0.045, cz);
+    deckCyl.receiveShadow = true;
+    arenaGroup.add(deckCyl);
+
+    // Outer beveled arena rim collar
+    var rimRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.04, 0.11, 8, deckSegs), spec.rimMat);
+    rimRing.rotation.x = Math.PI * 0.5;
+    rimRing.position.set(cx, 0.065, cz);
+    arenaGroup.add(rimRing);
+
+    // Shared glowing accent material for this arena
+    var grateGlowMat = new THREE.MeshStandardMaterial({
+      color: spec.accentColor,
+      emissive: spec.accentEmissive,
+      emissiveIntensity: spec.accentInt,
+      roughness: 0.20
+    });
+    pulseMats.push({ mat: grateGlowMat, base: spec.accentInt, amp: 0.45, speed: 2.6 });
+
+    var magmaCrackMat = new THREE.MeshStandardMaterial({
+      color: spec.accentColor,
+      emissive: spec.accentEmissive,
+      emissiveIntensity: spec.accentInt + 0.65,
+      roughness: 0.12
+    });
+    pulseMats.push({ mat: magmaCrackMat, base: spec.accentInt + 0.65, amp: 0.55, speed: 3.8 });
+
+    // 3. Zone-Specific Flush Deck Markings / Grates / Rollers / Tracks (all flush y <= 0.095)
+    if (spec.grateMode === 'rail_turntable') {
+      // Parallel steel railroad tracks inlaid across the Freight Locomotive Turntable
+      [-0.75, 0.75].forEach(function (rx) {
+        var railBar = addBox(arenaGroup, 0.14, 0.035, R * 1.88, mats.chrome, cx, 0.082, cz);
+        railBar.rotation.y = -entryAngle + Math.PI * 0.5;
+        railBar.position.x = cx + Math.cos(entryAngle + Math.PI * 0.5) * rx;
+        railBar.position.z = cz + Math.sin(entryAngle + Math.PI * 0.5) * rx;
+      });
+      // Timber crossties along turntable axis
+      for (var ti = -4; ti <= 4; ti++) {
+        var tie = addBox(arenaGroup, 2.25, 0.018, 0.22, mats.woodPlank || mats.rustHeavy, cx + Math.cos(entryAngle) * (ti * 0.95), 0.077, cz + Math.sin(entryAngle) * (ti * 0.95));
+        tie.rotation.y = -entryAngle + Math.PI * 0.5;
+      }
+      // Center turntable pivot cap
+      addCyl(arenaGroup, 0.72, 0.80, 0.03, 16, mats.hazardStripe || mats.liftYellow, cx, 0.08, cz);
+    } else if (spec.grateMode === 'track_curbs') {
+      // Proving Grounds red-and-white racing apex curb segments + start/finish checkered strip
+      var curbSegs = 24;
+      for (var ci2 = 0; ci2 < curbSegs; ci2++) {
+        var ca = (ci2 / curbSegs) * Math.PI * 2;
+        if (angleDiff(ca, entryAngle) < 0.45) continue;
+        var cMat = (ci2 % 2 === 0) ? mats.redGloss : mats.gaugeWhite;
+        var curb = addBox(arenaGroup, 0.36, 0.032, 0.92, cMat, cx + Math.cos(ca) * (R - 0.32), 0.082, cz + Math.sin(ca) * (R - 0.32));
+        curb.rotation.y = -ca;
+      }
+      // Checkered racing start/finish line across deck center
+      for (var sq = -4; sq <= 4; sq++) {
+        addBox(arenaGroup, 0.52, 0.014, 0.52, (sq % 2 === 0) ? mats.gaugeWhite : mats.darkSteel, cx + sq * 0.55, 0.078, cz - 0.28);
+        addBox(arenaGroup, 0.52, 0.014, 0.52, (sq % 2 !== 0) ? mats.gaugeWhite : mats.darkSteel, cx + sq * 0.55, 0.078, cz + 0.28);
+      }
+    } else if (spec.grateMode === 'dyno_rollers') {
+      // Twin recessed spinning steel chassis dynamometer rollers + glowing cyan/crimson telemetry rails
+      [-1.7, 1.7].forEach(function (dzOff) {
+        addBox(arenaGroup, 3.6, 0.02, 0.95, mats.darkSteel, cx, 0.076, cz + dzOff);
+        var roller = addCyl(arenaGroup, 0.18, 0.18, 3.3, 14, mats.chrome, cx, 0.055, cz + dzOff);
+        roller.rotation.z = Math.PI * 0.5;
+        spinMeshes.push({ mesh: roller, axis: 'x', speed: 6.5 });
+        addBox(arenaGroup, 3.5, 0.016, 0.08, grateGlowMat, cx, 0.082, cz + dzOff + 0.52);
+        addBox(arenaGroup, 3.5, 0.016, 0.08, grateGlowMat, cx, 0.082, cz + dzOff - 0.52);
+      });
+    } else if (spec.grateMode === 'hazard_plates') {
+      // Salvage Yard bolted scrap plates & chipped yellow hazard chevron corner pads
+      for (var hi = 0; hi < 6; hi++) {
+        var ha = entryAngle + Math.PI * 0.1667 + (hi / 6) * Math.PI * 2;
+        var hp = addBox(arenaGroup, 1.38, 0.022, 0.82, (hi % 2 === 0) ? (mats.hazardStripe || mats.liftYellow) : mats.rustHeavy, cx + Math.cos(ha) * (R * 0.66), 0.08, cz + Math.sin(ha) * (R * 0.66));
+        hp.rotation.y = -ha;
+      }
+    } else if (spec.grateMode === 'busbar_rings' || spec.grateMode === 'core_conduits') {
+      // Glowing concentric plasma/black-arc energy conduits inlaid into the deck
+      var ring1 = new THREE.Mesh(new THREE.RingGeometry(R * 0.34, R * 0.39, 32), grateGlowMat);
+      ring1.rotation.x = -Math.PI * 0.5;
+      ring1.position.set(cx, 0.08, cz);
+      arenaGroup.add(ring1);
+      var ring2 = new THREE.Mesh(new THREE.RingGeometry(R * 0.70, R * 0.75, 32), spec.grateMode === 'core_conduits' ? new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x00e5ff, emissiveIntensity: 2.3, roughness: 0.15 }) : grateGlowMat);
+      ring2.rotation.x = -Math.PI * 0.5;
+      ring2.position.set(cx, 0.08, cz);
+      arenaGroup.add(ring2);
+      for (var ri2 = 0; ri2 < 4; ri2++) {
+        var ra = (ri2 / 4) * Math.PI * 2 + Math.PI * 0.25;
+        var spoke = addBox(arenaGroup, R * 0.68, 0.016, 0.14, grateGlowMat, cx + Math.cos(ra) * (R * 0.52), 0.08, cz + Math.sin(ra) * (R * 0.52));
+        spoke.rotation.y = -ra;
+      }
+    } else {
+      // Molten / Acid / Cryo / Press-channel 6 recessed glowing deck grates
+      var grateDist = R * 0.62;
+      for (var gi = 0; gi < 6; gi++) {
+        var ga = entryAngle + Math.PI * 0.1667 + (gi / 6) * Math.PI * 2;
+        var gx = cx + Math.cos(ga) * grateDist;
+        var gz = cz + Math.sin(ga) * grateDist;
+        var gr = new THREE.Group();
+        gr.position.set(gx, 0.078, gz);
+        gr.rotation.y = -ga;
+        addBox(gr, 1.32, 0.015, 0.88, mats.darkSteel, 0, 0, 0);
+        addBox(gr, 1.16, 0.018, 0.72, grateGlowMat, 0, 0.004, 0);
+        for (var bx = -0.45; bx <= 0.46; bx += 0.18) {
+          addBox(gr, 0.045, 0.024, 0.76, mats.foundryIron, bx, 0.012, 0);
+        }
+        addBox(gr, 1.20, 0.024, 0.045, mats.foundryIron, 0, 0.012, 0);
+        arenaGroup.add(gr);
+      }
+    }
+
+    // 4. Curved Industrial Perimeter Guardrails (InstancedMesh, wide open entrance gap toward door)
+    var totalSegs = 40;
+    var postPositions = [];
+    var railTransforms = [];
+    var railR = R - 0.14;
+    var segArc = (Math.PI * 2) / totalSegs;
+    var segLen = 2 * railR * Math.sin(segArc * 0.5) + 0.04;
+
     for (var si = 0; si < totalSegs; si++) {
       var a0 = (si / totalSegs) * Math.PI * 2;
       var aMid = a0 + segArc * 0.5;
-      // Wide open entrance gap (±0.48 rad ≈ ±27.5 deg)
       if (angleDiff(a0, entryAngle) > 0.48) {
         postPositions.push([cx + Math.cos(a0) * railR, cz + Math.sin(a0) * railR]);
       }
@@ -38078,7 +38674,7 @@ button.skill-node.maxed:disabled {
     var dummy = new THREE.Object3D();
     if (postPositions.length > 0) {
       var postGeo = new THREE.CylinderGeometry(0.032, 0.036, 0.68, 6);
-      var postInst = new THREE.InstancedMesh(postGeo, mats.rustHeavy, postPositions.length);
+      var postInst = new THREE.InstancedMesh(postGeo, spec.postMat, postPositions.length);
       postInst.frustumCulled = false;
       for (var pi = 0; pi < postPositions.length; pi++) {
         dummy.position.set(postPositions[pi][0], 0.41, postPositions[pi][1]);
@@ -38093,7 +38689,7 @@ button.skill-node.maxed:disabled {
 
     if (railTransforms.length > 0) {
       var railGeo = new THREE.BoxGeometry(segLen, 0.04, 0.04);
-      var railInst = new THREE.InstancedMesh(railGeo, mats.weatheredIron, railTransforms.length * 2);
+      var railInst = new THREE.InstancedMesh(railGeo, spec.railMat, railTransforms.length * 2);
       railInst.frustumCulled = false;
       var rIdx = 0;
       for (var rti = 0; rti < railTransforms.length; rti++) {
@@ -38111,121 +38707,284 @@ button.skill-node.maxed:disabled {
       arenaGroup.add(railInst);
     }
 
-    // 5. Riveted Steel Entrance Bridge spanning from Boss Door onto Circular Turntable
+    // 5. Entrance Bridge spanning cleanly from Boss Door onto Arena Deck
     var distToDoor = Math.hypot(doorX - cx, doorY - cz);
     var bridgeLen = Math.max(1.8, distToDoor - R + 0.9);
     var bridgeMidR = R + bridgeLen * 0.5 - 0.5;
     var bridge = new THREE.Group();
     bridge.position.set(cx + Math.cos(entryAngle) * bridgeMidR, 0.055, cz + Math.sin(entryAngle) * bridgeMidR);
     bridge.rotation.y = -entryAngle;
-    addBox(bridge, bridgeLen, 0.06, 3.1, mats.foundryIron, 0, 0, 0);
+    addBox(bridge, bridgeLen, 0.06, 3.1, spec.rimMat, 0, 0, 0);
     addBox(bridge, bridgeLen, 0.02, 2.75, mats.midSteel, 0, 0.035, 0);
-    // Bridge side guardrails
     [-1.48, 1.48].forEach(function (bz) {
-      addBox(bridge, bridgeLen, 0.05, 0.05, mats.rustHeavy, 0, 0.68, bz);
-      addBox(bridge, bridgeLen, 0.04, 0.04, mats.rustHeavy, 0, 0.38, bz);
-      addCyl(bridge, 0.035, 0.035, 0.68, 6, mats.darkSteel, -bridgeLen * 0.42, 0.36, bz);
-      addCyl(bridge, 0.035, 0.035, 0.68, 6, mats.darkSteel, bridgeLen * 0.42, 0.36, bz);
+      addBox(bridge, bridgeLen, 0.05, 0.05, spec.railMat, 0, 0.68, bz);
+      addBox(bridge, bridgeLen, 0.04, 0.04, spec.railMat, 0, 0.38, bz);
+      addCyl(bridge, 0.035, 0.035, 0.68, 6, spec.postMat, -bridgeLen * 0.42, 0.36, bz);
+      addCyl(bridge, 0.035, 0.035, 0.68, 6, spec.postMat, bridgeLen * 0.42, 0.36, bz);
     });
     arenaGroup.add(bridge);
 
-    // 6. Towering Molten-Seamed Double Blast Gate on North/Back Edge (1000005781.jpg)
-    var backZ = y0 + 0.62;
-    var blastGate = new THREE.Group();
-    blastGate.position.set(cx, 0, backZ);
-    var bDoorTex = getV2Tex('blast_door', createBlastDoorTexture);
-    var bDoorMat = new THREE.MeshStandardMaterial({ map: bDoorTex, roughness: 0.62, metalness: 0.68 });
-    // Massive flanking iron buttress towers
-    addBox(blastGate, 1.05, 4.4, 1.15, mats.foundryIron, -2.35, 2.2, 0);
-    addBox(blastGate, 1.05, 4.4, 1.15, mats.foundryIron, 2.35, 2.2, 0);
-    addBox(blastGate, 5.8, 0.85, 1.25, mats.rustHeavy, 0, 4.35, 0);
-    // Left & right massive blast door leaves slightly parted for blazing vertical magma seam!
-    addBox(blastGate, 1.72, 3.85, 0.32, bDoorMat, -0.98, 1.92, 0.10);
-    addBox(blastGate, 1.72, 3.85, 0.32, bDoorMat, 0.98, 1.92, 0.10);
-    // Blazing vertical molten magma crack down the center seam
-    var magmaCrackMat = new THREE.MeshStandardMaterial({
-      color: 0xfffbeb, emissive: 0xff7b00, emissiveIntensity: 3.1, roughness: 0.10
-    });
-    addBox(blastGate, 0.26, 3.80, 0.14, magmaCrackMat, 0, 1.90, 0.18);
-    arenaGroup.add(blastGate);
+    // 6. Zone-Specific North Wall Focal Landmark & Perimeter Set-Pieces (strictly outside playable deck!)
+    if (spec.setpiece === 'foundry') {
+      // Iconic Foundry Floor: Molten-Seamed Double Blast Gate + Twin Pouring Blast-Furnace Slag Chutes + Conveyor Feeders
+      var blastGate = new THREE.Group();
+      blastGate.position.set(cx, 0, backZ);
+      var bDoorTex = getV2Tex('blast_door', createBlastDoorTexture);
+      var bDoorMat = new THREE.MeshStandardMaterial({ map: bDoorTex, roughness: 0.62, metalness: 0.68 });
+      addBox(blastGate, 1.05, 4.4, 1.15, mats.foundryIron, -2.35, 2.2, 0);
+      addBox(blastGate, 1.05, 4.4, 1.15, mats.foundryIron, 2.35, 2.2, 0);
+      addBox(blastGate, 5.8, 0.85, 1.25, mats.rustHeavy, 0, 4.35, 0);
+      addBox(blastGate, 1.72, 3.85, 0.32, bDoorMat, -0.98, 1.92, 0.10);
+      addBox(blastGate, 1.72, 3.85, 0.32, bDoorMat, 0.98, 1.92, 0.10);
+      addBox(blastGate, 0.26, 3.80, 0.14, magmaCrackMat, 0, 1.90, 0.18);
+      arenaGroup.add(blastGate);
 
-    // 7. Twin Blast-Furnace Slag Chutes Pouring Glowing Vertical Streams of Molten Metal!
-    var pourTex = createMoltenLavaTexture();
-    pourTex.repeat.set(0.6, 2.2);
-    var pourMat = new THREE.MeshStandardMaterial({
-      map: pourTex,
-      color: 0xfef08a,
-      emissive: 0xff6b00,
-      emissiveMap: pourTex,
-      emissiveIntensity: 2.75,
-      roughness: 0.15
-    });
-    var furnaceOffsets = [-4.6, 4.6];
-    for (var fi = 0; fi < furnaceOffsets.length; fi++) {
-      var fx = cx + furnaceOffsets[fi];
-      if (fx < x0 + 1.4 || fx > x1 - 0.4) continue;
-      var furn = new THREE.Group();
-      furn.position.set(fx, 0, backZ + 0.35);
-      // Heavy riveted blast furnace crucible cylinder & tall smokestack
-      addCyl(furn, 1.05, 1.20, 2.45, 14, mats.foundryIron, 0, 1.22, 0);
-      addCyl(furn, 0.52, 0.65, 2.25, 12, mats.rustHeavy, 0, 3.55, 0);
-      // Glowing arched slag spout mouth
-      addBox(furn, 0.72, 0.68, 0.56, mats.darkSteel, 0, 1.48, 0.92);
-      addBox(furn, 0.48, 0.46, 0.14, magmaCrackMat, 0, 1.44, 1.18);
-      // Pouring vertical stream of liquid molten metal plunging into lava moat
-      var stream = addCyl(furn, 0.15, 0.24, 1.48, 10, pourMat, 0, 0.74, 1.24);
-      // Molten splash pool ring at base of pour
-      var splash = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 0.08, 14), magmaCrackMat);
-      splash.position.set(0, 0.05, 1.28);
-      furn.add(splash);
-      arenaGroup.add(furn);
+      pourTex = createMoltenLavaTexture();
+      pourTex.repeat.set(0.6, 2.2);
+      pourMat = new THREE.MeshStandardMaterial({
+        map: pourTex, color: 0xfef08a, emissive: 0xff6b00, emissiveMap: pourTex, emissiveIntensity: 2.75, roughness: 0.15
+      });
+      [-4.6, 4.6].forEach(function (fo) {
+        var fx = cx + fo;
+        if (fx < x0 + 1.4 || fx > x1 - 0.4) return;
+        var furn = new THREE.Group();
+        furn.position.set(fx, 0, backZ + 0.35);
+        addCyl(furn, 1.05, 1.20, 2.45, 14, mats.foundryIron, 0, 1.22, 0);
+        addCyl(furn, 0.52, 0.65, 2.25, 12, mats.rustHeavy, 0, 3.55, 0);
+        addBox(furn, 0.72, 0.68, 0.56, mats.darkSteel, 0, 1.48, 0.92);
+        addBox(furn, 0.48, 0.46, 0.14, magmaCrackMat, 0, 1.44, 1.18);
+        addCyl(furn, 0.15, 0.24, 1.48, 10, pourMat, 0, 0.74, 1.24);
+        var splash = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 0.08, 14), magmaCrackMat);
+        splash.position.set(0, 0.05, 1.28);
+        furn.add(splash);
+        arenaGroup.add(furn);
+      });
+    } else if (spec.setpiece === 'salvage') {
+      // Salvage Yard: Giant Hydraulic Car-Crusher Jaw Gantry + Stacked Wrecked Car Hulks & Tire Walls
+      var crusher = new THREE.Group();
+      crusher.position.set(cx, 0, backZ + 0.3);
+      addBox(crusher, 0.85, 4.2, 0.95, mats.rustHeavy, -2.6, 2.1, 0);
+      addBox(crusher, 0.85, 4.2, 0.95, mats.rustHeavy, 2.6, 2.1, 0);
+      addBox(crusher, 6.2, 0.75, 1.05, mats.liftYellow, 0, 4.1, 0);
+      // Moving hydraulic crusher jaw ram
+      var jawRam = new THREE.Group();
+      jawRam.position.set(0, 2.65, 0.25);
+      addBox(jawRam, 4.2, 0.65, 0.85, mats.darkSteel, 0, 0, 0);
+      addBox(jawRam, 4.3, 0.16, 0.90, mats.hazardStripe || mats.liftYellow, 0, -0.32, 0);
+      addCyl(jawRam, 0.14, 0.14, 1.5, 10, mats.chrome, -1.4, 0.9, 0);
+      addCyl(jawRam, 0.14, 0.14, 1.5, 10, mats.chrome, 1.4, 0.9, 0);
+      crusher.add(jawRam);
+      pistonMeshes.push({ mesh: jawRam, baseY: 2.65, amp: 0.42, speed: 1.4 });
+      arenaGroup.add(crusher);
+
+      // Stacked rusted scrap hulks & tire barricades around outer corners
+      [[-R - 0.8, -R * 0.55, 0.35], [R + 0.8, -R * 0.55, -0.42], [-R - 0.8, R * 0.55, -0.25], [R + 0.8, R * 0.55, 0.30]].forEach(function (sp) {
+        var sx = cx + sp[0], sz = cz + sp[1];
+        if (Math.hypot(sx - doorX, sz - doorY) < 3.6) return;
+        var pile = new THREE.Group();
+        pile.position.set(sx, 0, sz);
+        pile.rotation.y = sp[2];
+        addBox(pile, 1.75, 0.72, 1.05, mats.rustHeavy, 0, 0.36, 0);
+        addBox(pile, 1.55, 0.62, 0.95, mats.redMetal, 0.08, 1.02, -0.05);
+        addCyl(pile, 0.32, 0.32, 0.24, 12, mats.rubber, -0.95, 0.14, 0.55);
+        addCyl(pile, 0.32, 0.32, 0.24, 12, mats.rubber, -0.95, 0.40, 0.55);
+        arenaGroup.add(pile);
+      });
+    } else if (spec.setpiece === 'dyno') {
+      // Dyno Vault: Twin V12 Exhaust Dyno Duct Towers + 4 High-Voltage Cyan/Crimson Capacitor Pylons
+      var dynoWall = new THREE.Group();
+      dynoWall.position.set(cx, 0, backZ + 0.25);
+      addBox(dynoWall, 5.4, 3.6, 0.9, mats.darkSteel, 0, 1.8, 0);
+      addBox(dynoWall, 3.8, 0.22, 0.16, grateGlowMat, 0, 3.25, 0.48);
+      [-1.7, 1.7].forEach(function (dx) {
+        addCyl(dynoWall, 0.62, 0.72, 3.8, 14, mats.midSteel, dx, 2.2, 0.35);
+        addCyl(dynoWall, 0.44, 0.44, 0.16, 12, magmaCrackMat, dx, 4.15, 0.35);
+      });
+      arenaGroup.add(dynoWall);
+
+      [[-R - 0.55, -R * 0.65], [R + 0.55, -R * 0.65], [-R - 0.55, R * 0.65], [R + 0.55, R * 0.65]].forEach(function (cp) {
+        var px = cx + cp[0], pz = cz + cp[1];
+        if (Math.hypot(px - doorX, pz - doorY) < 3.6) return;
+        var cap = new THREE.Group();
+        cap.position.set(px, 0, pz);
+        addCyl(cap, 0.42, 0.50, 2.6, 12, mats.darkSteel, 0, 1.3, 0);
+        addCyl(cap, 0.24, 0.24, 1.5, 10, grateGlowMat, 0, 2.2, 0);
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 16), grateGlowMat);
+        ring.rotation.x = Math.PI * 0.5;
+        ring.position.y = 2.65;
+        cap.add(ring);
+        spinMeshes.push({ mesh: ring, axis: 'z', speed: 2.8 });
+        arenaGroup.add(cap);
+      });
+    } else if (spec.setpiece === 'paint') {
+      // Paint & Acid Dip Booth: Overhead Chrome Spray Arch + Twin Pressurized Chemical Dip Silos Pouring Acid Streams
+      var arch = new THREE.Group();
+      arch.position.set(cx, 0, backZ + 0.35);
+      addBox(arch, 0.55, 3.8, 0.65, mats.chrome, -2.8, 1.9, 0);
+      addBox(arch, 0.55, 3.8, 0.65, mats.chrome, 2.8, 1.9, 0);
+      addBox(arch, 6.2, 0.48, 0.72, mats.lightSteel, 0, 3.85, 0);
+      addBox(arch, 5.2, 0.16, 0.22, grateGlowMat, 0, 3.55, 0.25);
+      arenaGroup.add(arch);
+
+      pourTex = createMoltenLavaTexture();
+      pourTex.repeat.set(0.6, 2.2);
+      pourMat = new THREE.MeshStandardMaterial({
+        map: pourTex, color: 0x6ee7b7, emissive: 0x00f5a0, emissiveMap: pourTex, emissiveIntensity: 2.35, roughness: 0.14
+      });
+      [-4.4, 4.4].forEach(function (fo) {
+        var fx = cx + fo;
+        if (fx < x0 + 1.2 || fx > x1 - 0.4) return;
+        var vat = new THREE.Group();
+        vat.position.set(fx, 0, backZ + 0.45);
+        addCyl(vat, 0.92, 0.98, 2.6, 14, mats.lightSteel, 0, 1.3, 0);
+        addCyl(vat, 0.98, 0.98, 0.18, 14, mats.chrome, 0, 2.5, 0);
+        addCyl(vat, 0.14, 0.22, 1.5, 10, pourMat, 0, 0.75, 1.05);
+        arenaGroup.add(vat);
+      });
+    } else if (spec.setpiece === 'proving') {
+      // Proving Grounds: Starting-Grid Racing Light Gantry + 4 Towering Stadium Floodlight Pylons + Tire Chicanes
+      var gantry = new THREE.Group();
+      gantry.position.set(cx, 0, backZ + 0.3);
+      addBox(gantry, 0.42, 4.0, 0.42, mats.darkSteel, -3.2, 2.0, 0);
+      addBox(gantry, 0.42, 4.0, 0.42, mats.darkSteel, 3.2, 2.0, 0);
+      addBox(gantry, 6.9, 0.62, 0.55, mats.darkSteel, 0, 3.9, 0);
+      // 5 racing start lights across gantry
+      var redStartMat = new THREE.MeshStandardMaterial({ color: 0xfca5a5, emissive: 0xef4444, emissiveIntensity: 2.6, roughness: 0.15 });
+      pulseMats.push({ mat: redStartMat, base: 2.4, amp: 0.7, speed: 3.2 });
+      for (var li = -2; li <= 2; li++) {
+        addCyl(gantry, 0.18, 0.18, 0.16, 10, redStartMat, li * 0.95, 3.9, 0.30).rotation.x = Math.PI * 0.5;
+      }
+      arenaGroup.add(gantry);
+
+      // 4 Stadium Floodlight Towers + Tire Stacks at corners
+      var floodLampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfef3c7, emissiveIntensity: 2.8, roughness: 0.1 });
+      [[-R - 0.65, -R * 0.68], [R + 0.65, -R * 0.68], [-R - 0.65, R * 0.68], [R + 0.65, R * 0.68]].forEach(function (fp) {
+        var px = cx + fp[0], pz = cz + fp[1];
+        if (Math.hypot(px - doorX, pz - doorY) < 3.6) return;
+        var tower = new THREE.Group();
+        tower.position.set(px, 0, pz);
+        addCyl(tower, 0.14, 0.22, 4.6, 8, mats.midSteel, 0, 2.3, 0);
+        addBox(tower, 1.15, 0.48, 0.26, mats.darkSteel, 0, 4.55, 0);
+        addBox(tower, 1.02, 0.34, 0.12, floodLampMat, 0, 4.55, 0.15);
+        tower.lookAt(cx, 0, cz);
+        arenaGroup.add(tower);
+      });
+    } else if (spec.setpiece === 'freight') {
+      // Freight Tunnels: Twin Arched Rail Tunnel Portals + Railway Signal Lamps + Iron Buffer Stops
+      var portal = new THREE.Group();
+      portal.position.set(cx, 0, backZ + 0.3);
+      addBox(portal, 1.1, 4.1, 1.1, mats.foundryIron, -2.5, 2.05, 0);
+      addBox(portal, 1.1, 4.1, 1.1, mats.foundryIron, 2.5, 2.05, 0);
+      addBox(portal, 6.2, 0.95, 1.15, mats.darkSteel, 0, 4.05, 0);
+      addBox(portal, 3.8, 3.55, 0.45, mats.rubber, 0, 1.78, -0.2);
+      // Railway signal lamps (amber & red)
+      [-2.5, 2.5].forEach(function (sx) {
+        addCyl(portal, 0.20, 0.20, 0.18, 10, magmaCrackMat, sx, 3.1, 0.60).rotation.x = Math.PI * 0.5;
+      });
+      arenaGroup.add(portal);
+    } else if (spec.setpiece === 'coolant') {
+      // Coolant Works: Twin Giant Frosted Cryo-Pump Silos Pouring Liquid Nitrogen Waterfalls + Frost Valve Bulkhead
+      var bulkhead = new THREE.Group();
+      bulkhead.position.set(cx, 0, backZ + 0.25);
+      addBox(bulkhead, 4.8, 3.6, 0.85, mats.lightSteel, 0, 1.8, 0);
+      addBox(bulkhead, 3.6, 0.25, 0.18, grateGlowMat, 0, 2.6, 0.46);
+      // Giant red-trimmed cryo pressure wheel
+      var wheel = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.08, 8, 16), mats.chrome);
+      wheel.position.set(0, 1.55, 0.52);
+      bulkhead.add(wheel);
+      spinMeshes.push({ mesh: wheel, axis: 'z', speed: 0.9 });
+      arenaGroup.add(bulkhead);
+
+      pourTex = createMoltenLavaTexture();
+      pourTex.repeat.set(0.6, 2.2);
+      pourMat = new THREE.MeshStandardMaterial({
+        map: pourTex, color: 0xe0f2fe, emissive: 0x38bdf8, emissiveMap: pourTex, emissiveIntensity: 2.35, roughness: 0.12
+      });
+      [-4.4, 4.4].forEach(function (fo) {
+        var fx = cx + fo;
+        if (fx < x0 + 1.2 || fx > x1 - 0.4) return;
+        var silo = new THREE.Group();
+        silo.position.set(fx, 0, backZ + 0.45);
+        addCyl(silo, 1.0, 1.08, 3.2, 14, mats.lightSteel, 0, 1.6, 0);
+        addCyl(silo, 0.16, 0.25, 1.55, 10, pourMat, 0, 0.78, 1.12);
+        arenaGroup.add(silo);
+      });
+    } else if (spec.setpiece === 'stamping') {
+      // Stamping Mill: Massive Twin Cycling Hydraulic Die-Press Rams along North Wall + Yellow Hazard Stanchions
+      var pressBay = new THREE.Group();
+      pressBay.position.set(cx, 0, backZ + 0.35);
+      addBox(pressBay, 6.8, 0.85, 1.25, mats.liftYellow, 0, 4.2, 0);
+      [-2.8, 0, 2.8].forEach(function (px) {
+        addBox(pressBay, 0.72, 4.2, 0.95, mats.foundryIron, px, 2.1, 0);
+      });
+      [-1.4, 1.4].forEach(function (rx, idx) {
+        var ram = new THREE.Group();
+        ram.position.set(rx, 2.4, 0.15);
+        addBox(ram, 1.65, 0.95, 0.95, mats.darkSteel, 0, 0, 0);
+        addBox(ram, 1.72, 0.20, 1.0, mats.hazardStripe || mats.liftYellow, 0, -0.45, 0);
+        addCyl(ram, 0.22, 0.22, 1.6, 10, mats.chrome, 0, 1.0, 0);
+        pressBay.add(ram);
+        pistonMeshes.push({ mesh: ram, baseY: 2.35, amp: 0.55, speed: 2.2, phase: idx * Math.PI });
+      });
+      arenaGroup.add(pressBay);
+    } else if (spec.setpiece === 'reactor') {
+      // Reactor Conduit: 4 Towering Copper-Ringed Tesla Arc Pylons + North Busbar Core Wall
+      var busWall = new THREE.Group();
+      busWall.position.set(cx, 0, backZ + 0.3);
+      addBox(busWall, 5.2, 4.0, 0.9, mats.darkSteel, 0, 2.0, 0);
+      var coreOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 1), magmaCrackMat);
+      coreOrb.position.set(0, 2.3, 0.65);
+      busWall.add(coreOrb);
+      spinMeshes.push({ mesh: coreOrb, axis: 'y', speed: 1.8 });
+      arenaGroup.add(busWall);
+
+      [[-R - 0.6, -R * 0.62], [R + 0.6, -R * 0.62], [-R - 0.6, R * 0.62], [R + 0.6, R * 0.62]].forEach(function (tp, idx) {
+        var px = cx + tp[0], pz = cz + tp[1];
+        if (Math.hypot(px - doorX, pz - doorY) < 3.6) return;
+        var pylon = new THREE.Group();
+        pylon.position.set(px, 0, pz);
+        addCyl(pylon, 0.32, 0.44, 3.8, 10, mats.darkSteel, 0, 1.9, 0);
+        var halo = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.055, 8, 18), grateGlowMat);
+        halo.rotation.x = Math.PI * 0.5;
+        halo.position.y = 3.2;
+        pylon.add(halo);
+        spinMeshes.push({ mesh: halo, axis: 'z', speed: (idx % 2 === 0 ? 3.2 : -3.2) });
+        arenaGroup.add(pylon);
+      });
+    } else if (spec.setpiece === 'core') {
+      // Black-Arc Core: Obsidian Directorate Monoliths + Twin Counter-Rotating Overhead Containment Rings + Crimson/Cyan Core Gate
+      var coreGate = new THREE.Group();
+      coreGate.position.set(cx, 0, backZ + 0.3);
+      addBox(coreGate, 1.15, 4.8, 1.15, mats.foundryIron, -2.5, 2.4, 0);
+      addBox(coreGate, 1.15, 4.8, 1.15, mats.foundryIron, 2.5, 2.4, 0);
+      addBox(coreGate, 6.2, 0.9, 1.2, mats.darkSteel, 0, 4.7, 0);
+      addBox(coreGate, 0.34, 4.1, 0.22, magmaCrackMat, 0, 2.05, 0.25);
+      var cyanCoreMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x00e5ff, emissiveIntensity: 2.8, roughness: 0.1 });
+      addBox(coreGate, 0.16, 4.1, 0.20, cyanCoreMat, -1.65, 2.05, 0.45);
+      addBox(coreGate, 0.16, 4.1, 0.20, cyanCoreMat, 1.65, 2.05, 0.45);
+      arenaGroup.add(coreGate);
+
+      // Twin high overhead counter-rotating Black-Arc containment rings framing the arena
+      var cRing1 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.78, 0.08, 8, 36), magmaCrackMat);
+      cRing1.rotation.x = Math.PI * 0.5;
+      cRing1.position.set(cx, 4.65, cz);
+      arenaGroup.add(cRing1);
+      spinMeshes.push({ mesh: cRing1, axis: 'z', speed: 0.45 });
+
+      var cRing2 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.62, 0.06, 8, 32), cyanCoreMat);
+      cRing2.rotation.x = Math.PI * 0.5;
+      cRing2.position.set(cx, 4.95, cz);
+      arenaGroup.add(cRing2);
+      spinMeshes.push({ mesh: cRing2, axis: 'z', speed: -0.65 });
     }
 
-    // 8. Industrial Conveyor Ember Chutes on East & West Perimeter Edges
-    var sideChutes = [
-      [x0 + 1.1, cz - 2.6, 0],
-      [x1 - 0.1, cz - 2.6, Math.PI],
-      [x1 - 0.1, cz + 2.8, Math.PI]
-    ];
-    for (var ci = 0; ci < sideChutes.length; ci++) {
-      var sc = sideChutes[ci];
-      // Skip if too close to boss entrance door
-      if (Math.hypot(sc[0] - doorX, sc[1] - doorY) < 3.6) continue;
-      var chute = new THREE.Group();
-      chute.position.set(sc[0], 0.95, sc[1]);
-      chute.rotation.y = sc[2];
-      addBox(chute, 1.4, 1.2, 1.2, mats.foundryIron, -0.4, 0.1, 0);
-      var trough = addBox(chute, 2.2, 0.18, 0.72, mats.rustHeavy, 0.85, -0.18, 0);
-      trough.rotation.z = -0.22;
-      var emberBed = addBox(chute, 1.95, 0.06, 0.48, grateGlowMat, 0.88, -0.10, 0);
-      emberBed.rotation.z = -0.22;
-      arenaGroup.add(chute);
-    }
-
-    // 9. Overhead Foundry Catwalk Beams & Hanging Heavy Crane Chains with Hooks (North/Perimeter)
-    var catwalkY = 4.45;
-    addBox(arenaGroup, roomW - 1.2, 0.24, 0.95, mats.foundryIron, cx, catwalkY, y0 + 1.6);
-    addBox(arenaGroup, roomW - 1.2, 0.05, 0.05, mats.rustHeavy, cx, catwalkY + 0.62, y0 + 2.02);
-    // Hanging heavy crane chains & hooks flanking upper perimeter (outside playable center)
-    [
-      [cx - R * 0.85, y0 + 2.4],
-      [cx + R * 0.85, y0 + 2.4]
-    ].forEach(function (hp) {
-      addCyl(arenaGroup, 0.032, 0.032, 2.1, 6, mats.darkSteel, hp[0], catwalkY - 1.05, hp[1]);
-      addBox(arenaGroup, 0.24, 0.30, 0.18, mats.rustOrange, hp[0], catwalkY - 2.15, hp[1]);
-      var hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.032, 6, 12, Math.PI * 1.35), mats.foundryIron);
-      hook.position.set(hp[0], catwalkY - 2.38, hp[1]);
-      hook.rotation.z = Math.PI * 0.85;
-      arenaGroup.add(hook);
-    });
-
-    // 10. Rising Molten Arena Ember Specks
+    // 7. Zone-Tinted Rising Perimeter Atmospheric Motes / Sparks
     var arenaEmbers = [];
     var emberGeo = new THREE.BoxGeometry(0.075, 0.075, 0.075);
-    var emberMat = new THREE.MeshBasicMaterial({ color: 0xffc145 });
-    for (var ae = 0; ae < 18; ae++) {
-      var ea = (ae / 18) * Math.PI * 2;
-      var er = R + 0.7 + (ae % 3) * 0.55;
+    var emberMat = new THREE.MeshBasicMaterial({ color: spec.particleColor });
+    for (var ae = 0; ae < 16; ae++) {
+      var ea = (ae / 16) * Math.PI * 2;
+      var er = R + 0.65 + (ae % 3) * 0.50;
       var em = new THREE.Mesh(emberGeo, emberMat);
       var ex = cx + Math.cos(ea) * er;
       var ez = cz + Math.sin(ea) * er;
@@ -38240,12 +38999,12 @@ button.skill-node.maxed:disabled {
       arenaEmbers.push(em);
     }
 
-    // Warm molten perimeter glow lights
-    var lavaLight1 = new THREE.PointLight(0xff6b1a, 2.4, 18, 1.4);
-    lavaLight1.position.set(cx, 2.4, backZ + 1.8);
+    // 8. Zone-Matched Boss Arena Accent Point Lights
+    var lavaLight1 = new THREE.PointLight(spec.light1, 2.2, 18, 1.45);
+    lavaLight1.position.set(cx, 2.5, backZ + 1.8);
     arenaGroup.add(lavaLight1);
-    var lavaLight2 = new THREE.PointLight(0xff5500, 1.8, 16, 1.5);
-    lavaLight2.position.set(cx, 1.8, cz + R * 0.75);
+    var lavaLight2 = new THREE.PointLight(spec.light2, 1.65, 16, 1.5);
+    lavaLight2.position.set(cx, 1.9, cz + R * 0.72);
     arenaGroup.add(lavaLight2);
 
     arenaGroup.userData.animType = 'boss_lava_arena';
@@ -38255,6 +39014,9 @@ button.skill-node.maxed:disabled {
     arenaGroup.userData.pourMat = pourMat;
     arenaGroup.userData.grateGlowMat = grateGlowMat;
     arenaGroup.userData.magmaCrackMat = magmaCrackMat;
+    arenaGroup.userData.pulseMats = pulseMats;
+    arenaGroup.userData.spinMeshes = spinMeshes;
+    arenaGroup.userData.pistonMeshes = pistonMeshes;
     arenaGroup.userData.embers = arenaEmbers;
     arenaGroup.userData.lavaLight1 = lavaLight1;
 
@@ -38694,7 +39456,25 @@ button.skill-node.maxed:disabled {
           bud.magmaCrackMat.emissiveIntensity = 2.8 + 0.55 * Math.sin(t * 3.8);
         }
         if (bud.lavaLight1) {
-          bud.lavaLight1.intensity = 2.1 + lPulse * 0.65;
+          bud.lavaLight1.intensity = 1.95 + lPulse * 0.55;
+        }
+        if (bud.pulseMats && bud.pulseMats.length) {
+          for (var pmi = 0; pmi < bud.pulseMats.length; pmi++) {
+            var pm = bud.pulseMats[pmi];
+            pm.mat.emissiveIntensity = pm.base + Math.sin(t * pm.speed + pmi) * pm.amp;
+          }
+        }
+        if (bud.spinMeshes && bud.spinMeshes.length) {
+          for (var smi = 0; smi < bud.spinMeshes.length; smi++) {
+            var sm = bud.spinMeshes[smi];
+            sm.mesh.rotation[sm.axis] = t * sm.speed;
+          }
+        }
+        if (bud.pistonMeshes && bud.pistonMeshes.length) {
+          for (var pti = 0; pti < bud.pistonMeshes.length; pti++) {
+            var pt = bud.pistonMeshes[pti];
+            pt.mesh.position.y = pt.baseY + Math.sin(t * pt.speed + (pt.phase || 0)) * pt.amp;
+          }
         }
         if (bud.embers && bud.embers.length) {
           for (var aei = 0; aei < bud.embers.length; aei++) {
@@ -39454,7 +40234,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.4 — Silhouettes & Hub Props Overhaul)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.5.1 — Zone-Specific Boss Arenas)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -39534,7 +40314,7 @@ button.skill-node.maxed:disabled {
     keys: {},
     joy: { active: false, id: null, dx: 0, dy: 0 },
     attackHeld: false,
-    camera: { x: 0, y: 0, shake: 0 },
+    camera: { x: 0, y: 0, shake: 0, kickX: 0, kickY: 0 },
     time: 0,
     lastTs: 0,
     nearbyStation: null,
@@ -39613,6 +40393,7 @@ button.skill-node.maxed:disabled {
     bossBarPhase: document.getElementById('boss-bar-phase'),
     bossHpFill: document.getElementById('boss-hp-fill'),
     bossHpNum: document.getElementById('boss-hp-num'),
+    bossStaggerFill: document.getElementById('boss-stagger-fill'),
     bossAttackCallout: document.getElementById('boss-attack-callout'),
     btnZones: document.getElementById('btn-zones'),
     btnReturnGarage: document.getElementById('btn-return-garage'),
@@ -40090,6 +40871,11 @@ button.skill-node.maxed:disabled {
       attackDuration: 0.28,
       isSkillAnim: false,
       comboStep: 0,
+      comboResetTimer: 0,
+      attackPhase: 'idle',
+      attackPhaseTimer: 0,
+      pendingAttack: null,
+      inputBuffer: { action: null, timer: 0 },
       skillCd: 0,
       dashCd: 0,
       dashTimer: 0,
@@ -40937,8 +41723,12 @@ button.skill-node.maxed:disabled {
     });
   }
 
-  function addScreenShake(amount) {
-    state.camera.shake = Math.min(0.65, Math.max(state.camera.shake, amount));
+  function addScreenShake(amount, kickX, kickY) {
+    state.camera.shake = Math.min(0.85, Math.max(state.camera.shake, amount));
+    if (kickX || kickY) {
+      state.camera.kickX = Math.max(-0.55, Math.min(0.55, (state.camera.kickX || 0) + (kickX || 0)));
+      state.camera.kickY = Math.max(-0.55, Math.min(0.55, (state.camera.kickY || 0) + (kickY || 0)));
+    }
   }
 
   // =========================================================================
@@ -41070,14 +41860,51 @@ button.skill-node.maxed:disabled {
     }
   }
 
-  function damageEnemy(enemy, rawDamage, isCrit, knockback, fromX, fromY, statusInfo) {
+  function applyBossStagger(boss, staggerAmount, dirX, dirY) {
+    if (!boss || !boss.isBoss || boss.dead || !staggerAmount || staggerAmount <= 0) return false;
+    if (typeof boss.maxStagger !== 'number' || boss.maxStagger <= 0) {
+      boss.maxStagger = Math.round(95 + (state.map && state.map.level ? state.map.level : 1) * 18);
+      boss.stagger = 0;
+      boss.staggerTimer = 0;
+      boss.staggerCooldown = 0;
+    }
+    if ((boss.staggerTimer || 0) > 0 || (boss.staggerCooldown || 0) > 0) return false;
+    boss.stagger = Math.min(boss.maxStagger, (boss.stagger || 0) + staggerAmount);
+    if (boss.stagger >= boss.maxStagger) {
+      boss.stagger = 0;
+      boss.staggerTimer = 2.6;
+      boss.staggerCooldown = 4.5;
+      boss.telegraphTimer = 0;
+      boss.slamTimer = Math.max(boss.slamTimer || 0, 2.8);
+      clearEnemyTelegraphs(boss.id);
+      // Heavy hitstop + directional punch + golden stagger burst
+      state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.115);
+      addScreenShake(0.56, (dirX || 0) * 0.34, (dirY || 0) * 0.34);
+      spawnShockwave(boss.x, boss.y, 4.8, 0xfacc15, 0.58);
+      spawnParticles(boss.x, boss.y, 0xfde047, 28, 4.6, 0.65);
+      if (VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
+        VFX3D.spawnArcWeldingSparks(three.scene, boss.x, boss.y, true);
+      }
+      Audio.playSfx('boss_slam');
+      addFloatText(boss.x, boss.y, 'STAGGERED!', '#fde047', true);
+      showToast('⚡ ' + (boss.name || 'BOSS') + ' STAGGERED! (+35% DMG)', '#fde047');
+      return true;
+    }
+    return false;
+  }
+
+  function damageEnemy(enemy, rawDamage, isCrit, knockback, fromX, fromY, statusInfo, hitOpts) {
     if (!enemy || enemy.dead || isBossDormant(enemy)) return;
+    hitOpts = hitOpts || {};
     var dmg = rawDamage;
     if (enemy.statuses.armor_shred) {
       dmg *= (1 + 0.12 * enemy.statuses.armor_shred.stacks);
     }
     if (enemy.statuses.shocked) {
       dmg *= 1.18;
+    }
+    if (enemy.isBoss && (enemy.staggerTimer || 0) > 0) {
+      dmg *= 1.35;
     }
     if (enemy.isElite && enemy.affix === 'Armored') {
       dmg *= 0.82;
@@ -41087,7 +41914,7 @@ button.skill-node.maxed:disabled {
     }
     dmg = Math.max(1, Math.round(dmg));
     enemy.hp -= dmg;
-    enemy.hitFlash = 0.16;
+    enemy.hitFlash = isCrit ? 0.22 : 0.16;
 
     // Life on Hit from gear
     var loh = state.player && state.player.stats ? (state.player.stats.lifeOnHit || 0) : 0;
@@ -41098,21 +41925,60 @@ button.skill-node.maxed:disabled {
     if (statusInfo) {
       applyStatus(enemy, statusInfo.id, statusInfo.duration, rawDamage, statusInfo.stacks);
     }
-    if (knockback && !enemy.isBoss) {
-      var a = Math.atan2(enemy.y - fromY, enemy.x - fromX);
-      var nx = enemy.x + Math.cos(a) * knockback * 0.25;
-      var ny = enemy.y + Math.sin(a) * knockback * 0.25;
-      if (Sys.isWalkable(state.map, nx, ny, enemy.radius)) {
-        enemy.x = nx;
-        enemy.y = ny;
-      }
+
+    // Directional micro-knockback (smooth damped velocity impulse)
+    var kdx = 0, kdy = 0;
+    if (typeof hitOpts.dirX === 'number' && typeof hitOpts.dirY === 'number' && (hitOpts.dirX || hitOpts.dirY)) {
+      var dl = Math.hypot(hitOpts.dirX, hitOpts.dirY) || 1;
+      kdx = hitOpts.dirX / dl;
+      kdy = hitOpts.dirY / dl;
+    } else {
+      var ka = Math.atan2(enemy.y - fromY, enemy.x - fromX);
+      kdx = Math.cos(ka);
+      kdy = Math.sin(ka);
+    }
+    if (knockback && knockback > 0) {
+      var kbResist = enemy.isBoss ? 0.18 : (enemy.isElite ? 0.55 : 1.0);
+      var kbSpeed = Math.min(18, knockback * 3.1 * kbResist);
+      enemy.kbVx = (enemy.kbVx || 0) * 0.35 + kdx * kbSpeed;
+      enemy.kbVy = (enemy.kbVy || 0) * 0.35 + kdy * kbSpeed;
+    }
+    if (hitOpts.stunDuration && !enemy.isBoss) {
+      enemy.stunTimer = Math.max(enemy.stunTimer || 0, hitOpts.stunDuration);
     }
 
     var color = isCrit ? '#fde047' : (statusInfo && statusInfo.id === 'burning' ? '#fb923c' : (statusInfo && statusInfo.id === 'shocked' ? '#7dd3fc' : '#ffffff'));
-    addFloatText(enemy.x, enemy.y, isCrit ? dmg + '!' : String(dmg), color, isCrit);
-    spawnParticles(enemy.x, enemy.y, isCrit ? 0xfde047 : (statusInfo && statusInfo.id === 'burning' ? 0xf97316 : (statusInfo && statusInfo.id === 'shocked' ? 0x38bdf8 : 0xef4444)), isCrit ? 9 : 5, 2.5, 0.35);
+    addFloatText(enemy.x, enemy.y, isCrit ? dmg + '!' : String(dmg), color, isCrit || !!hitOpts.isFinisher);
+    var isElecHit = (statusInfo && statusInfo.id === 'shocked') || !!(enemy.statuses && enemy.statuses.shocked);
+    spawnParticles(enemy.x, enemy.y, isCrit ? 0xfde047 : (statusInfo && statusInfo.id === 'burning' ? 0xf97316 : (isElecHit ? 0x38bdf8 : 0xef4444)), isCrit ? 12 : (hitOpts.isFinisher ? 9 : 5), isCrit ? 3.2 : 2.5, 0.36);
+    if (isElecHit && VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
+      VFX3D.spawnArcWeldingSparks(three.scene, enemy.x, enemy.y, isCrit);
+    }
     Audio.playSfx(isCrit ? 'crit' : 'hit');
-    if (isCrit) addScreenShake(0.18);
+
+    // Boss stagger buildup
+    var didStagger = false;
+    if (enemy.isBoss && enemy.hp > 0) {
+      var stg = (typeof hitOpts.stagger === 'number' ? hitOpts.stagger : Math.max(6, (knockback || 1) * 4.5));
+      if (isCrit) stg *= 1.45;
+      didStagger = applyBossStagger(enemy, stg, kdx, kdy);
+    }
+
+    // Heavier hitstop + directional camera kick/shake on crits, heavy blows & finishers
+    if (!didStagger) {
+      if (isCrit) {
+        var critStop = hitOpts.isFinisher ? 0.072 : 0.058;
+        var critShake = hitOpts.isFinisher ? 0.36 : 0.28;
+        addScreenShake(critShake, kdx * 0.16, kdy * 0.16);
+        state.hitstopTimer = Math.max(state.hitstopTimer || 0, critStop);
+      } else if (hitOpts.isFinisher) {
+        addScreenShake(0.22, kdx * 0.12, kdy * 0.12);
+        state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.042);
+      } else if (knockback && knockback >= 3.2) {
+        addScreenShake(0.14, kdx * 0.08, kdy * 0.08);
+        state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.030);
+      }
+    }
 
     // Phase 2 trigger for OVERDRIVE V12
     if (enemy.isBoss && enemy.bossPhases >= 2 && enemy.currentPhase === 1 && enemy.hp <= enemy.maxHp * (enemy.phase2Threshold || 0.5) && enemy.hp > 0) {
@@ -41147,6 +42013,8 @@ button.skill-node.maxed:disabled {
 
   function killEnemy(enemy) {
     enemy.dead = true;
+    state.hitstopTimer = Math.max(state.hitstopTimer || 0, enemy.isBoss ? 0.095 : (enemy.isElite ? 0.055 : 0.030));
+    if (enemy.isBoss) addScreenShake(0.50);
     Audio.playSfx('enemy_die');
     spawnParticles(enemy.x, enemy.y, enemy.accentColor || '#f97316', enemy.isBoss ? 30 : 12, 3.6, 0.55);
 
@@ -41407,106 +42275,334 @@ button.skill-node.maxed:disabled {
     return m;
   }
 
+  // =========================================================================
+  // v3.6 WEAPON COMBAT PROFILES (ARC, WINDUP, RECOVERY, KNOCKBACK & PAYOFF)
+  // =========================================================================
+  var WEAPON_COMBAT_PROFILES = {
+    wrench: {
+      comboWindow: 0.88,
+      steps: [
+        { name: 'Forehand Snap', windup: 0.055, recovery: 0.165, arcRad: 1.95, range: 1.92, dmgMult: 0.95, knockback: 1.5, stagger: 9, lunge: 0.16, shake: 0.07 },
+        { name: 'Backhand Cross', windup: 0.050, recovery: 0.160, arcRad: 2.15, range: 1.98, dmgMult: 1.05, knockback: 1.9, stagger: 11, lunge: 0.20, shake: 0.09 },
+        { name: 'Torque Spin', windup: 0.085, recovery: 0.235, arcRad: Math.PI * 2, range: 2.38, dmgMult: 1.55, knockback: 3.6, stagger: 24, lunge: 0.26, shake: 0.24, isFinisher: true }
+      ]
+    },
+    impact: {
+      comboWindow: 0.95,
+      steps: [
+        { name: 'Quick Bolt', windup: 0.035, recovery: 0.145, speed: 13.8, dmgMult: 0.95, knockback: 2.3, stagger: 10, lunge: -0.10, shake: 0.06 },
+        { name: 'Double-Tap', windup: 0.030, recovery: 0.140, speed: 14.5, dmgMult: 1.05, knockback: 2.7, stagger: 12, lunge: -0.12, shake: 0.08 },
+        { name: 'Magnum Slug', windup: 0.070, recovery: 0.220, speed: 16.0, dmgMult: 1.48, knockback: 4.8, stagger: 28, lunge: -0.24, shake: 0.25, isFinisher: true }
+      ]
+    },
+    torch: {
+      comboWindow: 0.74,
+      steps: [
+        { name: 'Flame Jet', windup: 0.025, recovery: 0.115, arcRad: 1.02, range: 3.90, dmgMult: 0.88, knockback: 0.55, stagger: 5, lunge: 0.04, shake: 0.03 },
+        { name: 'Sweep Jet', windup: 0.025, recovery: 0.115, arcRad: 1.18, range: 4.00, dmgMult: 0.92, knockback: 0.60, stagger: 5, lunge: 0.05, shake: 0.04 },
+        { name: 'Flare Jet', windup: 0.025, recovery: 0.115, arcRad: 1.28, range: 4.08, dmgMult: 0.96, knockback: 0.70, stagger: 6, lunge: 0.05, shake: 0.05 },
+        { name: 'Flashpoint', windup: 0.060, recovery: 0.200, arcRad: 1.85, range: 4.38, dmgMult: 1.55, knockback: 3.2, stagger: 20, lunge: 0.12, shake: 0.24, isFinisher: true }
+      ]
+    },
+    breaker: {
+      comboWindow: 1.15,
+      steps: [
+        { name: 'Iron Cleave', windup: 0.125, recovery: 0.250, arcRad: 2.70, range: 2.52, dmgMult: 1.00, knockback: 3.5, stagger: 22, lunge: 0.22, shake: 0.18 },
+        { name: 'Maul Sweep', windup: 0.115, recovery: 0.240, arcRad: 2.52, range: 2.62, dmgMult: 1.15, knockback: 4.2, stagger: 26, lunge: 0.28, shake: 0.21 },
+        { name: 'Earthbreaker', windup: 0.175, recovery: 0.340, arcRad: 3.40, range: 3.15, dmgMult: 1.75, knockback: 6.2, stagger: 46, lunge: 0.40, shake: 0.36, isFinisher: true }
+      ]
+    },
+    cables: {
+      comboWindow: 0.92,
+      steps: [
+        { name: 'Snap Arc', windup: 0.055, recovery: 0.175, range: 5.2, chains: 3, dmgMult: 0.95, knockback: 1.1, stagger: 10, lunge: 0.06, shake: 0.06 },
+        { name: 'Clamp Surge', windup: 0.050, recovery: 0.170, range: 5.4, chains: 4, dmgMult: 1.05, knockback: 1.4, stagger: 12, lunge: 0.08, shake: 0.08 },
+        { name: 'Overcharge', windup: 0.085, recovery: 0.240, range: 5.9, chains: 5, dmgMult: 1.50, knockback: 3.0, stagger: 26, lunge: 0.12, shake: 0.24, isFinisher: true }
+      ]
+    }
+  };
+
+  function getWeaponProfile(toolKey) {
+    return WEAPON_COMBAT_PROFILES[toolKey] || WEAPON_COMBAT_PROFILES.wrench;
+  }
+
+  function queueInputBuffer(action, duration) {
+    var p = state.player;
+    if (!p) return;
+    if (!p.inputBuffer) p.inputBuffer = { action: null, timer: 0 };
+    // Prioritize dash/skill over buffered basic attack
+    if (p.inputBuffer.timer > 0 && p.inputBuffer.action === 'dash' && action === 'attack') return;
+    p.inputBuffer.action = action;
+    p.inputBuffer.timer = duration || 0.22;
+  }
+
+  function clearInputBuffer() {
+    if (state.player && state.player.inputBuffer) {
+      state.player.inputBuffer.action = null;
+      state.player.inputBuffer.timer = 0;
+    }
+  }
+
+  function applyPlayerImpulse(dx, dy, dist) {
+    var p = state.player;
+    if (!p || !dist || !state.map) return;
+    var steps = 3;
+    var stepX = (dx * dist) / steps;
+    var stepY = (dy * dist) / steps;
+    for (var i = 0; i < steps; i++) {
+      var nx = p.x + stepX;
+      var ny = p.y + stepY;
+      if (Sys.isWalkable(state.map, nx, p.y, p.radius)) p.x = nx;
+      if (Sys.isWalkable(state.map, p.x, ny, p.radius)) p.y = ny;
+    }
+  }
+
   function performPrimaryAttack() {
     var p = state.player;
+    if (!p || p.stunTimer > 0) return false;
+    if (p.dashTimer > 0 || p.attackCd > 0 || p.attackPhase === 'windup' || p.attackPhase === 'recovery') {
+      queueInputBuffer('attack', 0.22);
+      return false;
+    }
+
     var w = getActiveWeapon();
     var toolKey = w.toolKey || w.type;
-    var tpl = Sys.TOOL_TEMPLATES[toolKey];
+    var prof = getWeaponProfile(toolKey);
     var aimAngle = findAimDirection();
     p.facingAngle = aimAngle;
     p.facingX = Math.cos(aimAngle);
     p.facingY = Math.sin(aimAngle);
 
-    var atkDuration = Math.max(0.18, 0.34 / Math.max(0.6, p.stats.attackSpeedMult || 1));
-    p.attackCd = 1 / Math.max(0.5, p.stats.attackSpeed || (w.speed || 2.0));
-    p.attackAnim = atkDuration;
-    p.attackAnimMax = atkDuration;
-    p.attackDuration = atkDuration;
-    p.isSkillAnim = false;
-    p.comboStep = ((p.comboStep || 0) + 1) % 2;
+    if ((p.comboResetTimer || 0) <= 0 || p._lastComboWeapon !== toolKey) {
+      p.comboStep = 0;
+    }
+    var stepIdx = (p.comboStep || 0) % prof.steps.length;
+    var stepDef = prof.steps[stepIdx];
+    p._lastComboWeapon = toolKey;
 
-    var isCrit = Math.random() < (p.stats.critChance || 0.12);
-    var baseDmg = (p.stats.damage || w.damage || 18) * (isCrit ? (p.stats.critDamage || 1.75) : 1);
+    var haste = Math.max(0.65, Math.min(2.2, p.stats.attackSpeedMult || 1));
+    var windup = Math.max(0.02, stepDef.windup / haste);
+    var recovery = Math.max(0.085, stepDef.recovery / haste);
+    var totalDur = windup + recovery;
+
+    p.attackPhase = 'windup';
+    p.attackPhaseTimer = windup;
+    p.attackCd = totalDur;
+    p.attackAnim = totalDur;
+    p.attackAnimMax = totalDur;
+    p.attackDuration = totalDur;
+    p.isSkillAnim = !!stepDef.isFinisher;
+    p.comboStep = (stepIdx + 1) % prof.steps.length;
+    p.comboResetTimer = prof.comboWindow + totalDur;
+    p.pendingAttack = {
+      toolKey: toolKey,
+      stepIdx: stepIdx,
+      stepDef: stepDef,
+      aimAngle: aimAngle,
+      recovery: recovery
+    };
+    return true;
+  }
+
+  function executePendingAttackHit() {
+    var p = state.player;
+    if (!p || !p.pendingAttack) return;
+    var req = p.pendingAttack;
+    if (p.inputBuffer && p.inputBuffer.action === 'skill') clearInputBuffer();
+    p.pendingAttack = null;
+    p.attackPhase = 'recovery';
+    p.attackPhaseTimer = req.recovery;
+
+    var w = getActiveWeapon();
+    var toolKey = req.toolKey;
+    var tpl = Sys.TOOL_TEMPLATES[toolKey];
+    var step = req.stepDef;
+    var aimAngle = req.aimAngle;
+    var dirX = Math.cos(aimAngle);
+    var dirY = Math.sin(aimAngle);
+    p.facingAngle = aimAngle;
+    p.facingX = dirX;
+    p.facingY = dirY;
+
+    // Directional forward lunge or gun recoil kickback
+    if (step.lunge) applyPlayerImpulse(dirX, dirY, step.lunge);
+
+    var critBonus = step.isFinisher ? 0.12 : 0;
+    var isCrit = Math.random() < ((p.stats.critChance || 0.12) + critBonus);
+    var baseDmg = (p.stats.damage || w.damage || 18) * (step.dmgMult || 1) * (isCrit ? (p.stats.critDamage || 1.75) : 1);
+    var hitOpts = {
+      dirX: dirX,
+      dirY: dirY,
+      stagger: step.stagger || 10,
+      isFinisher: !!step.isFinisher
+    };
 
     if (toolKey === 'wrench') {
       Audio.playSfx('wrench');
       if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
-        VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, toolKey, p.comboStep, !!isCrit);
+        VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, toolKey, req.stepIdx, !!isCrit || !!step.isFinisher);
       } else {
-        var slash = Models3D.createWeaponSlashArc({ x: p.x, y: 0.9, z: p.y }, aimAngle, tpl.range, 0xfbbf24, false);
-        spawnModelVfx(slash, 0.24);
+        var slash = Models3D.createWeaponSlashArc({ x: p.x, y: 0.9, z: p.y }, aimAngle, step.range, 0xfbbf24, !!step.isFinisher);
+        spawnModelVfx(slash, step.isFinisher ? 0.30 : 0.22);
       }
-      hitEnemiesInArc(p.x, p.y, aimAngle, 2.2, tpl.range, baseDmg, isCrit, 2.6, null, null, toolKey);
-      hitCratesInArc(p.x, p.y, aimAngle, 2.2, tpl.range, baseDmg);
+      if (step.isFinisher) {
+        spawnShockwave(p.x, p.y, step.range, 0xf59e0b, 0.30);
+        if (VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+          VFX3D.spawnMoltenSlamTrail(three.scene, p.x, p.y, aimAngle, step.range + 0.45, 0.92);
+        }
+        hitEnemiesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, baseDmg, isCrit, step.knockback, { id: 'armor_shred', duration: 4.5, stacks: 1 }, null, toolKey, hitOpts);
+      } else {
+        if (isCrit && VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+          VFX3D.spawnMoltenSlamTrail(three.scene, p.x, p.y, aimAngle, step.range + 0.2, 0.68);
+        }
+        hitEnemiesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, baseDmg, isCrit, step.knockback, null, null, toolKey, hitOpts);
+      }
+      hitCratesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, baseDmg);
+      if (step.shake) addScreenShake(step.shake, dirX * 0.07, dirY * 0.07);
+
     } else if (toolKey === 'impact') {
       Audio.playSfx('impact');
-      var spd = 12.8;
-      var vx = Math.cos(aimAngle) * spd;
-      var vy = Math.sin(aimAngle) * spd;
-      var muzzleX = p.x + p.facingX * 0.55;
-      var muzzleY = p.y + p.facingY * 0.55;
-      var pm = spawnProjectile3D(muzzleX, muzzleY, vx, vy, 0.2, 0xfbbf24, {
-        style: toolKey,
-        weaponType: toolKey,
-        isEnemy: false
-      });
+      var spd = step.speed || 13.8;
+      var muzzleX = p.x + dirX * 0.55;
+      var muzzleY = p.y + dirY * 0.55;
       if (VFX3D && typeof VFX3D.spawnMuzzleFlash === 'function') {
         VFX3D.spawnMuzzleFlash(three.scene, muzzleX, muzzleY, aimAngle, toolKey);
       }
-      state.projectiles.push({
-        fromPlayer: true, x: muzzleX, y: muzzleY,
-        vx: vx, vy: vy, dmg: baseDmg, isCrit: isCrit, radius: 0.22,
-        life: 0.72, mesh: pm, vfxStyle: toolKey,
-        statusInfo: { id: 'armor_shred', duration: 4.0, stacks: 1 }
-      });
-      spawnParticles(p.x + p.facingX * 0.65, p.y + p.facingY * 0.65, 0xfef08a, 5, 2.2, 0.2);
+      if (step.isFinisher) {
+        // 3rd-hit Overpressured Magnum Slug + twin flanking shrapnel bolts
+        var offsets = [0, -0.14, 0.14];
+        for (var bi = 0; bi < offsets.length; bi++) {
+          var ba = aimAngle + offsets[bi];
+          var bvx = Math.cos(ba) * (bi === 0 ? spd : spd * 0.92);
+          var bvy = Math.sin(ba) * (bi === 0 ? spd : spd * 0.92);
+          var bRad = bi === 0 ? 0.28 : 0.18;
+          var pm = spawnProjectile3D(muzzleX, muzzleY, bvx, bvy, bRad, bi === 0 ? 0xfde047 : 0xf59e0b, {
+            style: toolKey, weaponType: toolKey, isEnemy: false
+          });
+          state.projectiles.push({
+            fromPlayer: true, x: muzzleX, y: muzzleY,
+            vx: bvx, vy: bvy,
+            dmg: bi === 0 ? baseDmg : baseDmg * 0.42,
+            isCrit: isCrit && bi === 0,
+            radius: bRad,
+            life: 0.78, mesh: pm, vfxStyle: toolKey,
+            knockback: bi === 0 ? step.knockback : step.knockback * 0.55,
+            stagger: bi === 0 ? step.stagger : 6,
+            isFinisher: bi === 0,
+            stunChance: bi === 0 ? 0.45 : 0,
+            statusInfo: { id: 'armor_shred', duration: 4.5, stacks: bi === 0 ? 2 : 1 }
+          });
+        }
+        spawnParticles(muzzleX, muzzleY, 0xfde047, 10, 3.2, 0.26);
+        addScreenShake(step.shake || 0.24, -dirX * 0.14, -dirY * 0.14);
+      } else {
+        var vx = dirX * spd;
+        var vy = dirY * spd;
+        var pm1 = spawnProjectile3D(muzzleX, muzzleY, vx, vy, 0.20, 0xfbbf24, {
+          style: toolKey, weaponType: toolKey, isEnemy: false
+        });
+        state.projectiles.push({
+          fromPlayer: true, x: muzzleX, y: muzzleY,
+          vx: vx, vy: vy, dmg: baseDmg, isCrit: isCrit, radius: 0.22,
+          life: 0.72, mesh: pm1, vfxStyle: toolKey,
+          knockback: step.knockback,
+          stagger: step.stagger,
+          stunChance: 0.18,
+          statusInfo: { id: 'armor_shred', duration: 4.0, stacks: 1 }
+        });
+        spawnParticles(muzzleX, muzzleY, 0xfef08a, 5, 2.2, 0.2);
+        if (step.shake) addScreenShake(step.shake, -dirX * 0.05, -dirY * 0.05);
+      }
+
     } else if (toolKey === 'torch') {
-      // FIRE ELEMENTAL ATTACK
       Audio.playSfx('torch');
       var fireDmg = baseDmg * (1 + (p.stats.fireDmgPct || 0));
-      var torchX = p.x + p.facingX * 0.45;
-      var torchY = p.y + p.facingY * 0.45;
+      var torchX = p.x + dirX * 0.45;
+      var torchY = p.y + dirY * 0.45;
       if (VFX3D && typeof VFX3D.spawnMuzzleFlash === 'function') {
         VFX3D.spawnMuzzleFlash(three.scene, torchX, torchY, aimAngle, 'torch');
       }
-      var fireVfx = Models3D.createFireConeEffect({ x: p.x + p.facingX * 0.35, y: 0.9, z: p.y + p.facingY * 0.35 }, aimAngle, tpl.range + 0.5, false);
-      spawnModelVfx(fireVfx, 0.36);
-      hitEnemiesInArc(p.x, p.y, aimAngle, 1.35, tpl.range + 0.5, fireDmg, isCrit, 0.5, { id: 'burning', duration: 3.6 }, null, 'torch');
-      hitCratesInArc(p.x, p.y, aimAngle, 1.35, tpl.range + 0.5, fireDmg);
-    } else if (toolKey === 'breaker') {
-      Audio.playSfx('breaker');
-      if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
-        VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, toolKey, p.comboStep, !!isCrit);
+      var fireVfx = Models3D.createFireConeEffect({ x: p.x + dirX * 0.35, y: 0.9, z: p.y + dirY * 0.35 }, aimAngle, step.range, !!step.isFinisher);
+      spawnModelVfx(fireVfx, step.isFinisher ? 0.44 : 0.30);
+      if (step.isFinisher) {
+        // Flashpoint Detonation: ignites & detonates burning targets in a wide cone
+        var detX = p.x + dirX * 1.65;
+        var detY = p.y + dirY * 1.65;
+        spawnShockwave(detX, detY, 2.9, 0xf97316, 0.36);
+        if (VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+          VFX3D.spawnMoltenSlamTrail(three.scene, p.x, p.y, aimAngle, step.range, 0.95);
+        }
+        hitOpts.burnDetonate = true;
+        hitEnemiesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, fireDmg, isCrit, step.knockback, { id: 'burning', duration: 4.2, stacks: 2 }, null, 'torch', hitOpts);
+        addScreenShake(step.shake || 0.24, dirX * 0.10, dirY * 0.10);
       } else {
-        var heavySlash = Models3D.createWeaponSlashArc({ x: p.x, y: 0.9, z: p.y }, aimAngle, tpl.range + 0.2, 0xc084fc, true);
-        spawnModelVfx(heavySlash, 0.34);
+        hitEnemiesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, fireDmg, isCrit, step.knockback, { id: 'burning', duration: 3.6, stacks: 1 }, null, 'torch', hitOpts);
       }
-      hitEnemiesInArc(p.x, p.y, aimAngle, 1.9, tpl.range + 0.2, baseDmg, isCrit, 4.4, null, 1.35, toolKey);
-      hitCratesInArc(p.x, p.y, aimAngle, 1.9, tpl.range + 0.2, baseDmg * 1.4);
-      addScreenShake(0.18);
+      hitCratesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, fireDmg);
+
+    } else if (toolKey === 'breaker') {
+      Audio.playSfx(step.isFinisher ? 'boss_slam' : 'breaker');
+      if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
+        VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, toolKey, req.stepIdx, !!isCrit || !!step.isFinisher);
+      } else {
+        var heavySlash = Models3D.createWeaponSlashArc({ x: p.x, y: 0.9, z: p.y }, aimAngle, step.range, 0xc084fc, true);
+        spawnModelVfx(heavySlash, step.isFinisher ? 0.40 : 0.32);
+      }
+      if (VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+        VFX3D.spawnMoltenSlamTrail(three.scene, p.x, p.y, aimAngle, step.range + (step.isFinisher ? 1.0 : 0.45), step.isFinisher ? 1.35 : 0.98);
+      }
+      if (step.isFinisher) {
+        // 3rd-hit Overhead Earthbreaker Slam: massive shockwave + stun + armor/boss stagger
+        var slX = p.x + dirX * 1.25;
+        var slY = p.y + dirY * 1.25;
+        spawnShockwave(slX, slY, 3.25, 0xc084fc, 0.44);
+        if (VFX3D && typeof VFX3D.spawnSkillShockwave === 'function') {
+          VFX3D.spawnSkillShockwave(three.scene, slX, slY, 3.25, 0xc084fc, toolKey);
+        }
+        hitOpts.stunDuration = 1.1;
+        hitEnemiesInArc(slX, slY, aimAngle, Math.PI * 2, 3.25, baseDmg, isCrit, step.knockback, { id: 'armor_shred', duration: 4.5, stacks: 1 }, 1.5, toolKey, hitOpts);
+        hitCratesInArc(slX, slY, aimAngle, Math.PI * 2, 3.25, baseDmg * 1.6);
+        addScreenShake(step.shake || 0.36, dirX * 0.20, dirY * 0.20);
+      } else {
+        hitEnemiesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, baseDmg, isCrit, step.knockback, null, 1.35, toolKey, hitOpts);
+        hitCratesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, baseDmg * 1.4);
+        addScreenShake(step.shake || 0.18, dirX * 0.11, dirY * 0.11);
+      }
+
     } else if (toolKey === 'cables') {
-      // ELECTRIC ELEMENTAL ATTACK
       Audio.playSfx('cables');
       var elecDmg = baseDmg * (1 + (p.stats.elecDmgPct || 0));
       if (VFX3D && typeof VFX3D.spawnMuzzleFlash === 'function') {
-        VFX3D.spawnMuzzleFlash(three.scene, p.x + p.facingX * 0.45, p.y + p.facingY * 0.45, aimAngle, 'cables');
+        VFX3D.spawnMuzzleFlash(three.scene, p.x + dirX * 0.45, p.y + dirY * 0.45, aimAngle, 'cables');
       }
-      performChainLightning(p.x, p.y, aimAngle, tpl.range + 0.8, 3, 3.6, 0.82, elecDmg, isCrit, 2.2);
+      performChainLightning(p.x, p.y, aimAngle, step.range, step.chains || 3, step.isFinisher ? 4.3 : 3.6, step.isFinisher ? 0.88 : 0.82, elecDmg, isCrit, step.isFinisher ? 3.2 : 2.2, step.knockback, hitOpts);
+      if (step.shake) addScreenShake(step.shake, dirX * 0.08, dirY * 0.08);
     }
   }
 
   function performSpecialSkill() {
     var p = state.player;
-    if (p.skillCd > 0) return;
+    if (!p || p.stunTimer > 0) return false;
+    if (p.skillCd > 0) return false;
+    if (p.dashTimer > 0 || p.attackPhase === 'windup') {
+      queueInputBuffer('skill', 0.22);
+      return false;
+    }
     var w = getActiveWeapon();
     var toolKey = w.toolKey || w.type;
     var tpl = Sys.TOOL_TEMPLATES[toolKey];
     var aimAngle = findAimDirection();
+    var dirX = Math.cos(aimAngle);
+    var dirY = Math.sin(aimAngle);
     p.facingAngle = aimAngle;
-    p.facingX = Math.cos(aimAngle);
-    p.facingY = Math.sin(aimAngle);
+    p.facingX = dirX;
+    p.facingY = dirY;
 
-    p.skillCd = tpl.skillCooldown || 5.0;
+    p.pendingAttack = null;
+    p.attackPhase = 'recovery';
+    p.attackPhaseTimer = 0.24;
+    p.skillCd = tpl.skillCooldown || (tpl.skill && tpl.skill.cooldown) || 5.0;
+    p.attackCd = 0.28;
     p.attackAnim = 0.42;
     p.attackAnimMax = 0.42;
     p.attackDuration = 0.42;
@@ -41515,6 +42611,7 @@ button.skill-node.maxed:disabled {
     var baseDmg = (p.stats.damage || w.damage || 18) * 2.15;
     var isCrit = Math.random() < ((p.stats.critChance || 0.12) + 0.18);
     if (isCrit) baseDmg *= (p.stats.critDamage || 1.75);
+    var skillHitOpts = { dirX: dirX, dirY: dirY, stagger: 32, isFinisher: true };
 
     if (toolKey === 'wrench') {
       Audio.playSfx('wrench');
@@ -41522,25 +42619,29 @@ button.skill-node.maxed:disabled {
       if (VFX3D && typeof VFX3D.spawnSkillShockwave === 'function') {
         VFX3D.spawnSkillShockwave(three.scene, p.x, p.y, 3.3, 0xf59e0b, toolKey);
       }
+      if (VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+        VFX3D.spawnMoltenSlamTrail(three.scene, p.x, p.y, aimAngle, 3.6, 1.05);
+      }
       if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
         VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, toolKey, p.comboStep || 0, !!isCrit);
       } else {
         var wSlash = Models3D.createWeaponSlashArc({ x: p.x, y: 0.9, z: p.y }, aimAngle, 3.2, 0xfbbf24, true);
         spawnModelVfx(wSlash, 0.34);
       }
-      hitEnemiesInArc(p.x, p.y, 0, Math.PI * 2, 3.3, baseDmg, isCrit, 4.2, null, null, toolKey);
+      hitEnemiesInArc(p.x, p.y, 0, Math.PI * 2, 3.3, baseDmg, isCrit, 4.4, { id: 'armor_shred', duration: 4.5, stacks: 2 }, null, toolKey, skillHitOpts);
       hitCratesInArc(p.x, p.y, 0, Math.PI * 2, 3.3, baseDmg);
-      addScreenShake(0.22);
+      addScreenShake(0.26, dirX * 0.12, dirY * 0.12);
     } else if (toolKey === 'impact') {
       Audio.playSfx('impact');
       var skillStyle = toolKey || 'wrench';
+      applyPlayerImpulse(-dirX, -dirY, 0.22);
       if (VFX3D && typeof VFX3D.spawnMuzzleFlash === 'function') {
-        VFX3D.spawnMuzzleFlash(three.scene, p.x + Math.cos(aimAngle) * 0.5, p.y + Math.sin(aimAngle) * 0.5, aimAngle, skillStyle);
+        VFX3D.spawnMuzzleFlash(three.scene, p.x + dirX * 0.5, p.y + dirY * 0.5, aimAngle, skillStyle);
       }
       for (var i = -2; i <= 2; i++) {
         var a = aimAngle + i * 0.16;
-        var vx = Math.cos(a) * 13.8;
-        var vy = Math.sin(a) * 13.8;
+        var vx = Math.cos(a) * 14.2;
+        var vy = Math.sin(a) * 14.2;
         var sx = p.x + Math.cos(a) * 0.5;
         var sy = p.y + Math.sin(a) * 0.5;
         var pm = spawnProjectile3D(sx, sy, vx, vy, 0.21, 0xf59e0b, {
@@ -41552,12 +42653,12 @@ button.skill-node.maxed:disabled {
           fromPlayer: true, x: sx, y: sy,
           vx: vx, vy: vy, dmg: baseDmg * 0.58, isCrit: isCrit, radius: 0.22,
           life: 0.78, mesh: pm, vfxStyle: skillStyle,
+          knockback: 4.4, stagger: 14, stunChance: 0.55, isFinisher: i === 0,
           statusInfo: { id: 'armor_shred', duration: 5.0, stacks: 2 }
         });
       }
-      addScreenShake(0.18);
+      addScreenShake(0.24, -dirX * 0.14, -dirY * 0.14);
     } else if (toolKey === 'torch') {
-      // FIRE NOVA SKILL
       Audio.playSfx('torch');
       var fireDmg = baseDmg * (1 + (p.stats.fireDmgPct || 0));
       var novaVfx = Models3D.createFireConeEffect({ x: p.x, y: 0.85, z: p.y }, aimAngle, 4.0, true);
@@ -41566,13 +42667,14 @@ button.skill-node.maxed:disabled {
       if (VFX3D && typeof VFX3D.spawnSkillShockwave === 'function') {
         VFX3D.spawnSkillShockwave(three.scene, p.x, p.y, 4.0, 0xf97316, toolKey);
       }
-      hitEnemiesInArc(p.x, p.y, 0, Math.PI * 2, 4.0, fireDmg, isCrit, 2.2, { id: 'burning', duration: 5.2 }, null, 'torch');
+      skillHitOpts.burnDetonate = true;
+      hitEnemiesInArc(p.x, p.y, 0, Math.PI * 2, 4.0, fireDmg, isCrit, 3.6, { id: 'burning', duration: 5.2, stacks: 3 }, null, 'torch', skillHitOpts);
       hitCratesInArc(p.x, p.y, 0, Math.PI * 2, 4.0, fireDmg);
-      addScreenShake(0.28);
+      addScreenShake(0.32, dirX * 0.14, dirY * 0.14);
     } else if (toolKey === 'breaker') {
       Audio.playSfx('boss_slam');
-      var slamX = p.x + Math.cos(aimAngle) * 1.4;
-      var slamY = p.y + Math.sin(aimAngle) * 1.4;
+      var slamX = p.x + dirX * 1.4;
+      var slamY = p.y + dirY * 1.4;
       if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
         VFX3D.spawnMeleeSlash(three.scene, slamX, slamY, aimAngle, toolKey, p.comboStep || 0, !!isCrit);
       } else {
@@ -41583,36 +42685,68 @@ button.skill-node.maxed:disabled {
       if (VFX3D && typeof VFX3D.spawnSkillShockwave === 'function') {
         VFX3D.spawnSkillShockwave(three.scene, slamX, slamY, 3.8, 0xc084fc, toolKey);
       }
-      hitEnemiesInArc(slamX, slamY, 0, Math.PI * 2, 3.8, baseDmg * 1.35, isCrit, 6.2, { id: 'shocked', duration: 1.5 }, 1.5, toolKey);
+      if (VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+        VFX3D.spawnMoltenSlamTrail(three.scene, p.x, p.y, aimAngle, 4.4, 1.35);
+      }
+      skillHitOpts.stagger = 54;
+      skillHitOpts.stunDuration = 1.6;
+      hitEnemiesInArc(slamX, slamY, 0, Math.PI * 2, 3.8, baseDmg * 1.35, isCrit, 6.4, { id: 'shocked', duration: 1.5 }, 1.5, toolKey, skillHitOpts);
       hitCratesInArc(slamX, slamY, 0, Math.PI * 2, 3.8, baseDmg * 2);
-      addScreenShake(0.36);
+      addScreenShake(0.42, dirX * 0.22, dirY * 0.22);
     } else if (toolKey === 'cables') {
-      // ELECTRIC OVERCHARGE TEMPEST SKILL
       Audio.playSfx('cables');
       var elecDmg = baseDmg * (1 + (p.stats.elecDmgPct || 0));
       spawnShockwave(p.x, p.y, 4.8, 0x38bdf8, 0.42);
       if (VFX3D && typeof VFX3D.spawnSkillShockwave === 'function') {
         VFX3D.spawnSkillShockwave(three.scene, p.x, p.y, 4.8, 0x38bdf8, toolKey);
       }
-      performChainLightning(p.x, p.y, aimAngle, 6.2, 6, 4.6, 0.88, elecDmg * 1.05, isCrit, 3.2);
-      addScreenShake(0.24);
+      performChainLightning(p.x, p.y, aimAngle, 6.2, 6, 4.6, 0.88, elecDmg * 1.05, isCrit, 3.2, 3.4, skillHitOpts);
+      addScreenShake(0.28, dirX * 0.12, dirY * 0.12);
     }
+    return true;
   }
 
   function performDash() {
     var p = state.player;
-    if (p.dashCd > 0 || p.dashTimer > 0) return;
+    if (!p || p.stunTimer > 0) return false;
+    if (p.dashCd > 0 || p.dashTimer > 0) return false;
+    // Buffer dash during attack windup so it cancels on the very first frame of recovery
+    if (p.attackPhase === 'windup') {
+      queueInputBuffer('dash', 0.22);
+      return false;
+    }
+
+    if (p.inputBuffer && p.inputBuffer.action === 'dash') clearInputBuffer();
+    // Light dash-cancel out of attack recovery frames!
+    var wasDashCancel = (p.attackPhase === 'recovery');
+    if (wasDashCancel) {
+      p.attackPhase = 'idle';
+      p.attackPhaseTimer = 0;
+      p.pendingAttack = null;
+      p.attackAnim = 0;
+      p.attackCd = Math.min(p.attackCd || 0, 0.04);
+      p.isSkillAnim = false;
+    }
+
     Audio.playSfx('dash');
     var dx = p.vx || p.facingX;
     var dy = p.vy || p.facingY;
     var len = Math.hypot(dx, dy) || 1;
     p.dashDx = dx / len;
     p.dashDy = dy / len;
+    p.facingX = p.dashDx;
+    p.facingY = p.dashDy;
+    p.facingAngle = Math.atan2(p.dashDy, p.dashDx);
     p.dashTimer = 0.21;
     p.dashDuration = 0.21;
-    p.invulnTimer = 0.3;
-    p.dashCd = 1.4;
-    spawnParticles(p.x, p.y, 0x38bdf8, 10, 2.8, 0.34);
+    p.invulnTimer = wasDashCancel ? 0.34 : 0.30;
+    p.dashCd = 1.35;
+    p._dashDustTick = 0;
+    spawnParticles(p.x, p.y, wasDashCancel ? 0x7dd3fc : 0x38bdf8, wasDashCancel ? 12 : 8, wasDashCancel ? 3.2 : 2.6, 0.30);
+    if (VFX3D && typeof VFX3D.spawnDashDustPuff === 'function') {
+      VFX3D.spawnDashDustPuff(three.scene, p.x, p.y, p.dashDx, p.dashDy, wasDashCancel ? 8 : 6);
+    }
+    return true;
   }
 
   function swapWeapon() {
@@ -41621,6 +42755,14 @@ button.skill-node.maxed:disabled {
     if (!list || list.length < 2) return;
     state.progress.activeWeaponIdx = ((state.progress.activeWeaponIdx || 0) + 1) % 2;
     state.progress.equippedWeapon = list[state.progress.activeWeaponIdx];
+    if (state.player) {
+      state.player.comboStep = 0;
+      state.player.comboResetTimer = 0;
+      state.player.pendingAttack = null;
+      state.player.attackPhase = 'idle';
+      state.player.attackPhaseTimer = 0;
+      clearInputBuffer();
+    }
     Audio.playSfx('ui');
     syncPlayerStats(false);
     var w = getActiveWeapon();
@@ -41633,7 +42775,9 @@ button.skill-node.maxed:disabled {
     return a;
   }
 
-  function hitEnemiesInArc(ox, oy, aimAngle, arcRad, range, dmg, isCrit, knockback, statusInfo, armorBossBonus, vfxStyle) {
+  function hitEnemiesInArc(ox, oy, aimAngle, arcRad, range, dmg, isCrit, knockback, statusInfo, armorBossBonus, vfxStyle, hitOpts) {
+    var baseDirX = Math.cos(aimAngle);
+    var baseDirY = Math.sin(aimAngle);
     for (var i = 0; i < state.enemies.length; i++) {
       var e = state.enemies[i];
       if (e.dead) continue;
@@ -41645,7 +42789,18 @@ button.skill-node.maxed:disabled {
       }
       var finalDmg = dmg;
       if (armorBossBonus && (e.isArmored || e.isBoss)) finalDmg *= armorBossBonus;
-      damageEnemy(e, finalDmg, isCrit, knockback, ox, oy, statusInfo);
+      if (hitOpts && hitOpts.burnDetonate && e.statuses && e.statuses.burning) {
+        var bStacks = e.statuses.burning.stacks || 1;
+        finalDmg *= (1 + 0.12 * bStacks);
+      }
+      // Blend radial direction with swing aim direction for crisp directional micro-knockback
+      var toX = e.x - ox;
+      var toY = e.y - oy;
+      var toLen = Math.hypot(toX, toY) || 1;
+      var dirX = (arcRad >= Math.PI * 1.99) ? (toX / toLen) : ((toX / toLen) * 0.55 + baseDirX * 0.45);
+      var dirY = (arcRad >= Math.PI * 1.99) ? (toY / toLen) : ((toY / toLen) * 0.55 + baseDirY * 0.45);
+      var perHitOpts = hitOpts ? Object.assign({}, hitOpts, { dirX: dirX, dirY: dirY }) : { dirX: dirX, dirY: dirY };
+      damageEnemy(e, finalDmg, isCrit, knockback, ox, oy, statusInfo, perHitOpts);
       if (vfxStyle && VFX3D && typeof VFX3D.spawnImpactBurst === 'function') {
         VFX3D.spawnImpactBurst(three.scene, e.x, e.y, vfxStyle, !!isCrit);
       }
@@ -41659,7 +42814,6 @@ button.skill-node.maxed:disabled {
       var cRad = typeof c.radius === 'number' ? c.radius : 0.45;
       var d = Sys.dist(ox, oy, c.x, c.y);
       if (d > range + cRad + 0.35) continue;
-      // Generous close-range cleave (d <= 1.35) so nearby breakables never whiff due to slight facing offsets
       if (d > 1.35 && arcRad < Math.PI * 1.99) {
         var diff = Math.abs(normalizeAngle(Math.atan2(c.y - oy, c.x - ox) - aimAngle));
         if (diff > arcRad * 0.65) continue;
@@ -41668,7 +42822,7 @@ button.skill-node.maxed:disabled {
     }
   }
 
-  function performChainLightning(ox, oy, aimAngle, range, maxTargets, jumpRadius, falloff, dmg, isCrit, statusDur) {
+  function performChainLightning(ox, oy, aimAngle, range, maxTargets, jumpRadius, falloff, dmg, isCrit, statusDur, knockback, hitOpts) {
     var hitIds = {};
     var first = null;
     var bestD = range;
@@ -41687,14 +42841,22 @@ button.skill-node.maxed:disabled {
       return;
     }
 
+    var kbVal = typeof knockback === 'number' ? knockback : 1.0;
     var cur = first;
     var curDmg = dmg;
     for (var step = 0; step < maxTargets && cur; step++) {
       hitIds[cur.id] = true;
       pts.push({ x: cur.x, y: 1.0, z: cur.y });
-      damageEnemy(cur, curDmg, isCrit, 0.9, ox, oy, { id: 'shocked', duration: statusDur });
+      var cdx = cur.x - ox;
+      var cdy = cur.y - oy;
+      var cdl = Math.hypot(cdx, cdy) || 1;
+      var perHit = hitOpts ? Object.assign({}, hitOpts, { dirX: cdx / cdl, dirY: cdy / cdl, isFinisher: !!(hitOpts.isFinisher && step === 0) }) : { dirX: cdx / cdl, dirY: cdy / cdl };
+      damageEnemy(cur, curDmg, isCrit, kbVal, ox, oy, { id: 'shocked', duration: statusDur }, perHit);
       if (VFX3D && typeof VFX3D.spawnImpactBurst === 'function') {
-        VFX3D.spawnImpactBurst(three.scene, cur.x, cur.y, 'cables', !!isCrit);
+        VFX3D.spawnImpactBurst(three.scene, cur.x, cur.y, 'cables', !!isCrit || !!(hitOpts && hitOpts.isFinisher));
+      }
+      if (step === 0 && hitOpts && hitOpts.isFinisher) {
+        spawnShockwave(cur.x, cur.y, 2.8, 0x38bdf8, 0.34);
       }
       curDmg *= falloff;
       var next = null;
@@ -41709,7 +42871,7 @@ button.skill-node.maxed:disabled {
     }
 
     var elecVfx = Models3D.createElectricArcEffect(pts, 0x38bdf8);
-    spawnModelVfx(elecVfx, 0.34);
+    spawnModelVfx(elecVfx, hitOpts && hitOpts.isFinisher ? 0.40 : 0.32);
   }
 
   // =========================================================================
@@ -41728,13 +42890,36 @@ button.skill-node.maxed:disabled {
     if (window.IronBayLighting3D && typeof window.IronBayLighting3D.animateMoltenMaterials === 'function') {
       window.IronBayLighting3D.animateMoltenMaterials(state.time);
     }
+    if (VFX3D && typeof VFX3D.updateAmbientEmbers === 'function' && three.scene && state.player) {
+      VFX3D.updateAmbientEmbers(three.scene, state.player.x, state.player.y, dt, state.time);
+    }
     if (state.mode === 'menu' || state.modalOpen || state.storyOpen) return;
 
     var p = state.player;
     if (!p) return;
 
-    if (p.attackCd > 0) p.attackCd -= dt;
-    if (p.attackAnim > 0) p.attackAnim -= dt;
+    if (p.attackCd > 0) p.attackCd = Math.max(0, p.attackCd - dt);
+    if (p.attackAnim > 0) p.attackAnim = Math.max(0, p.attackAnim - dt);
+    if ((p.comboResetTimer || 0) > 0) {
+      p.comboResetTimer -= dt;
+      if (p.comboResetTimer <= 0) p.comboStep = 0;
+    }
+    if (p.inputBuffer && p.inputBuffer.timer > 0) {
+      p.inputBuffer.timer -= dt;
+      if (p.inputBuffer.timer <= 0) p.inputBuffer.action = null;
+    }
+    if (p.attackPhase === 'windup') {
+      p.attackPhaseTimer -= dt;
+      if (p.attackPhaseTimer <= 0) {
+        executePendingAttackHit();
+      }
+    } else if (p.attackPhase === 'recovery') {
+      p.attackPhaseTimer -= dt;
+      if (p.attackPhaseTimer <= 0) {
+        p.attackPhase = 'idle';
+        p.attackPhaseTimer = 0;
+      }
+    }
     if (p.skillCd > 0) p.skillCd -= dt;
     if (p.dashCd > 0) p.dashCd -= dt;
     if (p.invulnTimer > 0) p.invulnTimer -= dt;
@@ -41804,6 +42989,11 @@ button.skill-node.maxed:disabled {
       p.dashTimer -= dt;
       p.vx = p.dashDx * speed * 2.75;
       p.vy = p.dashDy * speed * 2.75;
+      p._dashDustTick = (p._dashDustTick || 0) + dt;
+      if (p._dashDustTick >= 0.055 && VFX3D && typeof VFX3D.spawnDashDustPuff === 'function') {
+        p._dashDustTick = 0;
+        VFX3D.spawnDashDustPuff(three.scene, p.x, p.y, p.dashDx, p.dashDy, 3);
+      }
       // v2.3: Rolling/dashing through breakables shatters them on contact
       for (var dci = 0; dci < state.crates.length; dci++) {
         var dcr = state.crates[dci];
@@ -41812,8 +43002,9 @@ button.skill-node.maxed:disabled {
         }
       }
     } else {
-      p.vx = ix * speed;
-      p.vy = iy * speed;
+      var moveCommit = (p.attackPhase === 'windup') ? 0.38 : (p.attackPhase === 'recovery' ? 0.62 : 1.0);
+      p.vx = ix * speed * moveCommit;
+      p.vy = iy * speed * moveCommit;
     }
 
     var mag = Math.hypot(p.vx, p.vy);
@@ -41867,7 +43058,21 @@ button.skill-node.maxed:disabled {
       }, dt);
     }
 
-    if ((state.attackHeld || state.keys['Space']) && p.attackCd <= 0 && p.stunTimer <= 0) {
+    // Consume buffered inputs on the earliest legal frame (smooth touch chaining & dash-canceling)
+    if (p.inputBuffer && p.inputBuffer.timer > 0 && p.inputBuffer.action && p.stunTimer <= 0) {
+      var bAct = p.inputBuffer.action;
+      if (bAct === 'dash' && p.attackPhase !== 'windup' && p.dashCd <= 0 && p.dashTimer <= 0) {
+        clearInputBuffer();
+        performDash();
+      } else if (bAct === 'skill' && p.attackPhase !== 'windup' && p.dashTimer <= 0 && p.skillCd <= 0) {
+        clearInputBuffer();
+        performSpecialSkill();
+      } else if (bAct === 'attack' && p.attackPhase === 'idle' && p.attackCd <= 0 && p.dashTimer <= 0) {
+        clearInputBuffer();
+        performPrimaryAttack();
+      }
+    }
+    if ((state.attackHeld || state.keys['Space']) && p.attackPhase === 'idle' && p.attackCd <= 0 && p.dashTimer <= 0 && p.stunTimer <= 0) {
       performPrimaryAttack();
     }
 
@@ -41888,12 +43093,23 @@ button.skill-node.maxed:disabled {
     state.camera.y = Sys.lerp(state.camera.y, p.y, Math.min(1, dt * 8));
     var sxShake = 0, syShake = 0;
     if (state.camera.shake > 0) {
-      sxShake = (Math.random() - 0.5) * state.camera.shake;
-      syShake = (Math.random() - 0.5) * state.camera.shake;
-      state.camera.shake = Math.max(0, state.camera.shake - dt * 1.9);
+      var shakeAmp = state.camera.shake * (state.hitstopTimer > 0 ? 1.25 : 1.0);
+      sxShake = (Math.random() - 0.5) * shakeAmp;
+      syShake = (Math.random() - 0.5) * shakeAmp;
+      state.camera.shake = Math.max(0, state.camera.shake - dt * 2.15);
     }
-    three.camera.position.set(state.camera.x + camOffset.x + sxShake, camOffset.y, state.camera.y + camOffset.z + syShake);
-    three.camera.lookAt(state.camera.x + sxShake * 0.4, 0.6, state.camera.y + syShake * 0.4);
+    var kx = state.camera.kickX || 0;
+    var ky = state.camera.kickY || 0;
+    if (Math.abs(kx) > 0.002 || Math.abs(ky) > 0.002) {
+      var kDecay = Math.exp(-13 * dt);
+      state.camera.kickX = kx * kDecay;
+      state.camera.kickY = ky * kDecay;
+    } else {
+      state.camera.kickX = 0;
+      state.camera.kickY = 0;
+    }
+    three.camera.position.set(state.camera.x + camOffset.x + sxShake + kx, camOffset.y, state.camera.y + camOffset.z + syShake + ky);
+    three.camera.lookAt(state.camera.x + (sxShake + kx) * 0.42, 0.6, state.camera.y + (syShake + ky) * 0.42);
 
     updateActionButtonsUi();
   }
@@ -42131,7 +43347,15 @@ button.skill-node.maxed:disabled {
         for (var j = 0; j < state.enemies.length; j++) {
           var e = state.enemies[j];
           if (!e.dead && Sys.dist(pr.x, pr.y, e.x, e.y) <= e.radius + pr.radius) {
-            damageEnemy(e, pr.dmg, pr.isCrit, 1.2, pr.x, pr.y, pr.statusInfo);
+            var pSpd = Math.hypot(pr.vx, pr.vy) || 1;
+            var pHitOpts = {
+              dirX: pr.vx / pSpd,
+              dirY: pr.vy / pSpd,
+              stagger: pr.stagger || 10,
+              isFinisher: !!pr.isFinisher,
+              stunDuration: (pr.stunChance && Math.random() < pr.stunChance) ? 1.15 : 0
+            };
+            damageEnemy(e, pr.dmg, pr.isCrit, pr.knockback || 2.0, pr.x, pr.y, pr.statusInfo, pHitOpts);
             hit = true;
             break;
           }
@@ -42310,6 +43534,9 @@ button.skill-node.maxed:disabled {
       var steps = 10;
       var stepLen = chargeDist / steps;
       var cAng = e.telegraphAngle;
+      if (VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+        VFX3D.spawnMoltenSlamTrail(three.scene, startX, startY, cAng, chargeDist + 0.8, 1.45);
+      }
       for (var st = 1; st <= steps; st++) {
         var nx = e.x + Math.cos(cAng) * stepLen;
         var ny = e.y + Math.sin(cAng) * stepLen;
@@ -42419,6 +43646,33 @@ button.skill-node.maxed:disabled {
       }
       if (e.hitFlash > 0) e.hitFlash -= dt;
 
+      // Smooth damped directional micro-knockback impulse
+      if (Math.abs(e.kbVx || 0) > 0.08 || Math.abs(e.kbVy || 0) > 0.08) {
+        var kbx = e.x + (e.kbVx || 0) * dt;
+        var kby = e.y + (e.kbVy || 0) * dt;
+        if (Sys.isWalkable(state.map, kbx, e.y, e.radius)) e.x = kbx;
+        else e.kbVx = 0;
+        if (Sys.isWalkable(state.map, e.x, kby, e.radius)) e.y = kby;
+        else e.kbVy = 0;
+        var kbDecay = Math.exp(-14 * dt);
+        e.kbVx = (e.kbVx || 0) * kbDecay;
+        e.kbVy = (e.kbVy || 0) * kbDecay;
+      }
+
+      // Boss stagger state & passive posture recovery
+      if (e.isBoss) {
+        if ((e.staggerTimer || 0) > 0) {
+          e.staggerTimer = Math.max(0, e.staggerTimer - dt);
+        } else if ((e.staggerCooldown || 0) > 0) {
+          e.staggerCooldown = Math.max(0, e.staggerCooldown - dt);
+        } else if ((e.stagger || 0) > 0) {
+          e.stagger = Math.max(0, e.stagger - dt * 5.5);
+        }
+      }
+      if ((e.stunTimer || 0) > 0) {
+        e.stunTimer = Math.max(0, e.stunTimer - dt);
+      }
+
       // Status ticks (Burning / Shocked)
       var speedMult = 1;
       for (var sKey in e.statuses) {
@@ -42436,6 +43690,16 @@ button.skill-node.maxed:disabled {
         if (st.timer <= 0) delete e.statuses[sKey];
       }
       if (e.dead) continue;
+
+      if ((e.isBoss && (e.staggerTimer || 0) > 0) || (!e.isBoss && (e.stunTimer || 0) > 0)) {
+        if (three.enemyMeshes[e.id]) {
+          var stgObj = rigObj(three.enemyMeshes[e.id]);
+          var wob = Math.sin(state.time * 32) * 0.045;
+          stgObj.position.set(e.x + wob, 0, e.y);
+          Models3D.animateEnemy(three.enemyMeshes[e.id], e, state.time, dt * 0.25);
+        }
+        continue;
+      }
 
       var d = Sys.dist(e.x, e.y, p.x, p.y);
       if (d > 14.5 && !e.isBoss) {
@@ -42643,10 +43907,21 @@ button.skill-node.maxed:disabled {
     dom.bossBarWrap.classList.add('visible');
     dom.bossBarName.textContent = boss.name || 'BOSS';
     var ph = boss.currentPhase || 1;
-    dom.bossBarPhase.textContent = ph >= 2 ? 'PHASE 2 • OVERDRIVE' : 'PHASE 1';
+    var isStaggered = (boss.staggerTimer || 0) > 0;
+    dom.bossBarWrap.classList.toggle('staggered', isStaggered);
+    dom.bossBarPhase.textContent = isStaggered
+      ? '⚡ STAGGERED • +35% DMG'
+      : (ph >= 2 ? 'PHASE 2 • OVERDRIVE' : 'PHASE 1');
     var pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
     dom.bossHpFill.style.width = pct + '%';
     dom.bossHpNum.textContent = Math.max(0, Math.ceil(boss.hp)) + ' / ' + boss.maxHp;
+    if (dom.bossStaggerFill) {
+      var maxStg = boss.maxStagger || Math.round(95 + (state.map && state.map.level ? state.map.level : 1) * 18);
+      var stgPct = isStaggered
+        ? Math.max(0, Math.min(100, (boss.staggerTimer / 2.6) * 100))
+        : Math.max(0, Math.min(100, ((boss.stagger || 0) / maxStg) * 100));
+      dom.bossStaggerFill.style.width = stgPct + '%';
+    }
   }
 
   function updateDrops(dt) {
@@ -44562,7 +45837,35 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.4 — Silhouettes &amp; Hub Props Overhaul</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v3.6 — Combat Feel &amp; Weapon Identity</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>5 Distinct Weapon Identities &amp; Combo Payoffs:</strong> Tuned every weapon with unique windup, recovery, arc, lunge/recoil, knockback, and final-hit finishers — <em>Wrench</em> 3-hit Torque Spin (360° Armor Shred), <em>Impact Gun</em> 3-shot Overpressured Magnum Slug burst, <em>Torch</em> 4-step Flashpoint Detonation (scales with Burn stacks), <em>Breaker Bar</em> 3-hit Overhead Earthbreaker Slam, and <em>Jumper Cables</em> 3-hit 5-chain Overcharge Discharge.</li>' +
+          '<li><strong>Light Dash-Canceling:</strong> Dashing during attack recovery frames immediately cancels remaining recovery with a crisp cyan spark burst; pressing Dash late in windup buffers it for the first legal recovery frame.</li>' +
+          '<li><strong>Touch-Friendly Input Buffering:</strong> Added a 220ms action buffer for Attack, Skill, and Dash taps so combos and dodges chain effortlessly on touch controls and desktop.</li>' +
+          '<li><strong>Directional Micro-Knockback:</strong> Replaced instant position snaps with smooth, damped velocity impulses aligned to swing/bolt direction (with balanced elite &amp; boss micro-shudder resistance).</li>' +
+          '<li><strong>Boss Stagger Meter, Heavier Hitstop &amp; Camera Punch:</strong> Added a golden Boss Stagger bar under the boss HP bar. Breaking posture cancels boss telegraphs, stuns the boss for 2.6s (+35% damage taken), and triggers meaty hitstop freeze-frames plus directional camera shake on crits and staggers.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.5.1 — Zone-Specific Boss Arenas</span></h4>' +
+        '<ul>' +
+          '<li><strong>10 Cohesive Bespoke Boss Arenas:</strong> Replaced the one-size-fits-all lava boss room with dedicated arena architecture matched to every zone &amp; boss across Act 1 and Act 2.</li>' +
+          '<li><strong>Act 1 Arenas:</strong> Salvage Yard hydraulic crusher-jaw pit &amp; stacked wrecks; Foundry Floor molten slag crucible; Dyno Vault octagonal dynamometer deck with spinning rollers &amp; capacitor pylons; Paint Booth neon acid-dip chamber &amp; spray arch; Proving Grounds nighttime racing skid-pad with red/white curbs, start gantry &amp; stadium floodlights.</li>' +
+          '<li><strong>Act 2 Arenas:</strong> Freight Tunnels locomotive roundhouse rail turntable; Coolant Works frosted cryo-pump sump &amp; liquid-nitrogen waterfalls; Stamping Mill cycling twin hydraulic die-press bay; Reactor Conduit copper-ringed Tesla busbar chamber; Black-Arc Core obsidian monolith arena with counter-rotating containment rings.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.5 — Industrial VFX &amp; Combat Juice</span></h4>' +
+        '<ul>' +
+          '<li><strong>Drifting Orange Embers:</strong> Added a zero-allocation ambient ember field floating upward across the Garage and combat zones, catching the selective bloom.</li>' +
+          '<li><strong>Blue Arc-Welding Sparks:</strong> Electric &amp; shock hits now erupt with crackling white-cyan arc needles and bouncing blue-white welding sparks.</li>' +
+          '<li><strong>Directional Molten Slam Trails:</strong> Heavy Breaker swings, Wrench finishers/skills, and boss charges scorch directional molten-orange ground trails with rising ember wakes.</li>' +
+          '<li><strong>Hit-Flash &amp; Micro-Hitstop:</strong> Struck enemies now flash hot white-amber on impact, paired with snappy 24–48ms micro-hitstop crunch on crits, heavy blows, and kills.</li>' +
+          '<li><strong>Dash Dust Puffs &amp; Crisp Boss Telegraphs:</strong> Dashes kick up grounded industrial dust puffs along your path, and boss attacks project high-contrast glowing ground telegraph rings with an expanding bright leading edge.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.4 — Silhouettes &amp; Hub Props Overhaul</span></h4>' +
         '<ul>' +
           '<li><strong>Hero Silhouette Upgrade:</strong> Upgraded the mechanic with bold bloom-catching cyan-teal brass welding goggles, wider multi-tier bolted steel shoulder pauldrons with hazard trim &amp; 3 ridge spikes, and a heavier glowing molten/arc wrench-hammer with ember vents and jaw arc bridge.</li>' +
           '<li><strong>Chief Hank &amp; Slick Rick:</strong> Refined Hank&#39;s foreman cap (brass emblem + crown band), layered leather shop apron with brass grommets, and high-readability stamped clipboard; upgraded Rick&#39;s flared duster coat (storm collar + wide lapels) and glowing amber induction pack with a real warm dealer point light beside the SLACK-OFF truck.</li>' +
@@ -45806,7 +47109,7 @@ button.skill-node.maxed:disabled {
       ensureAudio(false);
       if (state.storyOpen) return;
       state.attackHeld = true;
-      if (state.player && state.player.attackCd <= 0 && !state.modalOpen) performPrimaryAttack();
+      if (state.player && !state.modalOpen) performPrimaryAttack();
     });
     function endAtk() { state.attackHeld = false; }
     dom.btnAtk.addEventListener('pointerup', endAtk);
@@ -45898,7 +47201,8 @@ button.skill-node.maxed:disabled {
         return;
       }
       if (state.mode === 'menu' || state.modalOpen) return;
-      if (e.code === 'KeyQ') performSpecialSkill();
+      if (e.code === 'Space' && !e.repeat) { e.preventDefault(); performPrimaryAttack(); }
+      else if (e.code === 'KeyQ') performSpecialSkill();
       else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') performDash();
       else if (e.code === 'KeyF' || e.code === 'Digit1') useHealthFlask();
       else if (e.code === 'Tab') { e.preventDefault(); swapWeapon(); }
@@ -45911,7 +47215,12 @@ button.skill-node.maxed:disabled {
     if (!state.lastTs) state.lastTs = ts;
     var dt = Math.min(0.05, (ts - state.lastTs) / 1000);
     state.lastTs = ts;
-    update(dt);
+    var simDt = dt;
+    if (state.hitstopTimer > 0) {
+      state.hitstopTimer = Math.max(0, state.hitstopTimer - dt);
+      simDt = dt * 0.05;
+    }
+    update(simDt);
     render();
     requestAnimationFrame(loop);
   }
