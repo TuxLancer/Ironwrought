@@ -4083,9 +4083,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🔊 MUSIC</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.4</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.6</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.1.4</div>
+    <div id="menu-version" class="menu-version-tag">v3.1.6</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -12249,7 +12249,7 @@ button.skill-node.maxed:disabled {
   }
 
   function createStarterImpactWrench() {
-    var wpn = rollWeaponItem(1, 'uncommon', 'impact');
+    var wpn = rollWeaponItem(1, 'common', 'impact');
     wpn.name = 'Shop ' + TOOL_TEMPLATES.impact.name;
     return wpn;
   }
@@ -13481,7 +13481,7 @@ button.skill-node.maxed:disabled {
       completedQuests: [],
       dealerStock: [],
       dealerStockLevel: 0,
-      scrap: 60,
+      scrap: 0,
       upgrades: {
         maxHp: 0,
         damage: 0,
@@ -38592,7 +38592,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.4 — Mobile Performance & Frame Pacing Optimization)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.6 — Boss Defeat Dialogue Delay)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -40343,14 +40343,26 @@ button.skill-node.maxed:disabled {
         if (shouldShowAct2Epilogue) sf.act2EpilogueSeen = true;
         Sys.saveProgress(state.progress);
         var dSlides = Array.isArray(defeatSlide) ? defeatSlide : [defeatSlide];
-        openStorySlides(dSlides, epilogueSlides ? function () {
-          openStorySlides(epilogueSlides);
-        } : null);
+        var defeatedZoneId = state.currentZoneId;
+        if (state.bossDefeatDialogueTimer) clearTimeout(state.bossDefeatDialogueTimer);
+        state.bossDefeatDialogueTimer = setTimeout(function () {
+          state.bossDefeatDialogueTimer = null;
+          if (state.mode !== 'zone' || state.currentZoneId !== defeatedZoneId) return;
+          openStorySlides(dSlides, epilogueSlides ? function () {
+            openStorySlides(epilogueSlides);
+          } : null);
+        }, 1350);
       } else if (epilogueSlides) {
         if (shouldShowEpilogue) sf.epilogueSeen = true;
         if (shouldShowAct2Epilogue) sf.act2EpilogueSeen = true;
         Sys.saveProgress(state.progress);
-        openStorySlides(epilogueSlides);
+        var epZoneId = state.currentZoneId;
+        if (state.bossDefeatDialogueTimer) clearTimeout(state.bossDefeatDialogueTimer);
+        state.bossDefeatDialogueTimer = setTimeout(function () {
+          state.bossDefeatDialogueTimer = null;
+          if (state.mode !== 'zone' || state.currentZoneId !== epZoneId) return;
+          openStorySlides(epilogueSlides);
+        }, 1350);
       }
     } else if (enemy.isElite) {
       var eliteChance = typeof enemy.dropChance === 'number' ? enemy.dropChance : (Sys.getDropChance ? Sys.getDropChance('elite') : 0.75);
@@ -41741,7 +41753,7 @@ button.skill-node.maxed:disabled {
               enforceTwoWeaponLoadout();
               syncPlayerStats(false);
               Audio.playSfx('pickup');
-              showToast('🔫 Looted ' + dr.value.name + ' — equipped to Secondary Slot!', dr.value.color || '#22c55e');
+              showToast('🔫 Looted ' + dr.value.name + ' — equipped to Secondary Slot!', dr.value.color || '#d6d3d1');
             } else {
               Sys.addItemToBag(state.progress, dr.value);
               Audio.playSfx('pickup');
@@ -43609,7 +43621,20 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.1.4 — Mobile Performance &amp; Frame Pacing Optimization</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v3.1.6 — Boss Defeat Dialogue Pacing</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Post-Kill Dialogue Delay:</strong> Added a 1.35-second dramatic beat after defeating any boss before the victory dialogue or epilogue opens, letting the killing blow, screen shake, explosion VFX, and boss loot beams play out smoothly instead of pausing mid-hit.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.1.5 — Common Starter Impact &amp; Zero Starting Scrap</span></h4>' +
+        '<ul>' +
+          '<li><strong>Common Floor Impact Wrench:</strong> Changed the starter Pneumatic Impact Wrench dropped beside the Garage Tool Chest from Uncommon to <strong>Common</strong> tier so new mechanics start strictly with base shop gear.</li>' +
+          '<li><strong>Zero Starting Scrap:</strong> New mechanics now begin their first shift with <strong>0 Scrap</strong> instead of 60, making early looting and crate-smashing matter right away.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.1.4 — Mobile Performance &amp; Frame Pacing Optimization</span></h4>' +
         '<ul>' +
           '<li><strong>Zero-Allocation Particle Materials:</strong> Replaced per-particle material cloning with a shared cached material pool and active particle cap, eliminating combat GC hitches and WebGL memory leaks.</li>' +
           '<li><strong>Throttled Minimap Rendering:</strong> Throttled 64×64 minimap canvas redraws from 60 FPS to 10 FPS (83% less 2D canvas CPU overhead) and paused 3D rendering while hidden or on the main menu.</li>' +
