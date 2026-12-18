@@ -4081,11 +4081,11 @@ button.skill-node.maxed:disabled {
       <button id="btn-play" class="btn-play">ENTER GARAGE</button>
       <div class="menu-sub-row">
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
-        <button id="btn-menu-mute" class="btn-forged">🔊 MUSIC</button>
+        <button id="btn-menu-mute" class="btn-forged">🎵 MUSIC 1/22</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.6</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.7</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.1.6</div>
+    <div id="menu-version" class="menu-version-tag">v3.1.7</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -38592,7 +38592,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.6 — Boss Defeat Dialogue Delay)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.7 — Main Menu Soundtrack Jukebox)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -39817,18 +39817,70 @@ button.skill-node.maxed:disabled {
     three.camera.lookAt(state.player.x, 0.6, state.player.y);
   }
 
+  var MENU_SOUNDTRACKS = [
+    { key: 'menu', title: 'Ironwrought Overture' },
+    { key: 'garage', title: 'Grease & Chrome' },
+    { key: 'combat_salvage', title: 'Rust & Torque' },
+    { key: 'boss_salvage', title: 'Scrapyard Colossus' },
+    { key: 'combat_foundry', title: 'Slag Hammer' },
+    { key: 'boss_foundry', title: 'Molten Anvil' },
+    { key: 'combat_dyno', title: 'Redline Overdrive' },
+    { key: 'boss_dyno', title: 'Overdrive V12' },
+    { key: 'combat_paint', title: 'Acid Lacquer' },
+    { key: 'boss_paint', title: 'Chrome Sovereign' },
+    { key: 'combat_proving', title: 'Asphalt Fury' },
+    { key: 'boss_proving', title: 'Apex Redline' },
+    { key: 'combat_freight', title: 'Iron Rail Gallop' },
+    { key: 'boss_freight', title: 'Ironclad Locomotive' },
+    { key: 'combat_coolant', title: 'Cryo Conduit' },
+    { key: 'boss_coolant', title: 'Cryo-Valve Leviathan' },
+    { key: 'combat_stamping', title: 'Hammer-Down Press' },
+    { key: 'boss_stamping', title: 'Hydraulic Juggernaut' },
+    { key: 'combat_reactor', title: 'High-Voltage Shred' },
+    { key: 'boss_reactor', title: 'Volt-Spine Archon' },
+    { key: 'combat_core', title: 'Black-Arc Conduit' },
+    { key: 'boss_core', title: 'Foreman-Zero: Black-Arc Core' }
+  ];
+
+  var MENU_TRACK_STORAGE_KEY = 'ironwrought_menu_track_v1';
+  (function loadSavedMenuTrack() {
+    var savedIdx = 0;
+    try {
+      var rawIdx = parseInt(localStorage.getItem(MENU_TRACK_STORAGE_KEY), 10);
+      if (!isNaN(rawIdx) && rawIdx >= 0 && rawIdx < MENU_SOUNDTRACKS.length) savedIdx = rawIdx;
+    } catch (e) {}
+    state.menuTrackIdx = savedIdx;
+  })();
+
+  function getSelectedMenuTrack() {
+    var idx = (typeof state.menuTrackIdx === 'number' && state.menuTrackIdx >= 0 && state.menuTrackIdx < MENU_SOUNDTRACKS.length)
+      ? state.menuTrackIdx : 0;
+    return MENU_SOUNDTRACKS[idx];
+  }
+
+  function updateMenuMusicBtn() {
+    if (!dom.btnMenuMute) return;
+    var idx = (typeof state.menuTrackIdx === 'number') ? state.menuTrackIdx : 0;
+    var tr = getSelectedMenuTrack();
+    dom.btnMenuMute.textContent = '🎵 MUSIC ' + (idx + 1) + '/' + MENU_SOUNDTRACKS.length;
+    dom.btnMenuMute.title = 'Now Playing: ' + tr.title + ' (click to cycle)';
+  }
+
   function updateMenuAudioHint(isPlaying, isMuted) {
     var hint = document.getElementById('menu-audio-hint');
+    updateMenuMusicBtn();
     if (!hint) return;
     hint.style.display = 'block';
+    var idx = (typeof state.menuTrackIdx === 'number') ? state.menuTrackIdx : 0;
+    var tr = getSelectedMenuTrack();
     if (isMuted) {
-      hint.textContent = '🔇 Music Muted';
+      hint.textContent = '🔇 Music Muted — Click MUSIC to play';
       hint.style.color = '#94a3b8';
     } else if (isPlaying) {
-      hint.textContent = '🎸 Ironwrought Overture';
+      hint.textContent = '🎸 [' + (idx + 1) + '/' + MENU_SOUNDTRACKS.length + '] ' + tr.title;
       hint.style.color = '#fbbf24';
     } else {
-      hint.textContent = 'Tap anywhere to start Heavy Metal Guitar Soundtrack';
+      hint.textContent = 'Tap anywhere for Heavy Metal Soundtrack';
       hint.style.color = '#38bdf8';
     }
   }
@@ -39839,7 +39891,7 @@ button.skill-node.maxed:disabled {
     } catch (e) {}
     if (trackIfMenu && state.mode === 'menu' && !Audio.isMuted) {
       try {
-        Audio.playMusic('menu');
+        Audio.playMusic(getSelectedMenuTrack().key);
       } catch (e) {}
       if (Audio.isRunning) {
         state.audioUnlocked = true;
@@ -39848,6 +39900,20 @@ button.skill-node.maxed:disabled {
     } else if (Audio.isRunning) {
       state.audioUnlocked = true;
     }
+  }
+
+  function cycleMenuSoundtrack() {
+    try { Audio.unlock(); } catch (e) {}
+    if (Audio.isMuted) {
+      Audio.toggleMute();
+      if (dom.btnMute) dom.btnMute.textContent = '🔊';
+    }
+    state.menuTrackIdx = ((typeof state.menuTrackIdx === 'number' ? state.menuTrackIdx : 0) + 1) % MENU_SOUNDTRACKS.length;
+    try { localStorage.setItem(MENU_TRACK_STORAGE_KEY, String(state.menuTrackIdx)); } catch (e) {}
+    var tr = getSelectedMenuTrack();
+    try { Audio.playMusic(tr.key); } catch (e) {}
+    state.audioUnlocked = true;
+    updateMenuAudioHint(true, false);
   }
 
   function toggleMuteUi() {
@@ -39859,7 +39925,6 @@ button.skill-node.maxed:disabled {
       state.audioUnlocked = true;
     }
     if (dom.btnMute) dom.btnMute.textContent = muted ? '🔇' : '🔊';
-    if (dom.btnMenuMute) dom.btnMenuMute.textContent = muted ? '🔇 MUTED' : '🔊 MUSIC';
     if (state.mode === 'menu') {
       updateMenuAudioHint(!muted, muted);
     }
@@ -39897,7 +39962,7 @@ button.skill-node.maxed:disabled {
 
     try {
       if (!Audio.isMuted) {
-        Audio.playMusic('menu');
+        Audio.playMusic(getSelectedMenuTrack().key);
         updateMenuAudioHint(true, false);
       } else {
         updateMenuAudioHint(false, true);
@@ -43621,7 +43686,13 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.1.6 — Boss Defeat Dialogue Pacing</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v3.1.7 — Main Menu Soundtrack Jukebox</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Menu Soundtrack Cycler:</strong> Clicking the <strong>🎵 MUSIC</strong> button on the main menu now cycles live through all <strong>22 heavy metal &amp; industrial soundtracks</strong> (Menu, Garage, and every Act 1 &amp; Act 2 combat and boss theme), displaying the current track title and remembering your favorite selection.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.1.6 — Boss Defeat Dialogue Pacing</span></h4>' +
         '<ul>' +
           '<li><strong>Post-Kill Dialogue Delay:</strong> Added a 1.35-second dramatic beat after defeating any boss before the victory dialogue or epilogue opens, letting the killing blow, screen shake, explosion VFX, and boss loot beams play out smoothly instead of pausing mid-hit.</li>' +
         '</ul>' +
@@ -44711,7 +44782,8 @@ button.skill-node.maxed:disabled {
     });
 
     dom.btnMute.addEventListener('click', toggleMuteUi);
-    dom.btnMenuMute.addEventListener('click', function (e) { e.stopPropagation(); toggleMuteUi(); });
+    updateMenuMusicBtn();
+    dom.btnMenuMute.addEventListener('click', function (e) { e.stopPropagation(); cycleMenuSoundtrack(); });
     if (dom.btnMenuControls) {
       dom.btnMenuControls.addEventListener('click', function (e) {
         e.stopPropagation();
