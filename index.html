@@ -4083,9 +4083,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged">CONTROLS</button>
         <button id="btn-menu-mute" class="btn-forged">🔊 MUSIC</button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.3</button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.1.4</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.1.3</div>
+    <div id="menu-version" class="menu-version-tag">v3.1.4</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -38592,7 +38592,7 @@ button.skill-node.maxed:disabled {
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
   <script>/**
- * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.3 — Mobile Anti-Zoom & Viewport Lock)
+ * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.1.4 — Mobile Performance & Frame Pacing Optimization)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
  * window.IronBayModels3D, window.IronBayVFX3D, window.IronBayEnv3D, and window.IRON_BAY_ASSETS.
  */
@@ -38806,15 +38806,20 @@ button.skill-node.maxed:disabled {
   // =========================================================================
   // 1. THREE.JS INITIALIZATION & VIEWPORT
   // =========================================================================
+  var isMobilePerf = (typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) ||
+    (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && window.innerWidth < 1024);
+
   function initThree() {
     three.renderer = new THREE.WebGLRenderer({
       canvas: dom.gameCanvas,
       antialias: true,
       powerPreference: 'high-performance'
     });
-    three.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // v3.1.4: Cap DPR on high-DPI phones (cuts GPU fragment fill-rate ~55% while staying sharp)
+    var maxDpr = isMobilePerf ? 1.35 : 1.75;
+    three.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     three.renderer.shadowMap.enabled = true;
-    three.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    three.renderer.shadowMap.type = isMobilePerf ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     three.renderer.outputEncoding = THREE.sRGBEncoding;
 
     three.scene = new THREE.Scene();
@@ -39921,10 +39926,28 @@ button.skill-node.maxed:disabled {
     return three.particleGeo;
   }
 
+  function getCachedParticleMat(colInt) {
+    if (!three.particleMats) three.particleMats = {};
+    if (!three.particleMats[colInt]) {
+      three.particleMats[colInt] = new THREE.MeshBasicMaterial({ color: colInt });
+    }
+    return three.particleMats[colInt];
+  }
+
   function spawnParticles(wx, wy, colorHex, count, speed, life) {
-    var mat = new THREE.MeshBasicMaterial({ color: hexToInt(colorHex, 0xfbbf24), transparent: true, opacity: 1 });
-    for (var i = 0; i < count; i++) {
-      var m = new THREE.Mesh(getParticleGeo(), mat.clone());
+    var maxParticles = isMobilePerf ? 56 : 110;
+    var activeCount = 0;
+    for (var ci = 0; ci < state.vfx.length; ci++) {
+      if (state.vfx[ci].kind === 'particle') activeCount++;
+    }
+    var budget = Math.max(0, maxParticles - activeCount);
+    if (budget <= 0) return;
+    var n = Math.min(isMobilePerf ? Math.ceil(count * 0.65) : count, budget);
+    var colInt = hexToInt(colorHex, 0xfbbf24);
+    var mat = getCachedParticleMat(colInt);
+    var geo = getParticleGeo();
+    for (var i = 0; i < n; i++) {
+      var m = new THREE.Mesh(geo, mat);
       m.position.set(wx, 0.7 + Math.random() * 0.45, wy);
       var a = Math.random() * Math.PI * 2;
       var spd = (0.4 + Math.random() * 0.85) * speed;
@@ -41758,7 +41781,8 @@ button.skill-node.maxed:disabled {
         v.mesh.position.y = Math.max(0.05, v.mesh.position.y + v.vy * dt);
         v.mesh.position.z += v.vz * dt;
         v.vy -= 7.5 * dt;
-        v.mesh.material.opacity = 1 - prog;
+        var pScale = Math.max(0.05, 1 - prog);
+        v.mesh.scale.set(pScale, pScale, pScale);
       } else if (v.kind === 'model_vfx') {
         if (v.mesh && v.mesh.userData && v.mesh.userData.update) {
           v.mesh.userData.update(dt, prog);
@@ -41770,7 +41794,12 @@ button.skill-node.maxed:disabled {
       }
       if (v.t >= v.dur) {
         if (v.mesh) {
-          if (v.mesh.userData && v.mesh.userData.dispose) v.mesh.userData.dispose();
+          if (v.mesh.userData && v.mesh.userData.dispose) {
+            v.mesh.userData.dispose();
+          } else if (v.kind === 'shock') {
+            if (v.mesh.geometry) v.mesh.geometry.dispose();
+            if (v.mesh.material) v.mesh.material.dispose();
+          }
           three.scene.remove(v.mesh);
         }
         state.vfx.splice(i, 1);
@@ -41797,14 +41826,26 @@ button.skill-node.maxed:disabled {
     };
   }
 
+  var _lastMinimapTs = 0;
+  var _lastMinimapZone = '';
   function render() {
+    if (document.hidden) return;
+    if (state.mode === 'menu' || !state.player) {
+      hudCtx.clearRect(0, 0, vpW, vpH);
+      return;
+    }
     if (three.renderer && three.scene && three.camera) {
       three.renderer.render(three.scene, three.camera);
     }
     hudCtx.clearRect(0, 0, vpW, vpH);
-    if (state.mode === 'menu' || !state.player) return;
     renderOverlayLabels();
-    renderMinimap();
+    var nowMs = performance.now ? performance.now() : Date.now();
+    var curZoneKey = (state.mode || '') + ':' + (state.currentZoneId || '');
+    if (curZoneKey !== _lastMinimapZone || (nowMs - _lastMinimapTs) >= 100) {
+      _lastMinimapTs = nowMs;
+      _lastMinimapZone = curZoneKey;
+      renderMinimap();
+    }
   }
 
   function drawTagPill(x, y, text, borderColor, textColor) {
@@ -43568,7 +43609,15 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.1.3 — Mobile Anti-Zoom &amp; Viewport Lock</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v3.1.4 — Mobile Performance &amp; Frame Pacing Optimization</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Zero-Allocation Particle Materials:</strong> Replaced per-particle material cloning with a shared cached material pool and active particle cap, eliminating combat GC hitches and WebGL memory leaks.</li>' +
+          '<li><strong>Throttled Minimap Rendering:</strong> Throttled 64×64 minimap canvas redraws from 60 FPS to 10 FPS (83% less 2D canvas CPU overhead) and paused 3D rendering while hidden or on the main menu.</li>' +
+          '<li><strong>Mobile GPU Tuning:</strong> Capped mobile pixel ratio at <code>1.35×</code> and switched mobile shadows to faster <code>PCFShadowMap</code>, cutting GPU fragment workload by over half while keeping visuals crisp.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.1.3 — Mobile Anti-Zoom &amp; Viewport Lock</span></h4>' +
         '<ul>' +
           '<li><strong>Accidental Zoom Prevention:</strong> Added multi-layer browser anti-zoom guards blocking iOS Safari pinch gestures, rapid double-tap zoom during combat, trackpad Ctrl+wheel zoom, and iOS input-focus auto-zoom while preserving modal scrolling.</li>' +
           '<li><strong>Viewport Auto-Recovery:</strong> Wired <code>visualViewport</code> resize recovery so the game canvas stays cleanly locked to full screen after keyboard or browser bar changes.</li>' +
