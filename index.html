@@ -4105,7 +4105,7 @@ button.skill-node.maxed:disabled {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.5.1</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.7.1</div>
+    <div id="menu-version" class="menu-version-tag">v4.0.3</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -4393,76 +4393,104 @@ button.skill-node.maxed:disabled {
     preHP.frequency.value = o.preHighpass != null ? o.preHighpass : 140;
     preHP.Q.value = 0.7;
 
-    var shaper = track(ctx.createWaveShaper());
-    shaper.curve = getTubeDriveCurve(
-      o.drive != null ? o.drive : 52,
-      o.asymmetry != null ? o.asymmetry : 0.24
+    // v3.9 Dual-Stage Waveshaper Tube Overdrive (Preamp 12AX7 -> Interstage Tightener -> Power Amp EL34/6L6)
+    var preShaper = track(ctx.createWaveShaper());
+    preShaper.curve = getTubeDriveCurve(
+      o.drive != null ? Math.min(46, Math.max(18, o.drive * 0.72)) : 34,
+      o.asymmetry != null ? o.asymmetry : 0.28
     );
-    shaper.oversample = '2x';
+    preShaper.oversample = '2x';
 
-    // Celestion V30 4x12 Cabinet Simulation
+    // Interstage smoothing prevents harsh digital fizz before power-tube saturation
+    var interLP = track(ctx.createBiquadFilter());
+    interLP.type = 'lowpass';
+    interLP.frequency.value = 4800;
+    interLP.Q.value = 0.75;
+
+    var interGain = track(ctx.createGain());
+    interGain.gain.value = o.stage2Gain != null ? o.stage2Gain : 1.18;
+
+    var powerShaper = track(ctx.createWaveShaper());
+    powerShaper.curve = getTubeDriveCurve(
+      o.powerDrive != null ? o.powerDrive : 18,
+      0.14
+    );
+    powerShaper.oversample = '2x';
+
+    // v3.9 Tight Raw Rock Cabinet Filter (HP ~110Hz, LP ~4.2kHz, 1.2kHz mid-bite)
     var cabHP = track(ctx.createBiquadFilter());
     cabHP.type = 'highpass';
-    cabHP.frequency.value = o.cabHighpass != null ? o.cabHighpass : 88;
-    cabHP.Q.value = 0.8;
+    cabHP.frequency.value = o.cabHighpass != null ? Math.max(105, o.cabHighpass) : 110;
+    cabHP.Q.value = 0.85;
 
-    // Tight 4x12 low-end cabinet thump around 115 Hz
+    // Tight 4x12 low-end cabinet thump around 125 Hz
     var cabThump = track(ctx.createBiquadFilter());
     cabThump.type = 'peaking';
-    cabThump.frequency.value = o.thumpFreq != null ? o.thumpFreq : 115;
-    cabThump.Q.value = o.thumpQ != null ? o.thumpQ : 1.35;
-    cabThump.gain.value = o.thumpGain != null ? o.thumpGain : 3.2;
+    cabThump.frequency.value = o.thumpFreq != null ? o.thumpFreq : 125;
+    cabThump.Q.value = o.thumpQ != null ? o.thumpQ : 1.4;
+    cabThump.gain.value = o.thumpGain != null ? o.thumpGain : 2.6;
 
-    // Amp-specific midrange contour (British bark, Orange fuzz, Mesa scoop, 5150 crunch)
+    // Lower-mid tightness contour
     var cabMid = track(ctx.createBiquadFilter());
     cabMid.type = 'peaking';
-    cabMid.frequency.value = o.midFreq != null ? o.midFreq : 540;
-    cabMid.Q.value = o.midQ != null ? o.midQ : 1.1;
-    cabMid.gain.value = o.midGain != null ? o.midGain : -3.5;
+    cabMid.frequency.value = o.midFreq != null ? o.midFreq : 460;
+    cabMid.Q.value = o.midQ != null ? o.midQ : 1.15;
+    cabMid.gain.value = o.midGain != null ? o.midGain : -2.6;
 
-    // Celestion V30 upper-mid bite around ~2.4 kHz
+    // Signature ~1.2kHz raw rock mid-bite for tight palm-muted chug articulation
+    var cabMidBite = track(ctx.createBiquadFilter());
+    cabMidBite.type = 'peaking';
+    cabMidBite.frequency.value = o.midBiteFreq != null ? o.midBiteFreq : 1200;
+    cabMidBite.Q.value = o.midBiteQ != null ? o.midBiteQ : 1.35;
+    cabMidBite.gain.value = o.midBiteGain != null ? o.midBiteGain : 3.2;
+
+    // Subtle upper-mid presence cut (~2.4 kHz)
     var cabPresence = track(ctx.createBiquadFilter());
     cabPresence.type = 'peaking';
-    cabPresence.frequency.value = o.presenceFreq != null ? o.presenceFreq : 2400;
+    cabPresence.frequency.value = o.presenceFreq != null ? o.presenceFreq : 2450;
     cabPresence.Q.value = o.presenceQ != null ? o.presenceQ : 1.35;
-    cabPresence.gain.value = o.presenceGain != null ? o.presenceGain : 2.8;
+    cabPresence.gain.value = o.presenceGain != null ? o.presenceGain : 1.8;
 
-    // Smooth steep dual-stage speaker-cone rolloff above ~3.6 kHz
-    var lpFreq = o.cabLowpass != null ? o.cabLowpass : 3600;
+    // Cabinet speaker-cone low-pass around ~4.2 kHz (smooth steep rolloff)
+    var lpFreq = o.cabLowpass != null ? Math.min(4350, Math.max(3800, o.cabLowpass + 550)) : 4200;
     var cabLP1 = track(ctx.createBiquadFilter());
     cabLP1.type = 'lowpass';
     cabLP1.frequency.value = lpFreq;
-    cabLP1.Q.value = 0.82;
+    cabLP1.Q.value = 0.85;
 
     var cabLP2 = track(ctx.createBiquadFilter());
     cabLP2.type = 'lowpass';
-    cabLP2.frequency.value = Math.min(4400, lpFreq + 320);
-    cabLP2.Q.value = 0.7;
+    cabLP2.frequency.value = Math.min(4600, lpFreq + 280);
+    cabLP2.Q.value = 0.72;
 
     var output = track(ctx.createGain());
     output.gain.value = o.outGain != null ? o.outGain : 0.36;
 
     input.connect(preHP);
-    preHP.connect(shaper);
-    shaper.connect(cabHP);
+    preHP.connect(preShaper);
+    preShaper.connect(interLP);
+    interLP.connect(interGain);
+    interGain.connect(powerShaper);
+    powerShaper.connect(cabHP);
     cabHP.connect(cabThump);
     cabThump.connect(cabMid);
-    cabMid.connect(cabPresence);
+    cabMid.connect(cabMidBite);
+    cabMidBite.connect(cabPresence);
     cabPresence.connect(cabLP1);
     cabLP1.connect(cabLP2);
     cabLP2.connect(output);
     output.connect(destination);
 
-    // Subtle short garage-room reflection tap (~28ms delay at low wet mix)
-    var roomMix = o.roomMix != null ? o.roomMix : 0.13;
+    // v3.9 Subtle room slapback (~62ms damped live-room reflection for tight chug pockets)
+    var roomMix = o.roomMix != null ? o.roomMix : 0.14;
     if (roomMix > 0 && typeof ctx.createDelay === 'function') {
       var roomDelay = track(ctx.createDelay(0.25));
-      roomDelay.delayTime.value = o.roomDelay != null ? o.roomDelay : 0.028;
+      roomDelay.delayTime.value = o.roomDelay != null ? Math.max(0.052, o.roomDelay) : 0.062;
 
       var roomLP = track(ctx.createBiquadFilter());
       roomLP.type = 'lowpass';
-      roomLP.frequency.value = o.roomDamp != null ? o.roomDamp : 2350;
-      roomLP.Q.value = 0.7;
+      roomLP.frequency.value = o.roomDamp != null ? o.roomDamp : 2100;
+      roomLP.Q.value = 0.75;
 
       var roomGain = track(ctx.createGain());
       roomGain.gain.value = roomMix;
@@ -4476,6 +4504,12 @@ button.skill-node.maxed:disabled {
     return {
       input: input,
       output: output,
+      preGainNode: input,
+      cabMidBiteNode: cabMidBite,
+      cabLP1Node: cabLP1,
+      basePreGain: input.gain.value,
+      baseMidBiteGain: cabMidBite.gain.value,
+      baseLPFreq: lpFreq,
       nodes: nodes
     };
   }
@@ -4641,69 +4675,72 @@ button.skill-node.maxed:disabled {
     var muted = !!noteObj.muted;
     var octave = noteObj.octave !== false; // default true unless explicitly false
     var vel = noteObj.vel != null ? noteObj.vel : 1.0;
-    var dur = muted ? 0.115 : Math.max(0.14, (noteObj.steps || 2) * stepDur * 0.96);
+    // v3.9 Tight percussive palm-mute duration (choked cleanly for crisp silences between chugs)
+    var dur = muted ? Math.min(0.088, Math.max(0.058, stepDur * 0.76)) : Math.max(0.12, (noteObj.steps || 2) * stepDur * 0.88);
 
-    // 1) Pick-attack transient directly into amp input
-    var pickFreqBase = muted ? 2450 : 2950;
-    var pickFreqJitter = ((rootMidi * 79) % 420) - 180;
-    var pickFreq = Math.max(2200, Math.min(3600, pickFreqBase + pickFreqJitter));
+    // 1) Crisp short pick-attack noise burst right into dual-stage tube overdrive
+    var pickFreqBase = muted ? 2850 : 3250;
+    var pickFreqJitter = ((rootMidi * 79) % 440) - 180;
+    var pickFreq = Math.max(2400, Math.min(3900, pickFreqBase + pickFreqJitter));
     triggerPickTransient(ctx, ampInput, time, vel, {
-      dur: muted ? 0.0085 : 0.012,
+      dur: muted ? 0.0075 : 0.011,
       freq: pickFreq,
-      q: muted ? 2.1 : 1.6,
-      gain: (muted ? 0.28 : 0.22) * (tOpts.pickGain != null ? tOpts.pickGain : 1.0)
+      q: muted ? 2.0 : 1.55,
+      gain: (muted ? 0.36 : 0.27) * (tOpts.pickGain != null ? tOpts.pickGain : 1.0)
     });
 
-    // 2) Per-note dynamic string-harmonic decay filter
+    // 2) Per-note dynamic string-harmonic decay filter & percussive palm-mute envelope
     var env = ctx.createGain();
     var toneFilter = ctx.createBiquadFilter();
     toneFilter.type = 'lowpass';
 
     if (muted) {
-      // Palm-muted chug: tight dynamic sweep (~1400 Hz -> ~420 Hz)
-      var muteStart = tOpts.muteStartHz != null ? tOpts.muteStartHz : 1400;
-      var muteEnd = tOpts.muteEndHz != null ? tOpts.muteEndHz : 420;
+      // Fast percussive palm-mute chug: resonant low-mid thump sweep (~1750 Hz -> ~360 Hz)
+      var muteStart = tOpts.muteStartHz != null ? Math.max(1500, tOpts.muteStartHz) : 1750;
+      var muteEnd = tOpts.muteEndHz != null ? Math.min(400, tOpts.muteEndHz) : 360;
       toneFilter.frequency.setValueAtTime(muteStart, time);
-      toneFilter.frequency.exponentialRampToValueAtTime(muteEnd, time + 0.082);
-      toneFilter.Q.value = 1.65;
+      toneFilter.frequency.exponentialRampToValueAtTime(muteEnd, time + Math.min(0.058, dur * 0.78));
+      toneFilter.Q.value = 2.15;
 
       env.gain.setValueAtTime(0.0001, time);
-      env.gain.linearRampToValueAtTime(0.95 * vel, time + 0.0035);
+      env.gain.linearRampToValueAtTime(1.06 * vel, time + 0.0022);
+      env.gain.exponentialRampToValueAtTime(0.28 * vel, time + dur * 0.58);
       env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
     } else {
-      // Open ringing power chord: realistic string harmonic decay (~3900 Hz -> ~1150 Hz)
-      var openStart = tOpts.openStartHz != null ? tOpts.openStartHz : 3900;
-      var openEnd = tOpts.openEndHz != null ? tOpts.openEndHz : 1150;
-      var decayTime = Math.min(dur * 0.9, 0.75);
+      // Open raw crunch power chord: fast bite attack + crisp choked release
+      var openStart = tOpts.openStartHz != null ? tOpts.openStartHz : 4100;
+      var openEnd = tOpts.openEndHz != null ? tOpts.openEndHz : 1280;
+      var decayTime = Math.min(dur * 0.88, 0.65);
       toneFilter.frequency.setValueAtTime(openStart, time);
-      toneFilter.frequency.exponentialRampToValueAtTime(openEnd, time + Math.max(0.08, decayTime));
-      toneFilter.Q.value = 0.85;
+      toneFilter.frequency.exponentialRampToValueAtTime(openEnd, time + Math.max(0.07, decayTime));
+      toneFilter.Q.value = 0.95;
 
-      var release = Math.min(0.08, dur * 0.25);
-      var sustainEnd = Math.max(time + 0.02, time + dur - release);
+      var release = Math.min(0.055, dur * 0.22);
+      var sustainEnd = Math.max(time + 0.018, time + dur - release);
       env.gain.setValueAtTime(0.0001, time);
-      env.gain.linearRampToValueAtTime(1.0 * vel, time + 0.0045);
-      env.gain.exponentialRampToValueAtTime(0.82 * vel, sustainEnd);
-      env.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.022);
+      env.gain.linearRampToValueAtTime(1.04 * vel, time + 0.003);
+      env.gain.exponentialRampToValueAtTime(0.84 * vel, sustainEnd);
+      env.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.014);
     }
 
     toneFilter.connect(env);
     env.connect(ampInput);
 
-    // Double-tracked power chord intervals: root (-5c, +5c), warm triangle body, 5th (+3c), optional octave
+    // v3.9 Slightly detuned sawtooth power chords (root -6c/+6c + fifth -3c/+4c, tight octave on open)
     var rootFreq = midiToFreq(rootMidi);
+    var fifthFreq = midiToFreq(rootMidi + 7);
     var voices = [
-      { freq: rootFreq, detune: -5, type: 'sawtooth', gain: 0.39 },
-      { freq: rootFreq, detune: 5, type: 'sawtooth', gain: 0.34 },
-      { freq: rootFreq, detune: 0, type: 'triangle', gain: 0.16 },
-      { freq: midiToFreq(rootMidi + 7), detune: 3, type: 'sawtooth', gain: 0.36 }
+      { freq: rootFreq, detune: -6, type: 'sawtooth', gain: 0.42 },
+      { freq: rootFreq, detune: 6, type: 'sawtooth', gain: 0.38 },
+      { freq: fifthFreq, detune: -3, type: 'sawtooth', gain: 0.34 },
+      { freq: fifthFreq, detune: 4, type: 'sawtooth', gain: 0.30 }
     ];
-    if (octave) {
+    if (octave && !muted) {
       voices.push({
         freq: midiToFreq(rootMidi + 12),
-        detune: -4,
+        detune: -5,
         type: 'sawtooth',
-        gain: muted ? 0.16 : 0.26
+        gain: 0.24
       });
     }
 
@@ -5585,32 +5622,45 @@ button.skill-node.maxed:disabled {
     var tom = new Array(len);
     var perc = new Array(len);
 
-    // Crushing Drop-C Stoner/Groove Metal riff (C2, Eb2, F2, Gb2, G2, Bb2)
+    // v3.9 Tight, raw, syncopated palm-muted Drop-D/Drop-C# rock riff (inspired by 'Given Up' chug & tight silences)
+    // Pattern: CHUG-CHUG (rest) CHUG-CHUG-CHUG (rest) ACCENT (rest) CHUG (rest) CHUG-ACCENT!
     function writeStonerPair(offset, variant) {
-      // Bar A: Heavy fuzzy Drop-C headbang stomp
-      gtr[offset + 0]  = { midi: C2, muted: false, steps: 3, vel: 1.10 };
-      gtr[offset + 3]  = { midi: C2, muted: true, vel: 0.94 };
-      gtr[offset + 4]  = { midi: Eb2, muted: false, steps: 2, vel: 1.04 };
-      gtr[offset + 6]  = { midi: F2, muted: false, steps: 2, vel: 1.06 };
-      gtr[offset + 8]  = { midi: C2, muted: false, steps: 2, vel: 1.12 }; // Half-time snare slam!
-      gtr[offset + 10] = { midi: C2, muted: true, vel: 0.92 };
-      gtr[offset + 12] = { midi: Gb2, muted: false, steps: 2, vel: 1.08 }; // Sludge tritone
-      gtr[offset + 14] = { midi: F2, muted: false, steps: 2, vel: 1.04 };
+      // Bar A: Syncopated palm-muted chug pockets with crisp silences on steps 2, 6, 9, 13
+      gtr[offset + 0]  = { midi: C2, muted: true, vel: 1.08 };
+      gtr[offset + 1]  = { midi: C2, muted: true, vel: 0.98 };
+      // step 2: TIGHT SILENCE
+      gtr[offset + 3]  = { midi: C2, muted: true, vel: 1.04 };
+      gtr[offset + 4]  = { midi: Eb2, muted: false, steps: 1, vel: 1.14 }; // Raw open crunch stab
+      // step 5: TIGHT SILENCE
+      gtr[offset + 6]  = { midi: C2, muted: true, vel: 1.02 };
+      gtr[offset + 7]  = { midi: C2, muted: true, vel: 0.96 };
+      gtr[offset + 8]  = { midi: F2, muted: false, steps: 1, vel: 1.16 };  // Snare-locked accent!
+      // step 9: TIGHT SILENCE
+      gtr[offset + 10] = { midi: C2, muted: true, vel: 1.05 };
+      gtr[offset + 11] = { midi: C2, muted: true, vel: 0.98 };
+      gtr[offset + 12] = { midi: Gb2, muted: false, steps: 1, vel: 1.15 }; // Grit tritone stab
+      // step 13: TIGHT SILENCE
+      gtr[offset + 14] = { midi: F2, muted: false, steps: 2, vel: 1.08 };
 
-      // Bar B: Swung stoner groove turnaround
-      gtr[offset + 16] = { midi: C2, muted: false, steps: 3, vel: 1.10 };
-      gtr[offset + 19] = { midi: C2, muted: true, vel: 0.94 };
-      gtr[offset + 20] = { midi: variant ? G2 : F2, muted: false, steps: 2, vel: 1.06 };
-      gtr[offset + 22] = { midi: variant ? F2 : Eb2, muted: false, steps: 2, vel: 1.04 };
-      gtr[offset + 24] = { midi: C2, muted: false, steps: 2, vel: 1.12 };
-      gtr[offset + 26] = { midi: Bb2, muted: false, steps: 2, vel: 1.06 };
+      // Bar B: Driving syncopated chug + turnaround punch
+      gtr[offset + 16] = { midi: C2, muted: true, vel: 1.08 };
+      gtr[offset + 17] = { midi: C2, muted: true, vel: 0.98 };
+      // step 18: TIGHT SILENCE
+      gtr[offset + 19] = { midi: C2, muted: true, vel: 1.04 };
+      gtr[offset + 20] = { midi: variant ? G2 : Eb2, muted: false, steps: 1, vel: 1.14 };
+      // step 21: TIGHT SILENCE
+      gtr[offset + 22] = { midi: C2, muted: true, vel: 1.02 };
+      gtr[offset + 23] = { midi: C2, muted: true, vel: 0.96 };
+      gtr[offset + 24] = { midi: variant ? F2 : Bb2, muted: false, steps: 1, vel: 1.16 };
+      // step 25: TIGHT SILENCE
+      gtr[offset + 26] = { midi: C2, muted: true, vel: 1.06 };
       if (variant) {
-        gtr[offset + 28] = { midi: G2, muted: false, steps: 2, vel: 1.08 };
-        gtr[offset + 30] = { midi: Gb2, muted: false, steps: 2, vel: 1.10 };
+        gtr[offset + 28] = { midi: G2, muted: false, steps: 1, vel: 1.14 };
+        gtr[offset + 30] = { midi: Gb2, muted: false, steps: 2, vel: 1.16 };
       } else {
-        gtr[offset + 28] = { midi: Eb2, muted: false, steps: 2, vel: 1.04 };
-        gtr[offset + 30] = { midi: C2, muted: true, vel: 0.96 };
-        gtr[offset + 31] = { midi: C2, muted: true, vel: 0.98 };
+        gtr[offset + 28] = { midi: Eb2, muted: false, steps: 1, vel: 1.12 };
+        gtr[offset + 30] = { midi: C2, muted: true, vel: 1.04 };
+        gtr[offset + 31] = { midi: C2, muted: true, vel: 1.08 };
       }
 
       // Deep fuzzy bass locks tightly to every sludge riff
@@ -5704,9 +5754,9 @@ button.skill-node.maxed:disabled {
       name: 'combat_salvage',
       title: 'Rust & Torque',
       genre: 'Drop-C Stoner / Groove Metal',
-      bpm: 126,
+      bpm: 138,
       length: len,
-      swing: 0.12, // Heavy swung stoner headbang feel!
+      swing: 0.0, // Tight, raw, syncopated drop-tuned rock chug!
       swing8th: 0.0,
       toneOpts: {
         openStartHz: 3650,
@@ -9921,10 +9971,12 @@ button.skill-node.maxed:disabled {
 
     return {
       masterGain: masterGain,
+      rhythmAmp: rhythmAmp,
       rhythmInput: rhythmAmp.input,
       leadInput: leadAmp.input,
       bassBus: bassBus,
       drumBus: drumBus,
+      baseDrumGain: drumBus.gain.value,
       allNodes: allNodes
     };
   }
@@ -9956,17 +10008,34 @@ button.skill-node.maxed:disabled {
     }
     var time = baseTime + swingOffset;
 
+    var intensity = typeof state.combatIntensity === 'number' ? state.combatIntensity : 0.6;
     var gtrNote = track.gtr[step];
     if (gtrNote) {
-      var gTime = humanizeTime(time, step, loop, 1, 3.2 * hScale);
+      var gTime = humanizeTime(time, step, loop, 1, 2.4 * hScale);
+      var dynVelMult = 0.86 + intensity * 0.24;
       var gObj = {
         midi: gtrNote.midi,
         muted: gtrNote.muted,
         octave: gtrNote.octave,
         steps: gtrNote.steps,
-        vel: humanizeVel(gtrNote.vel, step, loop, 1, 0.06 * hScale)
+        vel: humanizeVel((gtrNote.vel != null ? gtrNote.vel : 1.0) * dynVelMult, step, loop, 1, 0.05 * hScale)
       };
       triggerPowerChord(ctx, buses.rhythmInput, gTime, gObj, stepDur, track.toneOpts);
+    } else if (intensity >= 0.62 && state.trackName !== 'garage' && state.trackName !== 'menu') {
+      // Dynamic high-intensity syncopated palm-muted ghost chug on select upbeat pockets
+      // (strictly skips steps immediately before downbeat/accent so tight silences remain crisp!)
+      var nextGtr = track.gtr[(step + 1) % track.length];
+      var prevGtr = track.gtr[(step + track.length - 1) % track.length];
+      if (!nextGtr && prevGtr && prevGtr.muted && (step % 8 === 2 || step % 8 === 6)) {
+        var ghostObj = {
+          midi: prevGtr.midi,
+          muted: true,
+          octave: false,
+          steps: 1,
+          vel: 0.72 + (intensity - 0.62) * 0.55
+        };
+        triggerPowerChord(ctx, buses.rhythmInput, time, ghostObj, stepDur, track.toneOpts);
+      }
     }
 
     var bassNote = track.bass[step];
@@ -10118,10 +10187,45 @@ button.skill-node.maxed:disabled {
     return state.trackName;
   }
 
+  function setCombatIntensity(level) {
+    var clamped = Math.max(0, Math.min(1, Number(level)));
+    if (isNaN(clamped)) return state.combatIntensity || 0;
+    state.combatIntensity = clamped;
+    if (state.ctx && state.buses && state.buses.rhythmAmp) {
+      var now = state.ctx.currentTime || 0;
+      var amp = state.buses.rhythmAmp;
+      try {
+        if (amp.preGainNode && amp.preGainNode.gain) {
+          var targetPre = (amp.basePreGain || 1.0) * (0.82 + clamped * 0.40);
+          amp.preGainNode.gain.setTargetAtTime(targetPre, now, 0.14);
+        }
+        if (amp.cabMidBiteNode && amp.cabMidBiteNode.gain) {
+          var targetBite = (amp.baseMidBiteGain || 3.2) + (clamped - 0.5) * 2.4;
+          amp.cabMidBiteNode.gain.setTargetAtTime(targetBite, now, 0.14);
+        }
+        if (amp.cabLP1Node && amp.cabLP1Node.frequency) {
+          var targetLP = Math.min(4450, Math.max(3300, (amp.baseLPFreq || 4200) - 450 + clamped * 650));
+          amp.cabLP1Node.frequency.setTargetAtTime(targetLP, now, 0.16);
+        }
+        if (state.buses.drumBus && state.buses.drumBus.gain) {
+          var targetDrum = (state.buses.baseDrumGain || 0.48) * (0.90 + clamped * 0.24);
+          state.buses.drumBus.gain.setTargetAtTime(targetDrum, now, 0.14);
+        }
+      } catch (e) {}
+    }
+    return clamped;
+  }
+
+  function getCombatIntensity() {
+    return typeof state.combatIntensity === 'number' ? state.combatIntensity : 0.6;
+  }
+
   root.IronBayMetalMusic = {
     start: start,
     stop: stop,
-    getCurrentTrack: getCurrentTrack
+    getCurrentTrack: getCurrentTrack,
+    setCombatIntensity: setCombatIntensity,
+    getCombatIntensity: getCombatIntensity
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -10142,10 +10246,32 @@ button.skill-node.maxed:disabled {
   var driveCurve = null;
 
   var muted = false;
+  var pausedHidden = false;
   var masterVolume = 0.85;
   var currentTrackName = null;
   var activeTrackRequest = null;
   var runningListeners = [];
+
+  // v4.0 SFX Voice Budget & Anti-Clip Micro-Throttle (keeps heavy guitar + clangs crisp)
+  var MAX_CONCURRENT_SFX = 12;
+  var activeSfxEndTimes = [];
+  var lastCueTriggerMs = {};
+  var CUE_COOLDOWN_MS = {
+    hit: 30,
+    metal_clang: 35,
+    arc_crackle: 42,
+    cables: 42,
+    pickup: 32,
+    crate: 45,
+    wrench: 38,
+    ui: 25
+  };
+  var PRIORITY_CUES = { crit: true, hammer_slam: true, boss_slam: true, player_hurt: true, upgrade: true };
+  var CUE_DURATION_SEC = {
+    boss_slam: 0.52, hammer_slam: 0.42, portal: 0.45, sink_refill: 0.42,
+    upgrade: 0.36, enemy_die: 0.34, breaker: 0.32, metal_clang: 0.28,
+    arc_crackle: 0.26, cables: 0.26, torch: 0.25, crit: 0.24
+  };
 
   function notifyRunning() {
     for (var i = 0; i < runningListeners.length; i++) {
@@ -10546,54 +10672,25 @@ button.skill-node.maxed:disabled {
         attack: 0.004
       });
 
-      // Long resonant bar ring
-      playMetalRing(now + 0.03, rand(420, 540) * p, rand(0.22, 0.30), 0.18, [1.0, 1.48, 2.19, 3.31]);
-    },
-
-    // 5. CABLES — High-voltage jumper-cable arc snap + multi-burst electric crackle + 120Hz hum
-    cables: function (now) {
-      var p = variedPitch('cables', 0.88, 1.16);
-      var sparks = randInt(3, 5);
-
-      // 120Hz transformer arc buzz
+      // Heavy sub-thump punch on breaker bar impact
       playTone({
-        start: now,
-        dur: rand(0.16, 0.22),
-        type: 'sawtooth',
-        freq: 120 * p,
-        freqEnd: 108 * p,
-        filterType: 'bandpass',
-        filterFreq: 1400 * p,
-        q: 2.2,
-        gain: 0.22,
-        distort: true,
-        attack: 0.004
+        start: now + 0.022,
+        dur: 0.30,
+        type: 'sine',
+        freq: 112 * p,
+        freqEnd: 34 * p,
+        expFreq: true,
+        gain: 0.48,
+        attack: 0.002
       });
 
-      // Randomized jagged spark snaps
-      for (var i = 0; i < sparks; i++) {
-        var t = now + i * rand(0.022, 0.038);
-        playNoise({
-          start: t,
-          dur: rand(0.018, 0.035),
-          filterType: 'bandpass',
-          freq: rand(2600, 5600) * p,
-          q: rand(2.5, 5.0),
-          gain: rand(0.22, 0.34),
-          distort: true,
-          attack: 0.001
-        });
-        playTone({
-          start: t,
-          dur: 0.022,
-          type: 'square',
-          freq: rand(1200, 2600) * p,
-          freqEnd: rand(350, 700) * p,
-          expFreq: true,
-          gain: 0.12,
-          attack: 0.001
-        });
-      }
+      // Layered metallic forged-steel clang
+      playMetalRing(now + 0.028, rand(440, 560) * p, rand(0.24, 0.34), 0.22, [1.0, 1.47, 2.13, 2.89, 3.74]);
+    },
+
+    // 5. CABLES — High-voltage arc-welding crackle bursts + dual 120/240Hz transformer buzz + plasma hiss
+    cables: function (now) {
+      SFX.arc_crackle(now);
     },
 
     // 6. HIT — Meaty combat impact: sub-punch + sheet-metal crunch + debris clink
@@ -11099,6 +11196,157 @@ button.skill-node.maxed:disabled {
         gain: 0.12,
         attack: 0.001
       });
+    },
+
+    // 18. METAL_CLANG (v3.9) — Layered forged-steel anvil clang + high metallic strike transient + resonant body
+    metal_clang: function (now) {
+      var p = variedPitch('metal_clang', 0.86, 1.18);
+      // Crisp steel-on-steel impact transient
+      playNoise({
+        start: now,
+        dur: 0.038,
+        filterType: 'highpass',
+        freq: rand(3200, 5400) * p,
+        q: 1.6,
+        gain: 0.30,
+        distort: true,
+        attack: 0.001
+      });
+      // Mid-low heavy plate resonance
+      playTone({
+        start: now,
+        dur: 0.14,
+        type: 'triangle',
+        freq: rand(270, 390) * p,
+        freqEnd: rand(140, 200) * p,
+        expFreq: true,
+        gain: 0.28,
+        distort: true,
+        attack: 0.0015
+      });
+      // 5-partial inharmonic forged-steel clang ring
+      playMetalRing(now + 0.002, rand(740, 1120) * p, rand(0.22, 0.34), 0.24, [1.0, 1.47, 2.13, 2.89, 3.74]);
+    },
+
+    // 19. ARC_CRACKLE (v3.9) — Raw arc-welding crackle: stuttering spark bursts + 120/240Hz arc hum + plasma sizzle
+    arc_crackle: function (now) {
+      var p = variedPitch('arc_crackle', 0.88, 1.16);
+      var sparks = randInt(6, 9);
+
+      // Dual 120Hz + 240Hz industrial welder transformer buzz
+      playTone({
+        start: now,
+        dur: rand(0.19, 0.27),
+        type: 'sawtooth',
+        freq: 120 * p,
+        freqEnd: 112 * p,
+        filterType: 'bandpass',
+        filterFreq: 1350 * p,
+        q: 2.0,
+        gain: 0.24,
+        distort: true,
+        attack: 0.003
+      });
+      playTone({
+        start: now,
+        dur: rand(0.16, 0.23),
+        type: 'square',
+        freq: 240 * p,
+        freqEnd: 224 * p,
+        filterType: 'bandpass',
+        filterFreq: 2100 * p,
+        q: 2.4,
+        gain: 0.14,
+        distort: true,
+        attack: 0.003
+      });
+
+      // Rapid irregular stuttering arc-welding crackle micro-bursts
+      var t = now;
+      for (var i = 0; i < sparks; i++) {
+        t += (i === 0 ? 0 : rand(0.011, 0.032));
+        playNoise({
+          start: t,
+          dur: rand(0.010, 0.024),
+          filterType: 'bandpass',
+          freq: rand(2900, 6800) * p,
+          q: rand(2.2, 4.8),
+          gain: rand(0.24, 0.38),
+          distort: true,
+          attack: 0.0008
+        });
+        if (i % 2 === 0) {
+          playTone({
+            start: t,
+            dur: 0.018,
+            type: 'square',
+            freq: rand(1500, 3200) * p,
+            freqEnd: rand(420, 880) * p,
+            expFreq: true,
+            gain: 0.13,
+            attack: 0.0008
+          });
+        }
+      }
+
+      // High-voltage plasma sizzle tail
+      playNoise({
+        start: now + 0.02,
+        dur: rand(0.16, 0.24),
+        filterType: 'highpass',
+        freq: 4200,
+        gain: 0.16,
+        attack: 0.008
+      });
+    },
+
+    // 20. HAMMER_SLAM (v3.9) — Heavy sub-thump pitch drop + saturated anvil impact + concrete rumble + steel clang
+    hammer_slam: function (now) {
+      var p = variedPitch('hammer_slam', 0.90, 1.10);
+
+      // Deep chest-hitting sub-thump (118Hz -> 32Hz)
+      playTone({
+        start: now,
+        dur: 0.42,
+        type: 'sine',
+        freq: 118 * p,
+        freqEnd: 32 * p,
+        expFreq: true,
+        gain: 0.62,
+        attack: 0.002
+      });
+
+      // Saturated mid-low hammer anvil crunch
+      playTone({
+        start: now,
+        dur: 0.28,
+        type: 'sawtooth',
+        freq: 165 * p,
+        freqEnd: 46 * p,
+        expFreq: true,
+        filterType: 'lowpass',
+        filterFreq: 780,
+        filterEnd: 140,
+        gain: 0.36,
+        distort: true,
+        attack: 0.003
+      });
+
+      // Concrete floor shock rumble
+      playNoise({
+        start: now,
+        dur: 0.34,
+        filterType: 'lowpass',
+        freq: 580,
+        freqEnd: 130,
+        q: 1.3,
+        gain: 0.38,
+        distort: true,
+        attack: 0.003
+      });
+
+      // Heavy forged-steel clang overtone
+      playMetalRing(now + 0.01, rand(340, 480) * p, 0.28, 0.20, [1.0, 1.47, 2.13, 3.02]);
     }
   };
 
@@ -11180,25 +11428,81 @@ button.skill-node.maxed:disabled {
   }
 
   function playSfx(name) {
-    if (muted) return;
+    if (muted || pausedHidden) return false;
     var c = ensureContext();
-    if (!c) return;
+    if (!c) return false;
     var fn = SFX[name];
-    if (typeof fn === 'function') {
-      try {
-        fn(c.currentTime);
-      } catch (e) {
-        // Keep gameplay resilient if browser audio scheduling throws
+    if (typeof fn !== 'function') return false;
+
+    var nowSec = c.currentTime || 0;
+    var nowMs = Date.now();
+    var cdMs = CUE_COOLDOWN_MS[name] || 0;
+    if (cdMs > 0 && lastCueTriggerMs[name] && (nowMs - lastCueTriggerMs[name]) < cdMs) {
+      return false;
+    }
+
+    // Prune finished voices
+    var writeIdx = 0;
+    for (var i = 0; i < activeSfxEndTimes.length; i++) {
+      if (activeSfxEndTimes[i] > nowSec) {
+        activeSfxEndTimes[writeIdx++] = activeSfxEndTimes[i];
       }
     }
+    activeSfxEndTimes.length = writeIdx;
+
+    if (activeSfxEndTimes.length >= MAX_CONCURRENT_SFX && !PRIORITY_CUES[name]) {
+      return false;
+    }
+
+    lastCueTriggerMs[name] = nowMs;
+    activeSfxEndTimes.push(nowSec + (CUE_DURATION_SEC[name] || 0.16));
+
+    try {
+      fn(nowSec);
+      return true;
+    } catch (e) {
+      // Keep gameplay resilient if browser audio scheduling throws
+      return false;
+    }
+  }
+
+  function setHiddenPaused(isHidden) {
+    pausedHidden = !!isHidden;
+    if (ctx && masterGain) {
+      var now = ctx.currentTime || 0;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime((muted || pausedHidden) ? 0 : masterVolume, now, 0.025);
+    }
+    if (ctx) {
+      try {
+        if (pausedHidden && ctx.state === 'running' && typeof ctx.suspend === 'function') {
+          ctx.suspend().catch(function () {});
+        } else if (!pausedHidden && !muted && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          ctx.resume().catch(function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  function getActiveSfxCount() {
+    if (!ctx) return 0;
+    var nowSec = ctx.currentTime || 0;
+    var count = 0;
+    for (var i = 0; i < activeSfxEndTimes.length; i++) {
+      if (activeSfxEndTimes[i] > nowSec) count++;
+    }
+    return count;
   }
 
   function toggleMute() {
     muted = !muted;
     if (ctx && masterGain) {
-      var now = ctx.currentTime;
+      var now = ctx.currentTime || 0;
       masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setTargetAtTime(muted ? 0 : masterVolume, now, 0.02);
+      masterGain.gain.setTargetAtTime((muted || pausedHidden) ? 0 : masterVolume, now, 0.02);
+    }
+    if (!muted && !pausedHidden && ctx && ctx.state === 'running' && activeTrackRequest) {
+      startTrackNow(ctx, activeTrackRequest);
     }
     return muted;
   }
@@ -11213,11 +11517,22 @@ button.skill-node.maxed:disabled {
     }
   }
 
+  function setCombatIntensity(level) {
+    var metal = window.IronBayMetalMusic;
+    if (metal && typeof metal.setCombatIntensity === 'function') {
+      return metal.setCombatIntensity(level);
+    }
+    return 0;
+  }
+
   var api = {
     unlock: unlock,
     playMusic: playMusic,
     stopMusic: stopMusic,
     playSfx: playSfx,
+    setCombatIntensity: setCombatIntensity,
+    setHiddenPaused: setHiddenPaused,
+    getActiveSfxCount: getActiveSfxCount,
     toggleMute: toggleMute,
     setVolume: setVolume,
     onRunning: onRunning
@@ -11888,6 +12203,68 @@ button.skill-node.maxed:disabled {
     AFFIX_DEF_BY_STAT[AFFIX_DEFS[_ai].stat] = AFFIX_DEFS[_ai];
   }
 
+  // v3.8: Build-Defining Fire / Electric Weapon Synergy Affixes
+  var WEAPON_SYNERGY_DEFS = [
+    {
+      stat: 'syn_thermal_overload',
+      prefix: 'Overload',
+      isSynergy: true,
+      minVal: 0.85,
+      maxVal: 0.85,
+      isPct: true,
+      labelFn: function (v) { return '🔥⚡ Thermal Overload: Ignited foes explode on Shock (' + Math.round((v || 0.85) * 100) + '% AoE)'; }
+    },
+    {
+      stat: 'syn_arc_conduit',
+      prefix: 'Conduit',
+      isSynergy: true,
+      minVal: 0.28,
+      maxVal: 0.28,
+      isPct: true,
+      labelFn: function (v) { return '⚡🔥 Arc-Conductive: Shocked foes take +' + Math.round((v || 0.28) * 100) + '% Fire dmg & arc sparks'; }
+    },
+    {
+      stat: 'syn_voltaic_ignite',
+      prefix: 'Flash-Arc',
+      isSynergy: true,
+      minVal: 2,
+      maxVal: 2,
+      isPct: false,
+      labelFn: function (v) { return '⚡🔥 Voltaic Ignition: Crits on Burning foes chain ' + Math.round(v || 2) + ' lightning arcs'; }
+    },
+    {
+      stat: 'syn_slag_detonator',
+      prefix: 'Slag-Surge',
+      isSynergy: true,
+      minVal: 1.10,
+      maxVal: 1.10,
+      isPct: true,
+      labelFn: function (v) { return '🔥💥 Slag Detonator: Burning/Shredded foes explode on kill (' + Math.round((v || 1.1) * 100) + '% AoE)'; }
+    }
+  ];
+
+  var SYNERGY_DEF_BY_STAT = {};
+  for (var _si = 0; _si < WEAPON_SYNERGY_DEFS.length; _si++) {
+    SYNERGY_DEF_BY_STAT[WEAPON_SYNERGY_DEFS[_si].stat] = WEAPON_SYNERGY_DEFS[_si];
+    AFFIX_DEF_BY_STAT[WEAPON_SYNERGY_DEFS[_si].stat] = WEAPON_SYNERGY_DEFS[_si];
+  }
+
+  function rollWeaponSynergyAffix(excludeStat) {
+    var pool = WEAPON_SYNERGY_DEFS.filter(function (d) { return d.stat !== excludeStat; });
+    var def = pool[Math.floor(Math.random() * pool.length)] || WEAPON_SYNERGY_DEFS[0];
+    return {
+      stat: def.stat,
+      prefix: def.prefix,
+      value: def.minVal,
+      isPct: def.isPct,
+      isSynergy: true,
+      temperRank: 0,
+      label: formatAffixLabel(def, def.minVal, def.isPct, def.stat, 0)
+    };
+  }
+
+
+
   function formatAffixLabel(def, val, isPct, stat, temperRank) {
     var base;
     if (def && typeof def.labelFn === 'function') {
@@ -12169,6 +12546,13 @@ button.skill-node.maxed:disabled {
     var rar = RARITIES[rarityKey];
 
     var affixes = rollAffixesForItem(rarityKey, level);
+    var synChance = rarityKey === 'legendary' ? 0.80 : (rarityKey === 'epic' ? 0.50 : (rarityKey === 'rare' ? 0.30 : 0));
+    if (synChance > 0 && Math.random() < synChance) {
+      var synAf = rollWeaponSynergyAffix(null);
+      var capW = getItemMaxMods({ rarity: rarityKey });
+      if (affixes.length >= capW && affixes.length > 0) affixes[affixes.length - 1] = synAf;
+      else affixes.push(synAf);
+    }
     var bonusMap = {};
     for (var i = 0; i < affixes.length; i++) {
       bonusMap[affixes[i].stat] = (bonusMap[affixes[i].stat] || 0) + affixes[i].value;
@@ -12680,6 +13064,136 @@ button.skill-node.maxed:disabled {
 
     return { ok: true, affixes: newAffixes, cost: cost };
   }
+
+  function rerollItemTargeted(progress, item, targetMode) {
+    if (!progress || !item) return { ok: false, reason: 'No item selected.' };
+    if (!Array.isArray(item.affixes)) item.affixes = [];
+    var maxMods = getItemMaxMods(item);
+    var baseCost = getWorkbenchActionCost(item, 'reroll_mods');
+    var mode = targetMode || 'offensive';
+    var cost = mode === 'synergy' ? (baseCost + 25) : (baseCost + 15);
+    if ((progress.scrap || 0) < cost) {
+      return { ok: false, reason: 'Need ' + cost + ' Scrap for targeted reforge.' };
+    }
+    if (mode === 'synergy' && item.itemType === 'gear') {
+      return { ok: false, reason: 'Fire/Electric Synergies can only be forged on weapons.' };
+    }
+
+    progress.scrap -= cost;
+    if (mode === 'synergy') {
+      var prevSyn = null;
+      var synIdx = -1;
+      for (var i = 0; i < item.affixes.length; i++) {
+        if (item.affixes[i] && SYNERGY_DEF_BY_STAT[item.affixes[i].stat]) {
+          prevSyn = item.affixes[i].stat;
+          synIdx = i;
+          break;
+        }
+      }
+      var newSyn = rollWeaponSynergyAffix(prevSyn);
+      if (synIdx >= 0) {
+        item.affixes[synIdx] = newSyn;
+      } else if (item.affixes.length < maxMods) {
+        item.affixes.push(newSyn);
+      } else if (item.affixes.length > 0) {
+        item.affixes[item.affixes.length - 1] = newSyn;
+      } else {
+        item.affixes.push(newSyn);
+      }
+      if (typeof syncItemBonusMap === 'function') syncItemBonusMap(item);
+      return { ok: true, affix: newSyn, cost: cost };
+    } else {
+      // Targeted offensive / elemental reforge (Crit, Fire, Electric, Damage, Attack Speed)
+      var offStats = ['fireDmgPct', 'elecDmgPct', 'critChance', 'critDamage', 'damagePct', 'attackSpeed'];
+      var targetCount = Math.min(maxMods, Math.max(1, item.affixes.length));
+      var picked = [];
+      var used = {};
+      var keptSyn = null;
+      for (var j = 0; j < item.affixes.length; j++) {
+        if (item.affixes[j] && SYNERGY_DEF_BY_STAT[item.affixes[j].stat]) {
+          keptSyn = item.affixes[j];
+          break;
+        }
+      }
+      if (keptSyn) { picked.push(keptSyn); used[keptSyn.stat] = true; }
+      while (picked.length < targetCount) {
+        var avail = offStats.filter(function (s) { return !used[s] && AFFIX_DEF_BY_STAT[s]; });
+        if (!avail.length) break;
+        var st = avail[Math.floor(Math.random() * avail.length)];
+        used[st] = true;
+        var rolled = rollSingleAffix(AFFIX_DEF_BY_STAT[st], item.rarity || 'rare', item.level || 1);
+        picked.push({
+          stat: rolled.stat,
+          value: rolled.value,
+          isPct: rolled.isPct,
+          label: rolled.label,
+          temperRank: 0
+        });
+      }
+      item.affixes = picked;
+      if (typeof syncItemBonusMap === 'function') syncItemBonusMap(item);
+      return { ok: true, affixes: picked, cost: cost };
+    }
+  }
+
+  function findDuplicateBagIndices(progress) {
+    if (!progress || !Array.isArray(progress.inventory)) return [];
+    var eqWeapons = {};
+    if (Array.isArray(progress.weapons)) {
+      for (var w = 0; w < progress.weapons.length; w++) {
+        var ew = progress.weapons[w];
+        if (ew) eqWeapons[ew.toolKey || ew.type] = RARITY_ORDER.indexOf(ew.rarity || 'common');
+      }
+    }
+    var eqGear = {};
+    if (progress.equipment) {
+      for (var sk in progress.equipment) {
+        var eg = progress.equipment[sk];
+        if (eg) eqGear[sk] = RARITY_ORDER.indexOf(eg.rarity || 'common');
+      }
+    }
+    var seenInBag = {};
+    var dupIndices = [];
+    for (var i = 0; i < progress.inventory.length; i++) {
+      var it = progress.inventory[i];
+      if (!it) continue;
+      var rk = it.rarity || 'common';
+      if (rk === 'legendary') continue; // Never auto-salvage legendaries
+      var rIdx = RARITY_ORDER.indexOf(rk);
+      var isWpn = (it.itemType === 'weapon' || !!it.toolKey);
+      var key = isWpn ? ('w:' + (it.toolKey || it.type)) : ('g:' + (it.slot || 'gear'));
+      var eqRank = isWpn ? eqWeapons[it.toolKey || it.type] : eqGear[it.slot];
+      if (typeof eqRank === 'number' && rIdx <= eqRank) {
+        dupIndices.push(i);
+      } else if (seenInBag[key]) {
+        dupIndices.push(i);
+      } else {
+        seenInBag[key] = true;
+      }
+    }
+    return dupIndices;
+  }
+
+  function salvageDuplicateDrops(progress) {
+    var indices = findDuplicateBagIndices(progress);
+    if (!indices.length) return { count: 0, scrapGained: 0 };
+    var idxSet = {};
+    for (var i = 0; i < indices.length; i++) idxSet[indices[i]] = true;
+    var kept = [];
+    var scrapGained = 0;
+    for (var j = 0; j < progress.inventory.length; j++) {
+      var it = progress.inventory[j];
+      if (idxSet[j] && it) {
+        scrapGained += Math.max(getItemSellValue(it), Math.round((it.salvageScrap || it.salvageValue || 12) * 0.75));
+      } else if (it) {
+        kept.push(it);
+      }
+    }
+    progress.inventory = kept;
+    progress.scrap = (progress.scrap || 0) + scrapGained;
+    return { count: indices.length, scrapGained: scrapGained };
+  }
+
 
   function tuneItemBaseStat(progress, item) {
     if (!progress || !item) return { ok: false, reason: 'invalid_args' };
@@ -13363,6 +13877,83 @@ button.skill-node.maxed:disabled {
     };
   }
 
+
+  // =========================================================================
+  // 6F. CHIEF HANK'S REPEATABLE ZONE BOUNTIES (v3.8)
+  // =========================================================================
+  var ZONE_BOUNTIES = [
+    { id: 'b_salvage_yard', zoneId: 'salvage_yard', zoneName: 'The Salvage Yard', title: 'Scrapper Purge', desc: 'Defeat 10 hostiles in The Salvage Yard.', target: 10, scrap: 75, xp: 90, rarity: 'rare', itemKind: 'weapon' },
+    { id: 'b_foundry_floor', zoneId: 'foundry_floor', zoneName: 'The Foundry Floor', title: 'Foundry Welder Hunt', desc: 'Defeat 12 hostiles in The Foundry Floor.', target: 12, scrap: 110, xp: 130, rarity: 'rare', itemKind: 'gear' },
+    { id: 'b_dyno_vault', zoneId: 'dyno_vault', zoneName: 'The Dyno Vault', title: 'Dyno Containment', desc: 'Defeat 12 hostiles in The Dyno Vault.', target: 12, scrap: 145, xp: 170, rarity: 'rare', itemKind: 'weapon' },
+    { id: 'b_paint_booth', zoneId: 'paint_booth', zoneName: 'The Paint Booth', title: 'Acid Booth Sweep', desc: 'Defeat 14 hostiles in The Paint Booth.', target: 14, scrap: 185, xp: 215, rarity: 'epic', itemKind: 'gear' },
+    { id: 'b_proving_grounds', zoneId: 'proving_grounds', zoneName: 'Proving Grounds', title: 'Track Time Trial', desc: 'Defeat 14 hostiles in Proving Grounds.', target: 14, scrap: 225, xp: 265, rarity: 'epic', itemKind: 'weapon' },
+    { id: 'b_freight_tunnels', zoneId: 'freight_tunnels', zoneName: 'Freight Tunnels', title: 'Rail Line Clearance', desc: 'Defeat 15 hostiles in Freight Tunnels.', target: 15, scrap: 265, xp: 315, rarity: 'epic', itemKind: 'gear' },
+    { id: 'b_coolant_works', zoneId: 'coolant_works', zoneName: 'Coolant Works', title: 'Cryo-Sump Purge', desc: 'Defeat 15 hostiles in Coolant Works.', target: 15, scrap: 305, xp: 365, rarity: 'epic', itemKind: 'weapon' },
+    { id: 'b_stamping_mill', zoneId: 'stamping_mill', zoneName: 'Stamping Mill', title: 'Press Bay Heavy Sweep', desc: 'Defeat 16 hostiles in Stamping Mill.', target: 16, scrap: 345, xp: 415, rarity: 'epic', itemKind: 'gear' },
+    { id: 'b_reactor_conduit', zoneId: 'reactor_conduit', zoneName: 'Reactor Conduit', title: 'Busbar Overload Sweep', desc: 'Defeat 16 hostiles in Reactor Conduit.', target: 16, scrap: 395, xp: 475, rarity: 'epic', itemKind: 'weapon' },
+    { id: 'b_directorate_core', zoneId: 'directorate_core', zoneName: 'Black-Arc Core', title: 'Black-Arc Core Cull', desc: 'Defeat 18 hostiles in Black-Arc Core.', target: 18, scrap: 465, xp: 560, rarity: 'legendary', itemKind: 'weapon' }
+  ];
+
+  function getZoneBountyById(id) {
+    for (var i = 0; i < ZONE_BOUNTIES.length; i++) {
+      if (ZONE_BOUNTIES[i].id === id) return ZONE_BOUNTIES[i];
+    }
+    return null;
+  }
+
+  function ensureBountyState(progress) {
+    if (!progress) return { activeId: null, progress: 0, completedCounts: {} };
+    if (!progress.bounties || typeof progress.bounties !== 'object') {
+      progress.bounties = { activeId: null, progress: 0, completedCounts: {} };
+    }
+    if (!progress.bounties.completedCounts) progress.bounties.completedCounts = {};
+    return progress.bounties;
+  }
+
+  function acceptZoneBounty(progress, bountyId) {
+    var b = getZoneBountyById(bountyId);
+    if (!b) return { ok: false, reason: 'Unknown bounty.' };
+    var bs = ensureBountyState(progress);
+    bs.activeId = b.id;
+    bs.progress = 0;
+    return { ok: true, bounty: b };
+  }
+
+  function recordBountyKill(progress, zoneId) {
+    var bs = ensureBountyState(progress);
+    if (!bs.activeId) return null;
+    var b = getZoneBountyById(bs.activeId);
+    if (!b || b.zoneId !== zoneId) return null;
+    var wasDone = bs.progress >= b.target;
+    bs.progress = Math.min(b.target, (bs.progress || 0) + 1);
+    return { bounty: b, progress: bs.progress, justCompleted: !wasDone && bs.progress >= b.target };
+  }
+
+  function claimZoneBounty(progress) {
+    var bs = ensureBountyState(progress);
+    var b = getZoneBountyById(bs.activeId);
+    if (!b || (bs.progress || 0) < b.target) return { ok: false, reason: 'Bounty not complete yet.' };
+    progress.scrap = (progress.scrap || 0) + b.scrap;
+    var lvlRes = typeof grantXp === 'function' ? grantXp(progress, b.xp) : null;
+    var zIdx = ZONE_BOUNTIES.indexOf(b);
+    var itemLv = Math.max(1, zIdx + 1);
+    var rewardItem = b.itemKind === 'weapon'
+      ? rollWeaponItem(itemLv, b.rarity, null)
+      : rollGearItem(itemLv, b.rarity, null);
+    if (!Array.isArray(progress.inventory)) progress.inventory = [];
+    var addedToBag = false;
+    if (progress.inventory.length < MAX_BAG_SLOTS) {
+      progress.inventory.push(rewardItem);
+      addedToBag = true;
+    } else {
+      progress.scrap += getItemSellValue(rewardItem);
+    }
+    bs.completedCounts[b.id] = (bs.completedCounts[b.id] || 0) + 1;
+    bs.activeId = null;
+    bs.progress = 0;
+    return { ok: true, bounty: b, item: rewardItem, addedToBag: addedToBag, lvlRes: lvlRes };
+  }
+
   // =========================================================================
   // 6E. TOOL DEALER STOCK (Slick Rick) & AUTO-SALVAGE (v0.9.9)
   // =========================================================================
@@ -13576,10 +14167,14 @@ button.skill-node.maxed:disabled {
       statusDuration: 0
     };
 
+    var activeSynergies = {};
     function applyAffixList(affixes) {
       if (!Array.isArray(affixes)) return;
       for (var i = 0; i < affixes.length; i++) {
         var af = affixes[i];
+        if (af && SYNERGY_DEF_BY_STAT[af.stat]) {
+          activeSynergies[af.stat] = af.value || SYNERGY_DEF_BY_STAT[af.stat].minVal;
+        }
         if (!af || typeof af.value !== 'number') continue;
         switch (af.stat) {
           case 'maxHp': totals.maxHp += af.value; break;
@@ -13610,6 +14205,20 @@ button.skill-node.maxed:disabled {
       }
     }
 
+    // Collect Fire/Electric synergies across both equipped weapons for 2-weapon combo builds
+    if (p && Array.isArray(p.weapons)) {
+      for (var _sw = 0; _sw < p.weapons.length; _sw++) {
+        var swp = p.weapons[_sw];
+        if (swp && Array.isArray(swp.affixes)) {
+          for (var _sa = 0; _sa < swp.affixes.length; _sa++) {
+            var saf = swp.affixes[_sa];
+            if (saf && SYNERGY_DEF_BY_STAT[saf.stat]) {
+              activeSynergies[saf.stat] = saf.value || SYNERGY_DEF_BY_STAT[saf.stat].minVal;
+            }
+          }
+        }
+      }
+    }
     // Aggregate equipped weapon base stats + affixes
     var baseWpnDamage = 18;
     var baseWpnSpeed = 2.0;
@@ -13694,7 +14303,8 @@ button.skill-node.maxed:disabled {
       skillDmgMult: Math.round(skillDmgMult * 1000) / 1000,
       dashCdrMult: Math.round(dashCdrMult * 1000) / 1000,
       flaskHealMult: Math.round(flaskHealMult * 1000) / 1000,
-      bonusFlasks: bonusFlasks
+      bonusFlasks: bonusFlasks,
+      synergies: activeSynergies
     };
   }
 
@@ -13785,20 +14395,20 @@ button.skill-node.maxed:disabled {
         type: 'car_lift',
         bayLabel: 'BAY 1',
         label: 'Bay 1 — Car on Hydraulic Lift',
-        x: 3.8, y: 3.9, halfW: 1.35, halfH: 1.05, solid: true, color: '#dc2626'
+        x: 3.8, y: 3.9, halfW: 1.45, halfH: 1.15, solid: true, color: '#dc2626'
       },
       {
         id: 'bay2_slackoff_truck',
         type: 'tool_truck',
         bayLabel: 'BAY 2',
         label: 'SLACK-OFF Tool Truck',
-        x: 9.0, y: 3.3, halfW: 2.05, halfH: 0.95, solid: true
+        x: 9.0, y: 3.3, halfW: 2.05, halfH: 1.05, solid: true
       },
       {
         id: 'npc_tool_dealer',
         type: 'npc_dealer',
         label: 'Slick Rick — Tool Dealer (Buy & Sell)',
-        shortLabel: 'TOOL DEALER',
+        shortLabel: 'SLICK RICK',
         interactType: 'dealer',
         interactRadius: 2.5,
         x: 10.35, y: 4.9, halfW: 0.45, halfH: 0.45, solid: true
@@ -13807,7 +14417,7 @@ button.skill-node.maxed:disabled {
         id: 'npc_shop_manager',
         type: 'npc_manager',
         label: 'Chief Hank — Shop Manager (Quests)',
-        shortLabel: 'SHOP MANAGER',
+        shortLabel: 'CHIEF HANK',
         interactType: 'quest_npc',
         interactRadius: 2.5,
         x: 5.5, y: 4.9, halfW: 0.45, halfH: 0.45, solid: true
@@ -17574,8 +18184,13 @@ button.skill-node.maxed:disabled {
   }
 
   function isWalkable(map, wx, wy, radius) {
+    if (!map || isNaN(wx) || isNaN(wy)) return false;
     var r = radius || 0.28;
+    if (wx - r < 0.85 || wy - r < 0.85 || wx + r > (map.width || 18) - 0.85 || wy + r > (map.height || 18) - 0.85) {
+      return false;
+    }
     var checks = [
+      [wx, wy],
       [wx - r, wy - r],
       [wx + r, wy - r],
       [wx - r, wy + r],
@@ -18027,6 +18642,12 @@ button.skill-node.maxed:disabled {
       completedQuests: completedQuests,
       dealerStock: dealerStock,
       dealerStockLevel: dealerStockLevel,
+      runCount: typeof raw.runCount === 'number' && isFinite(raw.runCount) ? Math.max(0, Math.floor(raw.runCount)) : 0,
+      bounties: (raw.bounties && typeof raw.bounties === 'object') ? {
+        activeId: (typeof raw.bounties.activeId === 'string' && getZoneBountyById(raw.bounties.activeId)) ? raw.bounties.activeId : null,
+        progress: typeof raw.bounties.progress === 'number' && isFinite(raw.bounties.progress) ? Math.max(0, Math.floor(raw.bounties.progress)) : 0,
+        completedCounts: (raw.bounties.completedCounts && typeof raw.bounties.completedCounts === 'object') ? _clonePlainValue(raw.bounties.completedCounts, 0) : {}
+      } : { activeId: null, progress: 0, completedCounts: {} },
       scrap: typeof raw.scrap === 'number' && isFinite(raw.scrap) ? Math.max(0, Math.floor(raw.scrap)) : def.scrap,
       upgrades: {
         maxHp: (raw.upgrades && typeof raw.upgrades.maxHp === 'number') ? clamp(Math.floor(raw.upgrades.maxHp), 0, UPGRADE_DEFS.maxHp.maxLevel) : 0,
@@ -18330,6 +18951,15 @@ button.skill-node.maxed:disabled {
     addModifierToItem: addModifierToItem,
     temperItemModifier: temperItemModifier,
     rerollItemModifiers: rerollItemModifiers,
+    rerollItemTargeted: rerollItemTargeted,
+    findDuplicateBagIndices: findDuplicateBagIndices,
+    salvageDuplicateDrops: salvageDuplicateDrops,
+    WEAPON_SYNERGY_DEFS: WEAPON_SYNERGY_DEFS,
+    ZONE_BOUNTIES: ZONE_BOUNTIES,
+    ensureBountyState: ensureBountyState,
+    acceptZoneBounty: acceptZoneBounty,
+    recordBountyKill: recordBountyKill,
+    claimZoneBounty: claimZoneBounty,
     tuneItemBaseStat: tuneItemBaseStat,
     computePlayerStats: computePlayerStats,
     getDerivedStats: computePlayerStats,
@@ -21256,7 +21886,7 @@ button.skill-node.maxed:disabled {
     dirLight.target.position.set(cx, 0, cz);
     dirLight.castShadow = true;
 
-    var shadowMapSize = isMobile ? 1024 : 2048;
+    var shadowMapSize = isMobile ? 512 : 1024;
     var frustumExtent = 15.5;
     if (dirLight.shadow) {
       if (dirLight.shadow.mapSize) {
@@ -41112,45 +41742,139 @@ button.skill-node.maxed:disabled {
     updateHud();
   }
 
+  // v4.0 Safe GPU disposal helper (disposes per-entity geometries/materials while preserving shared cached assets)
+  function isSharedAsset(obj) {
+    if (!obj) return true;
+    if (obj === three.particleGeo || obj === three.shockGeo) return true;
+    if (obj.userData && (obj.userData.shared || obj.userData.cached)) return true;
+    if (three.particleMats) {
+      for (var mk in three.particleMats) {
+        if (three.particleMats[mk] === obj) return true;
+      }
+    }
+    return false;
+  }
+
+  function disposeObject3D(rootObj) {
+    if (!rootObj) return;
+    if (rootObj.userData && typeof rootObj.userData.dispose === 'function') {
+      try { rootObj.userData.dispose(); } catch (e) {}
+      return;
+    }
+    if (typeof rootObj.traverse === 'function') {
+      rootObj.traverse(function (child) {
+        if (child.geometry && !isSharedAsset(child.geometry) && typeof child.geometry.dispose === 'function') {
+          try { child.geometry.dispose(); } catch (e) {}
+        }
+        if (child.material) {
+          var mats = Array.isArray(child.material) ? child.material : [child.material];
+          for (var mi = 0; mi < mats.length; mi++) {
+            var mt = mats[mi];
+            if (mt && !isSharedAsset(mt) && typeof mt.dispose === 'function') {
+              try { mt.dispose(); } catch (e) {}
+            }
+          }
+        }
+      });
+    }
+  }
+
+  function releaseParticleMesh(m) {
+    if (!m) return;
+    m.visible = false;
+    if (!three.particlePool) three.particlePool = [];
+    if (three.particlePool.length < 140) {
+      three.particlePool.push(m);
+    } else if (three.scene) {
+      three.scene.remove(m);
+    }
+  }
+
+  function releaseShockMesh(m) {
+    if (!m) return;
+    m.visible = false;
+    if (!three.shockPool) three.shockPool = [];
+    if (three.shockPool.length < 28) {
+      three.shockPool.push(m);
+    } else {
+      if (m.material && !isSharedAsset(m.material)) {
+        try { m.material.dispose(); } catch (e) {}
+      }
+      if (three.scene) three.scene.remove(m);
+    }
+  }
+
+  function releaseFloatTextObj(ft) {
+    if (!ft) return;
+    if (!three.floatTextPool) three.floatTextPool = [];
+    if (three.floatTextPool.length < 64) {
+      three.floatTextPool.push(ft);
+    }
+  }
+
   function clearDynamic3D() {
     var k;
     for (k in three.enemyMeshes) {
-      if (three.enemyMeshes[k]) three.scene.remove(rigObj(three.enemyMeshes[k]));
+      if (three.enemyMeshes[k]) {
+        var eObj = rigObj(three.enemyMeshes[k]);
+        three.scene.remove(eObj);
+        disposeObject3D(eObj);
+      }
     }
     three.enemyMeshes = {};
     for (k in three.crateMeshes) {
-      if (three.crateMeshes[k]) three.scene.remove(three.crateMeshes[k]);
+      if (three.crateMeshes[k]) {
+        three.scene.remove(three.crateMeshes[k]);
+        disposeObject3D(three.crateMeshes[k]);
+      }
     }
     three.crateMeshes = {};
     for (k in three.dropMeshes) {
       if (three.dropMeshes[k]) {
-        if (three.dropMeshes[k].userData && three.dropMeshes[k].userData.dispose) {
-          three.dropMeshes[k].userData.dispose();
-        }
+        disposeObject3D(three.dropMeshes[k]);
         three.scene.remove(three.dropMeshes[k]);
       }
     }
     three.dropMeshes = {};
     for (k in three.telegraphMeshes) {
       if (three.telegraphMeshes[k]) {
-        if (three.telegraphMeshes[k].userData && three.telegraphMeshes[k].userData.dispose) {
-          three.telegraphMeshes[k].userData.dispose();
-        }
+        disposeObject3D(three.telegraphMeshes[k]);
         three.scene.remove(three.telegraphMeshes[k]);
       }
     }
     three.telegraphMeshes = {};
 
     for (var i = 0; i < state.projectiles.length; i++) {
-      if (state.projectiles[i].mesh) three.scene.remove(state.projectiles[i].mesh);
+      if (state.projectiles[i].mesh) {
+        three.scene.remove(state.projectiles[i].mesh);
+        disposeObject3D(state.projectiles[i].mesh);
+      }
     }
     for (var j = 0; j < state.vfx.length; j++) {
       var v = state.vfx[j];
       if (v.mesh) {
-        if (v.mesh.userData && v.mesh.userData.dispose) v.mesh.userData.dispose();
-        three.scene.remove(v.mesh);
+        if (v.kind === 'particle') {
+          releaseParticleMesh(v.mesh);
+        } else if (v.kind === 'shock') {
+          releaseShockMesh(v.mesh);
+        } else {
+          disposeObject3D(v.mesh);
+          three.scene.remove(v.mesh);
+        }
       }
     }
+    for (var fi = 0; fi < state.floatTexts.length; fi++) {
+      releaseFloatTextObj(state.floatTexts[fi]);
+    }
+    if (Array.isArray(state.bossHazards)) {
+      for (var hi = 0; hi < state.bossHazards.length; hi++) {
+        if (state.bossHazards[hi].mesh) {
+          disposeObject3D(state.bossHazards[hi].mesh);
+          three.scene.remove(state.bossHazards[hi].mesh);
+        }
+      }
+    }
+    state.bossHazards = [];
     state.projectiles = [];
     state.vfx = [];
     state.floatTexts = [];
@@ -41336,11 +42060,17 @@ button.skill-node.maxed:disabled {
   }
 
   function enterGarage(healFull) {
+    var returnedFromRun = (state.mode === 'zone');
     clearDynamic3D();
     if (VFX3D && typeof VFX3D.clearAllVFX === 'function') VFX3D.clearAllVFX(three.scene);
     Env3D.clearMapScene(three.scene);
     state.mode = 'garage';
     state.currentZoneId = 'garage';
+    if (returnedFromRun && state.progress) {
+      state.progress.runCount = (state.progress.runCount || 0) + 1;
+      state.rickFreshStock = true;
+      ensureDealerStock(true);
+    }
     setTimeout(saveLiveSession, 50);
     state.map = Sys.createGarageMap();
     state.enemies = [];
@@ -41368,7 +42098,7 @@ button.skill-node.maxed:disabled {
     Audio.playMusic('garage');
     syncHankQuestBadge();
     updateHud();
-    showToast('Ironwrought Garage — Talk to Chief Hank for Work Orders, SLACK-OFF Dealer, or Workbench Skill Tree', '#38bdf8');
+    showToast(returnedFromRun ? '🚚 Slick Rick restocked the SLACK-OFF truck with fresh gear!' : 'Ironwrought Garage — Talk to Chief Hank for Bounties, SLACK-OFF Dealer, or Workbench', returnedFromRun ? '#f59e0b' : '#38bdf8');
 
     var Lore = getLore();
     var sf = ensureStoryFlags();
@@ -41440,6 +42170,20 @@ button.skill-node.maxed:disabled {
       inst.hp = se.hp;
       inst.maxHp = se.maxHp || inst.maxHp;
       if (typeof se.damage === 'number') inst.damage = se.damage;
+      // v4.0.3 Souls-like combat balance: tankier bosses for full moveset playout, crisp punchy regular mobs
+      if (se.isBoss) {
+        inst.maxHp = Math.round((inst.maxHp || inst.hp || 400) * 1.85);
+        inst.hp = inst.maxHp;
+        inst.bossPhases = Math.max(2, inst.bossPhases || 2);
+        inst.phase2Threshold = 0.5;
+        inst.maxStagger = Math.round(145 + (state.map && state.map.level ? state.map.level : 1) * 24);
+        inst.stagger = 0;
+        inst.staggerCount = 0;
+      } else {
+        inst.maxHp = Math.max(18, Math.round((inst.maxHp || inst.hp || 40) * 0.90));
+        inst.hp = inst.maxHp;
+        inst.damage = Math.max(4, Math.round((inst.damage || 10) * 1.28));
+      }
       if (typeof se.moveSpeed === 'number') inst.moveSpeed = se.moveSpeed;
       if (typeof se.radius === 'number') inst.radius = se.radius;
       if (typeof se.attackRange === 'number') inst.attackRange = se.attackRange;
@@ -41856,12 +42600,20 @@ button.skill-node.maxed:disabled {
     var colInt = hexToInt(colorHex, 0xfbbf24);
     var mat = getCachedParticleMat(colInt);
     var geo = getParticleGeo();
+    if (!three.particlePool) three.particlePool = [];
     for (var i = 0; i < n; i++) {
-      var m = new THREE.Mesh(geo, mat);
+      var m = three.particlePool.length > 0 ? three.particlePool.pop() : null;
+      if (!m) {
+        m = new THREE.Mesh(geo, mat);
+        three.scene.add(m);
+      } else {
+        m.material = mat;
+        m.visible = true;
+      }
+      m.scale.set(1, 1, 1);
       m.position.set(wx, 0.7 + Math.random() * 0.45, wy);
       var a = Math.random() * Math.PI * 2;
       var spd = (0.4 + Math.random() * 0.85) * speed;
-      three.scene.add(m);
       state.vfx.push({
         kind: 'particle',
         mesh: m,
@@ -41886,31 +42638,45 @@ button.skill-node.maxed:disabled {
   }
 
   function spawnShockwave(wx, wy, maxRadius, colorHex, duration) {
-    var geo = new THREE.RingGeometry(0.35, 0.65, 24);
-    var mat = new THREE.MeshBasicMaterial({
-      color: hexToInt(colorHex, 0xc084fc),
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.88
-    });
-    var m = new THREE.Mesh(geo, mat);
-    m.rotation.x = -Math.PI / 2;
+    if (!three.shockGeo) three.shockGeo = new THREE.RingGeometry(0.35, 0.65, 24);
+    if (!three.shockPool) three.shockPool = [];
+    var colInt = hexToInt(colorHex, 0xc084fc);
+    var m = three.shockPool.length > 0 ? three.shockPool.pop() : null;
+    if (!m) {
+      var mat = new THREE.MeshBasicMaterial({
+        color: colInt,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.88
+      });
+      m = new THREE.Mesh(three.shockGeo, mat);
+      m.rotation.x = -Math.PI / 2;
+      three.scene.add(m);
+    } else {
+      m.material.color.setHex(colInt);
+      m.material.opacity = 0.88;
+      m.visible = true;
+    }
+    m.scale.set(0.2, 0.2, 1);
     m.position.set(wx, 0.12, wy);
-    three.scene.add(m);
     state.vfx.push({ kind: 'shock', mesh: m, maxRadius: maxRadius, t: 0, dur: duration });
   }
 
   function addFloatText(wx, wy, text, color, isBig) {
-    state.floatTexts.push({
-      x: wx + (Math.random() - 0.5) * 0.35,
-      y: wy + (Math.random() - 0.5) * 0.35,
-      z: 1.45,
-      text: String(text),
-      color: color || '#ffffff',
-      isBig: !!isBig,
-      t: 0,
-      dur: 0.9
-    });
+    var maxFloats = isMobilePerf ? 28 : 44;
+    if (state.floatTexts.length >= maxFloats) {
+      releaseFloatTextObj(state.floatTexts.shift());
+    }
+    var ft = (three.floatTextPool && three.floatTextPool.length > 0) ? three.floatTextPool.pop() : {};
+    ft.x = wx + (Math.random() - 0.5) * 0.35;
+    ft.y = wy + (Math.random() - 0.5) * 0.35;
+    ft.z = 1.45;
+    ft.text = String(text);
+    ft.color = color || '#ffffff';
+    ft.isBig = !!isBig;
+    ft.t = 0;
+    ft.dur = 0.9;
+    state.floatTexts.push(ft);
   }
 
   function addScreenShake(amount, kickX, kickY) {
@@ -41939,6 +42705,7 @@ button.skill-node.maxed:disabled {
     f.charges--;
     var healAmt = Math.round(state.player.maxHp * (f.healPct || 0.45));
     state.player.hp = Math.min(state.player.maxHp, state.player.hp + healAmt);
+    state.player.flaskDrinkTimer = 0.85;
     Audio.playSfx('pickup');
     spawnParticles(state.player.x, state.player.y, 0x4ade80, 14, 2.8, 0.5);
     addFloatText(state.player.x, state.player.y, '+' + healAmt + ' HP', '#4ade80', true);
@@ -42052,20 +42819,26 @@ button.skill-node.maxed:disabled {
 
   function applyBossStagger(boss, staggerAmount, dirX, dirY) {
     if (!boss || !boss.isBoss || boss.dead || !staggerAmount || staggerAmount <= 0) return false;
+    if ((boss.phase2ArmorTimer || 0) > 0) return false; // Transition armor prevents skipping Phase 2
     if (typeof boss.maxStagger !== 'number' || boss.maxStagger <= 0) {
-      boss.maxStagger = Math.round(95 + (state.map && state.map.level ? state.map.level : 1) * 18);
+      boss.maxStagger = Math.round(145 + (state.map && state.map.level ? state.map.level : 1) * 24);
       boss.stagger = 0;
       boss.staggerTimer = 0;
       boss.staggerCooldown = 0;
+      boss.staggerCount = 0;
     }
+    boss._lastPoiseHitT = state.time;
     if ((boss.staggerTimer || 0) > 0 || (boss.staggerCooldown || 0) > 0) return false;
     boss.stagger = Math.min(boss.maxStagger, (boss.stagger || 0) + staggerAmount);
     if (boss.stagger >= boss.maxStagger) {
       boss.stagger = 0;
-      boss.staggerTimer = 2.6;
-      boss.staggerCooldown = 4.5;
+      boss.staggerCount = (boss.staggerCount || 0) + 1;
+      boss.maxStagger = Math.round(boss.maxStagger * 1.25); // Escalating poise prevents stunlock
+      boss.staggerTimer = 2.2;
+      boss.staggerCooldown = 5.0;
       boss.telegraphTimer = 0;
-      boss.slamTimer = Math.max(boss.slamTimer || 0, 2.8);
+      boss.recoveryTimer = 0;
+      boss.slamTimer = Math.max(boss.slamTimer || 0, 2.5);
       clearEnemyTelegraphs(boss.id);
       // Heavy hitstop + directional punch + golden stagger burst
       state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.115);
@@ -42075,9 +42848,9 @@ button.skill-node.maxed:disabled {
       if (VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
         VFX3D.spawnArcWeldingSparks(three.scene, boss.x, boss.y, true);
       }
-      Audio.playSfx('boss_slam');
-      addFloatText(boss.x, boss.y, 'STAGGERED!', '#fde047', true);
-      showToast('⚡ ' + (boss.name || 'BOSS') + ' STAGGERED! (+35% DMG)', '#fde047');
+      Audio.playSfx('hammer_slam');
+      addFloatText(boss.x, boss.y, 'POISE BROKEN!', '#fde047', true);
+      showToast('⚡ ' + (boss.name || 'BOSS') + ' POISE BROKEN! (+35% PUNISH DMG)', '#fde047');
       return true;
     }
     return false;
@@ -42109,14 +42882,14 @@ button.skill-node.maxed:disabled {
           addScreenShake(0.26);
           spawnShockwave(enemy.x, enemy.y, 2.2, 0xfacc15, 0.34);
           spawnParticles(enemy.x, enemy.y, 0xfde047, 16, 3.8, 0.42);
-          Audio.playSfx('boss_slam');
+          Audio.playSfx('hammer_slam');
           addFloatText(enemy.x, enemy.y, 'GUARD BROKEN!', '#fde047', true);
           dmg *= 1.15;
         } else {
           shieldBlocked = true;
           dmg *= 0.20;
           knockback = Math.min(knockback || 0, 0.45);
-          Audio.playSfx('wrench');
+          Audio.playSfx('metal_clang');
           spawnParticles(enemy.x, enemy.y, 0x93c5fd, 8, 2.8, 0.25);
           addFloatText(enemy.x, enemy.y, 'BLOCKED', '#93c5fd', false);
         }
@@ -42131,8 +42904,12 @@ button.skill-node.maxed:disabled {
     if (enemy.statuses.shocked) {
       dmg *= 1.18;
     }
-    if (enemy.isBoss && (enemy.staggerTimer || 0) > 0) {
+    if (enemy.isBoss && (enemy.phase2ArmorTimer || 0) > 0) {
+      dmg *= 0.15; // Phase 2 transition armor
+    } else if (enemy.isBoss && (enemy.staggerTimer || 0) > 0) {
       dmg *= 1.35;
+    } else if (enemy.isBoss && (enemy.recoveryTimer || 0) > 0 && !hitOpts.isDot) {
+      dmg *= 1.20; // Clear Souls-like punish window bonus during boss recovery
     }
     if (enemy.isElite && enemy.affix === 'Armored') {
       dmg *= 0.82;
@@ -42150,8 +42927,68 @@ button.skill-node.maxed:disabled {
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + loh);
     }
 
+    var hadBurnBefore = !!(enemy.statuses && enemy.statuses.burning);
+    var hadShockBefore = !!(enemy.statuses && enemy.statuses.shocked);
     if (statusInfo) {
       applyStatus(enemy, statusInfo.id, statusInfo.duration, rawDamage, statusInfo.stacks);
+    }
+
+    // v3.8 Build-Defining Fire/Electric Weapon Synergies
+    var syns = (state.player && state.player.stats && state.player.stats.synergies) || null;
+    if (syns && !hitOpts.isDot && !hitOpts.isSynergyProc && enemy.hp > 0) {
+      var isFireHit = !!(statusInfo && statusInfo.id === 'burning');
+      var isShockHit = !!(statusInfo && statusInfo.id === 'shocked');
+      var wpnBase = (state.player.stats.damage || 24);
+
+      // 1. Thermal Overload: Ignited targets explode on Shock (or Shocked targets explode on Fire)
+      if (syns.syn_thermal_overload && ((hadBurnBefore && isShockHit) || (hadShockBefore && isFireHit))) {
+        if ((state.time - (enemy._lastOverloadT || -9)) >= 1.1) {
+          enemy._lastOverloadT = state.time;
+          var ovDmg = Math.round(wpnBase * (syns.syn_thermal_overload || 0.85));
+          spawnShockwave(enemy.x, enemy.y, 3.1, 0xf97316, 0.42);
+          spawnShockwave(enemy.x, enemy.y, 2.5, 0x38bdf8, 0.34);
+          spawnParticles(enemy.x, enemy.y, 0xfde047, 18, 4.2, 0.48);
+          if (VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
+            VFX3D.spawnArcWeldingSparks(three.scene, enemy.x, enemy.y, true);
+          }
+          Audio.playSfx('hammer_slam');
+          Audio.playSfx('arc_crackle');
+          addScreenShake(0.24);
+          state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.048);
+          addFloatText(enemy.x, enemy.y, 'OVERLOAD! ' + ovDmg, '#fde047', true);
+          for (var oi = 0; oi < state.enemies.length; oi++) {
+            var oe = state.enemies[oi];
+            if (!oe || oe.dead || Sys.dist(enemy.x, enemy.y, oe.x, oe.y) > 3.1 + oe.radius) continue;
+            damageEnemy(oe, ovDmg, false, 2.2, enemy.x, enemy.y, null, { isSynergyProc: true, stagger: 12 });
+          }
+        }
+      }
+
+      // 2. Arc-Conductive: Shocked targets take +28% bonus dmg on Fire & jump an arc spark
+      if (syns.syn_arc_conduit && hadShockBefore && (isFireHit || isShockHit)) {
+        var bonusArc = Math.max(2, Math.round(dmg * (syns.syn_arc_conduit || 0.28)));
+        enemy.hp -= bonusArc;
+        addFloatText(enemy.x, enemy.y, '+' + bonusArc + ' ARC', '#38bdf8', false);
+        var nearest = null, bestNd = 3.5;
+        for (var ai = 0; ai < state.enemies.length; ai++) {
+          var ae = state.enemies[ai];
+          if (!ae || ae === enemy || ae.dead) continue;
+          var nd = Sys.dist(enemy.x, enemy.y, ae.x, ae.y);
+          if (nd < bestNd) { bestNd = nd; nearest = ae; }
+        }
+        if (nearest) {
+          Audio.playSfx('arc_crackle');
+          var arcV = Models3D.createElectricArcEffect([{ x: enemy.x, y: 1.0, z: enemy.y }, { x: nearest.x, y: 1.0, z: nearest.y }], 0x38bdf8);
+          spawnModelVfx(arcV, 0.24);
+          damageEnemy(nearest, Math.round(wpnBase * 0.45), false, 0.8, enemy.x, enemy.y, { id: 'shocked', duration: 2.0 }, { isSynergyProc: true });
+        }
+      }
+
+      // 3. Voltaic Ignition: Crits on Burning foes chain 2 lightning arcs
+      if (syns.syn_voltaic_ignite && isCrit && (hadBurnBefore || isFireHit)) {
+        addFloatText(enemy.x, enemy.y, 'ARC IGNITE!', '#7dd3fc', true);
+        performChainLightning(enemy.x, enemy.y, 0, 4.4, 2, 3.6, 0.85, Math.round(wpnBase * 0.55), false, 2.2, 1.0, { isSynergyProc: true });
+      }
     }
 
     // Directional micro-knockback (smooth damped velocity impulse)
@@ -42221,14 +43058,30 @@ button.skill-node.maxed:disabled {
   function triggerBossPhase2(boss) {
     boss.currentPhase = 2;
     boss.phase = 2;
-    addScreenShake(0.5);
-    spawnShockwave(boss.x, boss.y, 6.0, 0xef4444, 0.65);
-    spawnParticles(boss.x, boss.y, 0xf97316, 26, 4.5, 0.7);
-    Audio.playSfx('boss_slam');
-    showToast('⚠ ' + boss.name + ' ENTERS PHASE 2: OVERDRIVE!', '#ef4444');
+    boss.phase2ArmorTimer = 1.85; // Brief transition armor so Phase 2 can't be skipped
+    boss.telegraphTimer = 0;
+    boss.recoveryTimer = 0;
+    boss.activeBossAttack = null;
+    boss.bossMoveDeck = [];
+    boss.p2HazardTimer = 5.0;
+    clearEnemyTelegraphs(boss.id);
+
+    // Furnace-Overdrive Visual & Audio Cue
+    addScreenShake(0.62);
+    spawnShockwave(boss.x, boss.y, 6.4, 0xf97316, 0.72);
+    spawnShockwave(boss.x, boss.y, 4.6, 0x38bdf8, 0.58);
+    spawnParticles(boss.x, boss.y, 0xf97316, 30, 5.0, 0.75);
+    if (VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
+      VFX3D.spawnArcWeldingSparks(three.scene, boss.x, boss.y, true);
+    }
+    Audio.playSfx('hammer_slam');
+    Audio.playSfx('arc_crackle');
+    addFloatText(boss.x, boss.y, 'FURNACE OVERDRIVE!', '#fb923c', true);
+    if (dom.bossAttackCallout) dom.bossAttackCallout.textContent = '🔥 PHASE 2 — FURNACE OVERDRIVE!';
+    showToast('🔥 ' + boss.name + ' ENTERS PHASE 2: FURNACE OVERDRIVE!', '#f97316');
 
     boss.bossCycleIdx = 0;
-    boss.slamTimer = 1.4;
+    boss.slamTimer = 1.85;
     // Summon 2 Welding Bots as Phase 2 adds for Overdrive V12 & Black-Arc Core
     if (boss.type === 'overdrive_v12' || boss.type === 'boss_core') {
       for (var i = 0; i < 2; i++) {
@@ -42318,6 +43171,29 @@ button.skill-node.maxed:disabled {
       }
       if (qCompletedNow) {
         showToast('📋 Work Order Complete! Return to Chief Hank!', '#fbbf24');
+        syncHankQuestBadge();
+      }
+    }
+    // v3.8 Slag Detonator synergy: Burning/Shredded foes explode on kill
+    var kSyns = (state.player && state.player.stats && state.player.stats.synergies) || null;
+    if (kSyns && kSyns.syn_slag_detonator && enemy.statuses && (enemy.statuses.burning || enemy.statuses.armor_shred)) {
+      var slDmg = Math.round((state.player.stats.damage || 24) * (kSyns.syn_slag_detonator || 1.1));
+      spawnShockwave(enemy.x, enemy.y, 3.3, 0xf97316, 0.44);
+      spawnParticles(enemy.x, enemy.y, 0xfb923c, 18, 4.2, 0.48);
+      addFloatText(enemy.x, enemy.y, 'SLAG BLAST!', '#fb923c', true);
+      for (var si = 0; si < state.enemies.length; si++) {
+        var se = state.enemies[si];
+        if (!se || se === enemy || se.dead) continue;
+        if (Sys.dist(enemy.x, enemy.y, se.x, se.y) <= 3.3 + se.radius) {
+          damageEnemy(se, slDmg, false, 2.4, enemy.x, enemy.y, { id: 'burning', duration: 3.2, stacks: 1 }, { isSynergyProc: true });
+        }
+      }
+    }
+    // v3.8 Hank Repeatable Zone Bounty progress tracking
+    if (Sys && typeof Sys.recordBountyKill === 'function' && state.currentZoneId) {
+      var bRes = Sys.recordBountyKill(state.progress, state.currentZoneId);
+      if (bRes && bRes.justCompleted) {
+        showToast('🎯 Zone Bounty Complete: ' + bRes.bounty.title + '! Claim at Chief Hank!', '#fde047');
         syncHankQuestBadge();
       }
     }
@@ -42564,6 +43440,32 @@ button.skill-node.maxed:disabled {
   function queueInputBuffer(action, duration) {
     var p = state.player;
     if (!p) return;
+
+    // v3.9 Dynamic Combat Intensity driver for Heavy Guitar Web Audio synth
+    if (Audio && typeof Audio.setCombatIntensity === 'function' && (state.time - (state._lastAudioIntT || 0)) >= 0.18) {
+      state._lastAudioIntT = state.time;
+      var targetIntensity = 0.15;
+      if (state.mode === 'zone') {
+        var activeAggro = 0;
+        var bossEngaged = false;
+        for (var ai = 0; ai < state.enemies.length; ai++) {
+          var ae = state.enemies[ai];
+          if (!ae || ae.dead) continue;
+          if (ae.aiState === 'chase' || ae.aiState === 'alert' || ae.isBoss) {
+            if (ae.isBoss && Sys.dist(p.x, p.y, ae.x, ae.y) < 16) bossEngaged = true;
+            if (Sys.dist(p.x, p.y, ae.x, ae.y) < 13) activeAggro++;
+          }
+        }
+        if (bossEngaged) {
+          targetIntensity = 1.0;
+        } else if (activeAggro > 0) {
+          targetIntensity = Math.min(0.95, 0.56 + activeAggro * 0.10 + (p.comboStep || 0) * 0.06);
+        } else {
+          targetIntensity = 0.28;
+        }
+      }
+      Audio.setCombatIntensity(targetIntensity);
+    }
     if (!p.inputBuffer) p.inputBuffer = { action: null, timer: 0 };
     // Prioritize dash/skill over buffered basic attack
     if (p.inputBuffer.timer > 0 && p.inputBuffer.action === 'dash' && action === 'attack') return;
@@ -42776,7 +43678,7 @@ button.skill-node.maxed:disabled {
       hitCratesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, fireDmg);
 
     } else if (toolKey === 'breaker') {
-      Audio.playSfx(step.isFinisher ? 'boss_slam' : 'breaker');
+      Audio.playSfx(step.isFinisher ? 'hammer_slam' : 'breaker');
       if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
         VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, toolKey, req.stepIdx, !!isCrit || !!step.isFinisher);
       } else {
@@ -42975,7 +43877,7 @@ button.skill-node.maxed:disabled {
     p.dashTimer = 0.21;
     p.dashDuration = 0.21;
     p.invulnTimer = wasDashCancel ? 0.34 : 0.30;
-    p.dashCd = 1.35;
+    p.dashCd = 1.25;
     p._dashDustTick = 0;
     spawnParticles(p.x, p.y, wasDashCancel ? 0x7dd3fc : 0x38bdf8, wasDashCancel ? 12 : 8, wasDashCancel ? 3.2 : 2.6, 0.30);
     if (VFX3D && typeof VFX3D.spawnDashDustPuff === 'function') {
@@ -43161,6 +44063,7 @@ button.skill-node.maxed:disabled {
     if (p.hitFlash > 0) p.hitFlash -= dt;
     if (p.stunTimer > 0) p.stunTimer -= dt;
     if (p.slowTimer > 0) p.slowTimer -= dt;
+    if (p.flaskDrinkTimer > 0) p.flaskDrinkTimer = Math.max(0, p.flaskDrinkTimer - dt);
     if (p.shockTimer > 0) p.shockTimer -= dt;
     if (p.shredTimer > 0) p.shredTimer -= dt;
     if (p.burnTimer > 0) {
@@ -43219,7 +44122,8 @@ button.skill-node.maxed:disabled {
       iy /= wLen;
     }
 
-    var speed = (p.stats.moveSpeed || 4.4) * (p.slowTimer > 0 ? 0.62 : 1.0);
+    var flaskSlowMult = (p.flaskDrinkTimer > 0) ? 0.52 : 1.0;
+    var speed = (p.stats.moveSpeed || 4.4) * (p.slowTimer > 0 ? 0.62 : 1.0) * flaskSlowMult;
     if (p.dashTimer > 0) {
       p.dashTimer -= dt;
       p.vx = p.dashDx * speed * 2.75;
@@ -43252,19 +44156,45 @@ button.skill-node.maxed:disabled {
       p.walkTime += dt;
     }
 
-    var nx = p.x + p.vx * dt;
-    var ny = p.y + p.vy * dt;
-    if (Sys.isWalkable(state.map, nx, p.y, p.radius)) p.x = nx;
-    if (Sys.isWalkable(state.map, p.x, ny, p.radius)) p.y = ny;
+    // v4.0 Sub-stepped movement prevents high-speed dash wall/prop tunneling
+    var moveDx = p.vx * dt;
+    var moveDy = p.vy * dt;
+    var moveDist = Math.hypot(moveDx, moveDy);
+    var subSteps = moveDist > 0.22 ? Math.min(4, Math.ceil(moveDist / 0.20)) : 1;
+    var sdx = moveDx / subSteps;
+    var sdy = moveDy / subSteps;
+    for (var ms = 0; ms < subSteps; ms++) {
+      if (Sys.isWalkable(state.map, p.x + sdx, p.y, p.radius)) p.x += sdx;
+      if (Sys.isWalkable(state.map, p.x, p.y + sdy, p.radius)) p.y += sdy;
+    }
+    // Safety unstuck nudge if player ever overlaps a solid collider
+    if (!Sys.isWalkable(state.map, p.x, p.y, p.radius)) {
+      for (var ur = 0.25; ur <= 1.25; ur += 0.25) {
+        var foundSafe = false;
+        for (var ua = 0; ua < 8; ua++) {
+          var uang = (ua / 8) * Math.PI * 2;
+          var ux = p.x + Math.cos(uang) * ur;
+          var uy = p.y + Math.sin(uang) * ur;
+          if (Sys.isWalkable(state.map, ux, uy, p.radius)) {
+            p.x = ux; p.y = uy; foundSafe = true; break;
+          }
+        }
+        if (foundSafe) break;
+      }
+    }
     updateExploredFog();
 
-    // Hazard tile burn check (Foundry slag grates)
+    // Deterministic FPS-independent hazard pit / slag grate burn check
     var tx = Math.floor(p.x);
     var ty = Math.floor(p.y);
     if (state.mode === 'zone' && state.map && state.map.theme === 'foundry_floor' && state.map.tiles && state.map.tiles[ty] && state.map.tiles[ty][tx] === Sys.TILE_TYPES.HAZARD && !isBossDoorTile(tx, ty)) {
-      if (state.time % 0.6 < dt && p.dashTimer <= 0) {
+      p._hazardTick = (p._hazardTick || 0) + dt;
+      if (p._hazardTick >= 0.55 && p.dashTimer <= 0) {
+        p._hazardTick = 0;
         hurtPlayer(6);
       }
+    } else {
+      p._hazardTick = 0;
     }
 
     if (three.playerMesh) {
@@ -43316,6 +44246,7 @@ button.skill-node.maxed:disabled {
     updateProjectiles(dt);
     updateEnemies(dt);
     updateDrops(dt);
+    updateBossHazards(dt);
     updateVfx(dt);
     if (VFX3D && typeof VFX3D.updateVFX === 'function') {
       VFX3D.updateVFX(three.scene, dt, state.time);
@@ -43359,9 +44290,9 @@ button.skill-node.maxed:disabled {
   }
 
   function getStationInteractReach(st) {
-    if (!st) return 2.35;
-    var base = st.interactRadius || st.radius || 2.35;
-    return Math.max(2.35, base);
+    if (!st) return 1.35;
+    var isGate = (st.id === 'dungeon_gate' || st.interactType === 'dungeon');
+    return isGate ? 1.55 : 1.35;
   }
 
   function updateNearbyStation() {
@@ -43621,7 +44552,10 @@ button.skill-node.maxed:disabled {
         if (hit && VFX3D && typeof VFX3D.spawnImpactBurst === 'function') {
           VFX3D.spawnImpactBurst(three.scene, pr.x, pr.y, pr.vfxStyle || 'impact', !!pr.isCrit);
         }
-        if (pr.mesh) three.scene.remove(pr.mesh);
+        if (pr.mesh) {
+          three.scene.remove(pr.mesh);
+          disposeObject3D(pr.mesh);
+        }
         state.projectiles.splice(i, 1);
       }
     }
@@ -43658,7 +44592,18 @@ button.skill-node.maxed:disabled {
   function hurtPlayer(rawDmg) {
     if (state.mode === 'garage') return;
     var p = state.player;
-    if (!p || p.invulnTimer > 0) return;
+    if (!p) return;
+    if (p.invulnTimer > 0) {
+      // Crisp Perfect Dodge feedback when i-framing through an active attack
+      if (p.dashTimer > 0 && (state.time - (p._lastPerfDodgeT || -9)) >= 0.45) {
+        p._lastPerfDodgeT = state.time;
+        p.dashCd = Math.max(0.25, (p.dashCd || 0) - 0.45);
+        state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.032);
+        spawnParticles(p.x, p.y, 0x38bdf8, 12, 3.6, 0.34);
+        addFloatText(p.x, p.y, 'PERFECT DODGE!', '#38bdf8', true);
+      }
+      return;
+    }
     var dr = p.stats ? (p.stats.damageReduction || 0) : 0;
     if (p.shredTimer > 0) dr = Math.max(0, dr - 0.15);
     var dmg = Math.max(1, Math.round(rawDmg * (1 - dr)));
@@ -43689,87 +44634,243 @@ button.skill-node.maxed:disabled {
     }
   }
 
-  function startBossV12Attack(e, p) {
-    var phase = e.currentPhase || 1;
-    var atkTable = e.attacks || e.bossAttacks || Sys.OVERDRIVE_V12_ATTACKS;
-    if (!atkTable) return;
-    var allKeys = Object.keys(atkTable);
-    var pool = [];
-    for (var i = 0; i < allKeys.length; i++) {
-      var ak = allKeys[i];
-      var ad = atkTable[ak];
-      if (ad && (ad.phase || 1) <= phase) pool.push(ak);
+  // v4.0.3 Souls-like 5-Attack Boss Moveset (clear windup -> active -> recovery punish windows)
+  var SOULS_BOSS_MOVESET = {
+    sweeping_cleave: {
+      name: 'Sweeping Cleave', shape: 'cone', range: 5.4, arcDeg: 155,
+      windup: 0.88, recovery: 0.95, dmgMult: 1.15, color: '#f97316', statusEffect: 'burn', statusDuration: 2.8, canComboP2: true
+    },
+    delayed_overhead_slam: {
+      name: 'Delayed Overhead Slam', shape: 'circle', radius: 3.7, isDelayed: true,
+      windup: 1.48, trackWindow: 0.62, recovery: 1.35, dmgMult: 1.55, color: '#ef4444', statusEffect: 'stun', statusDuration: 0.9
+    },
+    leaping_gap_closer: {
+      name: 'Leaping Gap-Closer', shape: 'circle', radius: 3.5, isLeap: true,
+      windup: 0.92, recovery: 1.10, dmgMult: 1.30, color: '#f59e0b', statusEffect: 'burn', statusDuration: 2.6, canComboP2: true
+    },
+    directional_shockwave: {
+      name: 'Directional Shockwave', shape: 'cone', range: 8.8, arcDeg: 32, isShockwaveLine: true,
+      windup: 0.96, recovery: 1.05, dmgMult: 1.35, color: '#38bdf8', statusEffect: 'shock', statusDuration: 2.8
+    },
+    arena_hazard_pattern: {
+      name: 'Furnace Hazard Barrage', shape: 'hazards', radius: 2.35,
+      windup: 0.72, recovery: 1.00, dmgMult: 1.10, color: '#fb923c', statusEffect: 'burn', statusDuration: 3.0
     }
-    if (!pool.length) pool = allKeys;
-    if (!pool.length) return;
+  };
+  var SOULS_MOVE_KEYS = ['sweeping_cleave', 'delayed_overhead_slam', 'leaping_gap_closer', 'directional_shockwave', 'arena_hazard_pattern'];
 
-    // v3.7: Cycle cleanly through phase-appropriate telegraphs (prioritizing newly unlocked Phase 2 signatures)
-    var p2Pool = [];
-    if (phase >= 2) {
-      for (var pi = 0; pi < pool.length; pi++) {
-        if ((atkTable[pool[pi]].phase || 1) >= 2) p2Pool.push(pool[pi]);
+  function spawnBossArenaHazard(wx, wy, radius, delaySec, damage, isElectric) {
+    if (!Array.isArray(state.bossHazards)) state.bossHazards = [];
+    var col = isElectric ? 0x38bdf8 : 0xf97316;
+    var tm = Models3D.createTelegraphMesh('circle', { radius: radius || 2.35, color: col });
+    tm.position.set(wx, 0.07, wy);
+    three.scene.add(tm);
+    state.bossHazards.push({
+      x: wx, y: wy, radius: radius || 2.35,
+      timer: delaySec || 1.25, duration: delaySec || 1.25,
+      damage: damage || 18, isElectric: !!isElectric, mesh: tm
+    });
+  }
+
+  function spawnSweepingArenaHazards(boss, p, count) {
+    var baseAng = Math.atan2(p.y - boss.y, p.x - boss.x);
+    var n = count || 4;
+    var dmg = Math.round((boss.damage || 16) * 1.15);
+    for (var i = 0; i < n; i++) {
+      var frac = (n > 1) ? (i / (n - 1) - 0.5) : 0;
+      var ang = baseAng + frac * 1.45;
+      var dist = 3.2 + (i % 2) * 2.1;
+      var hx = boss.x + Math.cos(ang) * dist;
+      var hy = boss.y + Math.sin(ang) * dist;
+      if (Sys.isWalkable(state.map, hx, hy, 0.4)) {
+        spawnBossArenaHazard(hx, hy, 2.35, 1.15 + i * 0.20, dmg, (i % 2 === 1));
       }
     }
-    var cycleOrder = (phase >= 2 && p2Pool.length > 0)
-      ? p2Pool.concat(pool.filter(function (k) { return p2Pool.indexOf(k) === -1; }))
-      : pool;
-    var cIdx = (e.bossCycleIdx || 0) % cycleOrder.length;
-    var atkKey = cycleOrder[cIdx];
-    e.bossCycleIdx = (cIdx + 1) % cycleOrder.length;
-    var def = atkTable[atkKey];
-    if (!def) return;
+  }
+
+  function updateBossHazards(dt) {
+    if (!Array.isArray(state.bossHazards) || !state.bossHazards.length) return;
+    var p = state.player;
+    for (var i = state.bossHazards.length - 1; i >= 0; i--) {
+      var hz = state.bossHazards[i];
+      hz.timer -= dt;
+      var prog = 1 - Math.max(0, hz.timer) / Math.max(0.1, hz.duration);
+      if (hz.mesh && hz.mesh.userData && hz.mesh.userData.setProgress) {
+        hz.mesh.userData.setProgress(prog);
+      }
+      if (hz.timer <= 0) {
+        var col = hz.isElectric ? 0x38bdf8 : 0xf97316;
+        spawnShockwave(hz.x, hz.y, hz.radius, col, 0.42);
+        spawnParticles(hz.x, hz.y, col, 16, 4.0, 0.46);
+        Audio.playSfx(hz.isElectric ? 'arc_crackle' : 'hammer_slam');
+        if (p && Sys.dist(p.x, p.y, hz.x, hz.y) <= hz.radius + p.radius) {
+          hurtPlayer(hz.damage);
+          applyPlayerStatus(hz.isElectric ? 'shock' : 'burn', 2.6);
+        }
+        if (hz.mesh) {
+          disposeObject3D(hz.mesh);
+          three.scene.remove(hz.mesh);
+        }
+        state.bossHazards.splice(i, 1);
+      }
+    }
+  }
+
+  function nextBossDeckMove(e) {
+    if (!Array.isArray(e.bossMoveDeck) || e.bossMoveDeck.length === 0) {
+      var deck = SOULS_MOVE_KEYS.slice();
+      for (var i = deck.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+      }
+      if (e._lastBossMove && deck[0] === e._lastBossMove && deck.length > 1) {
+        var sw = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = sw;
+      }
+      e.bossMoveDeck = deck;
+    }
+    var picked = e.bossMoveDeck.shift();
+    e._lastBossMove = picked;
+    return picked;
+  }
+
+  function startBossV12Attack(e, p, forcedMoveKey, isFollowUp) {
+    var phase = e.currentPhase || 1;
+    var atkKey = forcedMoveKey || nextBossDeckMove(e);
+    var def = SOULS_BOSS_MOVESET[atkKey] || SOULS_BOSS_MOVESET.sweeping_cleave;
 
     e.activeBossAttack = atkKey;
+    e.activeBossDef = def;
+    e._isP2FollowUp = !!isFollowUp;
     e.telegraphType = atkKey;
-    var dur = (def.telegraphDuration || 1.1) * (phase >= 2 ? 0.85 : 1.0);
+    var speedFactor = isFollowUp ? 0.68 : (phase >= 2 ? 0.86 : 1.0);
+    var dur = (def.windup || 1.0) * speedFactor;
     e.telegraphDuration = dur;
     e.telegraphTimer = dur;
+    e.telegraphTrackLeft = def.isDelayed ? ((def.trackWindow || 0.62) * speedFactor) : 0;
     e.telegraphAngle = Math.atan2(p.y - e.y, p.x - e.x);
+    e.facingAngle = e.telegraphAngle;
     e.telegraphTarget = { x: p.x, y: p.y };
 
     clearEnemyTelegraphs(e.id);
     if (def.shape === 'circle') {
-      var isSelfCentered = (def.radius >= 5.0 || atkKey === 'turbo_nova' || atkKey === 'blizzard_pulse' || atkKey === 'black_arc_nova' || atkKey === 'redline_protocol' || atkKey === 'arc_collapse' || atkKey === 'triple_stamp');
-      var cx = isSelfCentered ? e.x : p.x;
-      var cy = isSelfCentered ? e.y : p.y;
+      var cx = def.isLeap ? p.x : (e.x + Math.cos(e.telegraphAngle) * Math.min(2.6, Sys.dist(e.x, e.y, p.x, p.y)));
+      var cy = def.isLeap ? p.y : (e.y + Math.sin(e.telegraphAngle) * Math.min(2.6, Sys.dist(e.x, e.y, p.x, p.y)));
       e.telegraphTarget = { x: cx, y: cy };
-      var tm = Models3D.createTelegraphMesh('circle', { radius: def.radius || 4.0, color: hexToInt(def.color, 0xef4444) });
+      var tm = Models3D.createTelegraphMesh('circle', { radius: def.radius || 3.6, color: hexToInt(def.color, 0xef4444) });
       tm.position.set(cx, 0.06, cy);
       three.scene.add(tm);
       three.telegraphMeshes[e.id] = tm;
     } else if (def.shape === 'cone') {
       var cm = Models3D.createTelegraphMesh('cone', {
-        radius: def.range || 6.5,
-        angle: ((def.arcDeg || 72) * Math.PI) / 180,
+        radius: def.range || 5.4,
+        angle: ((def.arcDeg || 155) * Math.PI) / 180,
         color: hexToInt(def.color, 0xf97316)
       });
-      e.facingAngle = e.telegraphAngle;
       cm.position.set(e.x, 0.06, e.y);
       cm.rotation.y = Math.PI / 2 - e.telegraphAngle;
       three.scene.add(cm);
       three.telegraphMeshes[e.id] = cm;
-    } else if (def.shape === 'ring') {
-      var rm = Models3D.createTelegraphMesh('ring', {
-        innerRadius: def.innerRadius || 2.2,
-        radius: def.outerRadius || 6.2,
-        color: hexToInt(def.color, 0x38bdf8)
-      });
-      rm.position.set(e.x, 0.06, e.y);
-      three.scene.add(rm);
-      three.telegraphMeshes[e.id] = rm;
+    } else if (def.shape === 'hazards') {
+      // Spawn telegraphed arena hazard pattern right away while boss channels briefly
+      var hCount = phase >= 2 ? 5 : 3;
+      var hDmg = Math.round((e.damage || 16) * (def.dmgMult || 1.1));
+      spawnBossArenaHazard(p.x, p.y, def.radius || 2.35, 1.25, hDmg, phase >= 2);
+      for (var hi = 1; hi < hCount; hi++) {
+        var hAng = (hi / (hCount - 1)) * Math.PI * 2 + e.telegraphAngle;
+        var hDist = 3.0 + (hi % 2) * 1.9;
+        var hx = p.x + Math.cos(hAng) * hDist;
+        var hy = p.y + Math.sin(hAng) * hDist;
+        if (Sys.isWalkable(state.map, hx, hy, 0.4)) {
+          spawnBossArenaHazard(hx, hy, def.radius || 2.35, 1.25 + hi * 0.14, hDmg, (hi % 2 === 1));
+        }
+      }
     }
-    dom.bossAttackCallout.textContent = '⚠ ' + (def.name || atkKey).toUpperCase() + '!';
+    if (dom.bossAttackCallout) {
+      dom.bossAttackCallout.textContent = (isFollowUp ? '⚡ COMBO: ' : '⚠ ') + (def.name || atkKey).toUpperCase() + '!';
+    }
   }
 
   function resolveBossV12Attack(e, p) {
     var atkKey = e.activeBossAttack;
-    var atkTable = e.attacks || e.bossAttacks || Sys.OVERDRIVE_V12_ATTACKS;
-    var def = atkTable && atkTable[atkKey];
+    var def = e.activeBossDef || SOULS_BOSS_MOVESET[atkKey];
+    var wasFollowUp = !!e._isP2FollowUp;
     clearEnemyTelegraphs(e.id);
     e.activeBossAttack = null;
+    e.activeBossDef = null;
+    e._isP2FollowUp = false;
     e.telegraphType = null;
-    dom.bossAttackCallout.textContent = '';
+    if (dom.bossAttackCallout) dom.bossAttackCallout.textContent = '';
     if (!def) return;
+
+    var phase = e.currentPhase || 1;
+    var dmg = Math.round((e.damage || 16) * (def.dmgMult || 1.2) * (phase >= 2 ? 1.12 : 1.0));
+    var colorInt = hexToInt(def.color, 0xef4444);
+
+    if (def.isLeap && e.telegraphTarget) {
+      // Leaping Gap-Closer: step cleanly to locked target tile then slam
+      var ldx = e.telegraphTarget.x - e.x;
+      var ldy = e.telegraphTarget.y - e.y;
+      var lSteps = 8;
+      for (var ls = 1; ls <= lSteps; ls++) {
+        var lnx = e.x + ldx / lSteps;
+        var lny = e.y + ldy / lSteps;
+        if (Sys.isWalkable(state.map, lnx, lny, e.radius)) { e.x = lnx; e.y = lny; } else break;
+      }
+      Audio.playSfx('hammer_slam');
+      addScreenShake(0.48);
+      spawnShockwave(e.x, e.y, def.radius || 3.5, colorInt, 0.52);
+      spawnParticles(e.x, e.y, 0xfde047, 24, 4.8, 0.56);
+      if (Sys.dist(p.x, p.y, e.x, e.y) <= (def.radius || 3.5) + p.radius) {
+        hurtPlayer(dmg);
+        if (def.statusEffect) applyPlayerStatus(def.statusEffect, def.statusDuration || 2.5);
+      }
+    } else if (def.shape === 'circle') {
+      // Delayed Overhead Slam
+      var tx = e.telegraphTarget ? e.telegraphTarget.x : e.x;
+      var ty = e.telegraphTarget ? e.telegraphTarget.y : e.y;
+      var rad = def.radius || 3.7;
+      Audio.playSfx('hammer_slam');
+      addScreenShake(0.52);
+      spawnShockwave(tx, ty, rad, colorInt, 0.55);
+      spawnParticles(tx, ty, colorInt, 26, 4.6, 0.58);
+      if (Sys.dist(p.x, p.y, tx, ty) <= rad + p.radius) {
+        hurtPlayer(dmg);
+        if (def.statusEffect) applyPlayerStatus(def.statusEffect, def.statusDuration || 1.0);
+      }
+    } else if (def.shape === 'cone') {
+      var cRange = def.range || 5.4;
+      var halfArc = ((def.arcDeg || 155) * Math.PI) / 360;
+      Audio.playSfx(def.isShockwaveLine ? 'arc_crackle' : 'hammer_slam');
+      addScreenShake(def.isShockwaveLine ? 0.38 : 0.32);
+      if (def.isShockwaveLine && VFX3D && typeof VFX3D.spawnMoltenSlamTrail === 'function') {
+        VFX3D.spawnMoltenSlamTrail(three.scene, e.x, e.y, e.telegraphAngle, cRange, 1.35);
+      }
+      spawnShockwave(e.x + Math.cos(e.telegraphAngle) * 1.8, e.y + Math.sin(e.telegraphAngle) * 1.8, def.isShockwaveLine ? 2.6 : 3.4, colorInt, 0.42);
+      spawnParticles(e.x + Math.cos(e.telegraphAngle) * 2.2, e.y + Math.sin(e.telegraphAngle) * 2.2, colorInt, 20, 4.4, 0.48);
+      var dp = Sys.dist(e.x, e.y, p.x, p.y);
+      var aDiff = Math.abs(normalizeAngle(Math.atan2(p.y - e.y, p.x - e.x) - e.telegraphAngle));
+      if (dp <= cRange + p.radius && aDiff <= halfArc) {
+        hurtPlayer(dmg);
+        if (def.statusEffect) applyPlayerStatus(def.statusEffect, def.statusDuration || 2.6);
+      }
+    } else if (def.shape === 'hazards') {
+      Audio.playSfx('arc_crackle');
+      spawnShockwave(e.x, e.y, 2.8, colorInt, 0.36);
+    }
+
+    // Phase 2 Faster Combo Follow-Up (50% chance after Cleave or Leap, max 1 follow-up per combo)
+    if (phase >= 2 && def.canComboP2 && !wasFollowUp && Math.random() < 0.50) {
+      var followMove = (atkKey === 'leaping_gap_closer') ? 'sweeping_cleave' : 'directional_shockwave';
+      startBossV12Attack(e, p, followMove, true);
+      return;
+    }
+
+    // Clear Souls-like Recovery / Punish Window
+    var recDur = (def.recovery || 1.0) * (phase >= 2 ? 0.72 : 1.0);
+    e.recoveryTimer = recDur;
+    e.slamTimer = recDur + (phase >= 2 ? 0.85 : 1.25);
+    if (dom.bossAttackCallout) dom.bossAttackCallout.textContent = '✨ RECOVERY — PUNISH!';
+    return;
 
     var colorInt = hexToInt(def.color, 0xef4444);
     var phase = e.currentPhase || 1;
@@ -44136,17 +45237,24 @@ button.skill-node.maxed:disabled {
         if (e.aiState === 'return') {
           // Re-aggro if player closes back in near home
           if (d <= 5.4 && homeDist < 9.5 && hasLineOfSight(state.map, e.x, e.y, p.x, p.y)) {
+            e.returnTimer = 0;
+            e._retStuckT = 0;
             alertEnemyAndAllies(e, false);
           } else {
+            e.returnTimer = (e.returnTimer || 0) + dt;
             var hdx = e.homeX - e.x;
             var hdy = e.homeY - e.y;
             var hdist = Math.hypot(hdx, hdy);
-            if (hdist <= 1.1) {
+            if (hdist <= 1.1 || e.returnTimer >= 4.5 || (e._retStuckT || 0) >= 1.4) {
+              // Anti-deadlock settle: if corner-blocked or leash-timed-out, cleanly settle back to patrol
               e.aiState = 'patrol';
+              e.returnTimer = 0;
+              e._retStuckT = 0;
               e.patrolTarget = null;
               e.patrolTimer = 1.4;
               e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * 0.15));
             } else {
+              var prevRx = e.x, prevRy = e.y;
               var hAng = Math.atan2(hdy, hdx);
               e.facingAngle = hAng;
               var rSpd = e.moveSpeed * 1.15;
@@ -44154,6 +45262,11 @@ button.skill-node.maxed:disabled {
               var hny = e.y + Math.sin(hAng) * rSpd * dt;
               if (Sys.isWalkable(state.map, hnx, e.y, e.radius)) e.x = hnx;
               if (Sys.isWalkable(state.map, e.x, hny, e.radius)) e.y = hny;
+              if (Math.hypot(e.x - prevRx, e.y - prevRy) < 0.012) {
+                e._retStuckT = (e._retStuckT || 0) + dt;
+              } else {
+                e._retStuckT = 0;
+              }
             }
           }
           if (three.enemyMeshes[e.id]) {
@@ -44206,28 +45319,58 @@ button.skill-node.maxed:disabled {
       }
 
       // ---------------------------------------------------------------------
-      // 1. MULTI-PHASE BOSSES (All 10 bosses cycle clear multi-phase telegraphs)
+      // 1. MULTI-PHASE SOULS-LIKE BOSSES (v4.0.3: Windup -> Active -> Recovery + Phase 2 Furnace Overdrive)
       // ---------------------------------------------------------------------
       if (e.isBoss) {
+        if ((e.phase2ArmorTimer || 0) > 0) {
+          e.phase2ArmorTimer = Math.max(0, e.phase2ArmorTimer - dt);
+        }
+        // Natural poise decay when player disengages for >3.5s
+        if ((e.stagger || 0) > 0 && (e.staggerTimer || 0) <= 0 && (state.time - (e._lastPoiseHitT || 0)) > 3.5) {
+          e.stagger = Math.max(0, e.stagger - 14 * dt);
+        }
         if (d < 15.5) {
-          if (e.telegraphTimer > 0) {
+          // Phase 2 periodic sweeping fire/electric arena hazards
+          if (e.currentPhase >= 2 && (e.phase2ArmorTimer || 0) <= 0) {
+            e.p2HazardTimer = (typeof e.p2HazardTimer === 'number' ? e.p2HazardTimer : 6.0) - dt;
+            if (e.p2HazardTimer <= 0) {
+              e.p2HazardTimer = 7.5;
+              spawnSweepingArenaHazards(e, p, 4);
+            }
+          }
+          if ((e.phase2ArmorTimer || 0) > 0) {
+            // Brief Furnace-Overdrive transition roar
+            e.facingAngle = ang;
+          } else if (e.telegraphTimer > 0) {
             e.telegraphTimer -= dt;
+            // Delayed Overhead Slam tracks player during early windup, then locks to punish panic-dodges
+            if ((e.telegraphTrackLeft || 0) > 0) {
+              e.telegraphTrackLeft = Math.max(0, e.telegraphTrackLeft - dt);
+              e.telegraphAngle = Math.atan2(p.y - e.y, p.x - e.x);
+              e.facingAngle = e.telegraphAngle;
+              var txNew = e.x + Math.cos(e.telegraphAngle) * Math.min(2.6, d);
+              var tyNew = e.y + Math.sin(e.telegraphAngle) * Math.min(2.6, d);
+              e.telegraphTarget = { x: txNew, y: tyNew };
+              var tmTrack = three.telegraphMeshes[e.id];
+              if (tmTrack) tmTrack.position.set(txNew, 0.06, tyNew);
+            }
             var prog = 1 - Math.max(0, e.telegraphTimer) / Math.max(0.1, e.telegraphDuration);
             var tm = three.telegraphMeshes[e.id];
             if (tm && tm.userData && tm.userData.setProgress) tm.userData.setProgress(prog);
             if (e.telegraphTimer <= 0) resolveBossV12Attack(e, p);
-          } else if (e.slamTimer <= 0 && d < 10.2) {
+          } else if ((e.recoveryTimer || 0) > 0) {
+            // Clear punish window: boss recovers weapon and cannot swing
+            e.recoveryTimer = Math.max(0, e.recoveryTimer - dt);
+            if (e.recoveryTimer <= 0 && dom.bossAttackCallout && dom.bossAttackCallout.textContent.indexOf('RECOVERY') !== -1) {
+              dom.bossAttackCallout.textContent = '';
+            }
+          } else if (e.slamTimer <= 0 && d < 11.2) {
             startBossV12Attack(e, p);
           } else {
-            var bSpd = e.moveSpeed * (e.currentPhase >= 2 ? 1.25 : 1.0) * speedMult;
+            var bSpd = e.moveSpeed * (e.currentPhase >= 2 ? 1.22 : 1.0) * speedMult;
             var bnx = e.x + Math.cos(ang) * bSpd * dt;
             var bny = e.y + Math.sin(ang) * bSpd * dt;
-            if (d > 2.1 && Sys.isWalkable(state.map, bnx, bny, e.radius)) { e.x = bnx; e.y = bny; }
-            if (d <= e.attackRange + p.radius && e.attackTimer <= 0) {
-              e.attackTimer = e.attackCooldown * (e.currentPhase >= 2 ? 0.8 : 1.0);
-              hurtPlayer(e.damage);
-              if (e.appliesStatus) applyPlayerStatus(e.appliesStatus, e.statusDuration || 2.5);
-            }
+            if (d > 2.2 && Sys.isWalkable(state.map, bnx, bny, e.radius)) { e.x = bnx; e.y = bny; }
           }
         }
       // ---------------------------------------------------------------------
@@ -44417,7 +45560,7 @@ button.skill-node.maxed:disabled {
     if (dom.bossStaggerFill) {
       var maxStg = boss.maxStagger || Math.round(95 + (state.map && state.map.level ? state.map.level : 1) * 18);
       var stgPct = isStaggered
-        ? Math.max(0, Math.min(100, (boss.staggerTimer / 2.6) * 100))
+        ? Math.max(0, Math.min(100, (boss.staggerTimer / 2.2) * 100))
         : Math.max(0, Math.min(100, ((boss.stagger || 0) / maxStg) * 100));
       dom.bossStaggerFill.style.width = stgPct + '%';
     }
@@ -44514,13 +45657,14 @@ button.skill-node.maxed:disabled {
       }
       if (v.t >= v.dur) {
         if (v.mesh) {
-          if (v.mesh.userData && v.mesh.userData.dispose) {
-            v.mesh.userData.dispose();
+          if (v.kind === 'particle') {
+            releaseParticleMesh(v.mesh);
           } else if (v.kind === 'shock') {
-            if (v.mesh.geometry) v.mesh.geometry.dispose();
-            if (v.mesh.material) v.mesh.material.dispose();
+            releaseShockMesh(v.mesh);
+          } else {
+            disposeObject3D(v.mesh);
+            three.scene.remove(v.mesh);
           }
-          three.scene.remove(v.mesh);
         }
         state.vfx.splice(i, 1);
       }
@@ -44529,7 +45673,10 @@ button.skill-node.maxed:disabled {
       var ft = state.floatTexts[j];
       ft.t += dt;
       ft.z += dt * 1.15;
-      if (ft.t >= ft.dur) state.floatTexts.splice(j, 1);
+      if (ft.t >= ft.dur) {
+        releaseFloatTextObj(ft);
+        state.floatTexts.splice(j, 1);
+      }
     }
   }
 
@@ -44609,41 +45756,26 @@ button.skill-node.maxed:disabled {
 
   function renderOverlayLabels() {
     if (state.mode === 'garage' && state.map.interactables) {
-      var hankBadge = getHankQuestBadgeState();
       for (var i = 0; i < state.map.interactables.length; i++) {
         var st = state.map.interactables[i];
         var isHank = (st.interactType === 'quest_npc' || st.id === 'quest_npc' || st.id === 'chief_hank' || st.id === 'npc_shop_manager');
         var isDealer = (st.interactType === 'dealer' || st.id === 'dealer' || st.id === 'tool_dealer' || st.id === 'npc_tool_dealer');
         var isSink = (st.id === 'shop_sink' || st.interactType === 'sink');
         var isGate = (st.id === 'dungeon_gate' || st.interactType === 'dungeon');
-        var sp = projectToScreen(st.x, st.y, (isHank || isDealer) ? 2.45 : 2.2);
-        if (!sp) continue;
-
-        var edgeToSt = state.player ? getStationEdgeDist(state.player.x, state.player.y, st) : 99;
         var isActiveSt = !!(state.nearbyStation && state.nearbyStation.id === st.id);
-        var bCol = isActiveSt ? '#fde047' : (isSink ? '#38bdf8' : (isDealer ? '#ef4444' : (isHank ? '#fbbf24' : '#f59e0b')));
-        var tCol = isActiveSt ? '#ffffff' : (isSink ? '#bae6fd' : (isDealer ? '#fecaca' : '#fef08a'));
 
-        if (isActiveSt || edgeToSt <= 3.1) {
-          var pillTxt = isActiveSt ? (st.label + '  [E / TAP]') : st.label;
-          drawTagPill(sp.x, sp.y, pillTxt, bCol, tCol);
-          if (isHank && hankBadge) {
-            var bobY = Math.sin(state.time * 4.5) * 4;
-            hudCtx.save();
-            hudCtx.font = '900 18px Inter, sans-serif';
-            hudCtx.textAlign = 'center';
-            hudCtx.lineWidth = 4;
-            hudCtx.strokeStyle = 'rgba(15, 23, 42, 0.95)';
-            hudCtx.strokeText(hankBadge, sp.x, sp.y - 18 + bobY);
-            hudCtx.fillStyle = hankBadge === '?' ? '#4ade80' : '#fde047';
-            hudCtx.fillText(hankBadge, sp.x, sp.y - 18 + bobY);
-            hudCtx.restore();
-          }
-        } else {
-          // Farther than 3.4 tiles: compact station icons only; hide NPC text nameplates so 3D !/?/$ icons shine
-          if (isHank || isDealer) {
-            continue;
-          } else if (isSink) {
+        if (isActiveSt) {
+          // Single active target within close interact range: show crisp short name pill (never touches Hank's 3D '!')
+          var spAct = projectToScreen(st.x, st.y, (isHank || isDealer) ? 2.0 : 2.2);
+          if (!spAct) continue;
+          var shortName = st.shortLabel || (isHank ? 'CHIEF HANK' : (isDealer ? 'SLICK RICK' : st.label));
+          var bCol = isSink ? '#38bdf8' : (isDealer ? '#ef4444' : '#fde047');
+          drawTagPill(spAct.x, spAct.y, shortName, bCol, '#ffffff');
+        } else if (!isHank && !isDealer) {
+          // Farther stations stay as steady compact icons; NPCs keep their steady 3D markers (! / ? / $)
+          var sp = projectToScreen(st.x, st.y, 2.2);
+          if (!sp) continue;
+          if (isSink) {
             drawStationIconBadge(sp.x, sp.y, '💧', '#38bdf8');
           } else if (isGate) {
             drawStationIconBadge(sp.x, sp.y, '🚪', '#fbbf24');
@@ -45715,18 +46847,66 @@ button.skill-node.maxed:disabled {
       actionsHtml = '<button class="btn-slate" data-quest-act="close">💬 Talk Later</button>';
     }
 
+    var hankTab = state.hankTab || 'story';
+    var bs = Sys.ensureBountyState ? Sys.ensureBountyState(state.progress) : { activeId: null, progress: 0, completedCounts: {} };
+    var activeBounty = null;
+    if (bs.activeId && Sys.ZONE_BOUNTIES) {
+      for (var bi = 0; bi < Sys.ZONE_BOUNTIES.length; bi++) {
+        if (Sys.ZONE_BOUNTIES[bi].id === bs.activeId) { activeBounty = Sys.ZONE_BOUNTIES[bi]; break; }
+      }
+    }
+    var bountyReady = !!(activeBounty && (bs.progress || 0) >= activeBounty.target);
+    var bountyTabBadge = bountyReady ? ' <span class="sp-pulse-badge">CLAIM!</span>' : '';
+
+    var bodyHtml = '';
+    if (hankTab === 'bounties' && Sys.ZONE_BOUNTIES) {
+      var bListHtml = '<div style="display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto;padding-right:4px;">';
+      for (var zbi = 0; zbi < Sys.ZONE_BOUNTIES.length; zbi++) {
+        var zb = Sys.ZONE_BOUNTIES[zbi];
+        var unlocked = !Sys.isZoneUnlocked || Sys.isZoneUnlocked(state.progress, zb.zoneId);
+        var isAct = bs.activeId === zb.id;
+        var curP = isAct ? (bs.progress || 0) : 0;
+        var doneCnt = (bs.completedCounts && bs.completedCounts[zb.id]) || 0;
+        var isDone = isAct && curP >= zb.target;
+        var bBtn = !unlocked
+          ? '<button class="btn-slate btn-sm" disabled>🔒 Locked</button>'
+          : (isDone
+            ? '<button class="btn-amber btn-sm" data-bounty-act="claim">🏆 Claim &amp; Repeat</button>'
+            : (isAct
+              ? '<span style="font-size:11px;font-weight:800;color:#38bdf8;">ACTIVE (' + curP + '/' + zb.target + ')</span>'
+              : '<button class="btn-primary btn-sm" data-bounty-act="accept" data-bid="' + zb.id + '">Accept</button>'));
+        bListHtml += '<div class="work-order-card" style="padding:8px 10px;opacity:' + (unlocked ? '1' : '0.5') + ';border-color:' + (isDone ? '#facc15' : (isAct ? '#38bdf8' : 'rgba(148,163,184,0.28)')) + '">' +
+          '<div class="wo-head"><span class="wo-title" style="font-size:12px;">🎯 ' + zb.title + (doneCnt > 0 ? ' <span style="color:#94a3b8;font-size:10px;">(×' + doneCnt + ')</span>' : '') + '</span><span class="wo-zone-tag">📍 ' + zb.zoneName + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">' +
+            '<div style="font-size:11px;color:#cbd5e1;">' + zb.desc + '<div style="margin-top:3px;color:#fbbf24;font-weight:700;">⚙ +' + zb.scrap + ' • ⭐ +' + zb.xp + ' XP • 🎁 ' + zb.rarity.toUpperCase() + '</div></div>' +
+            '<div>' + bBtn + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+      bListHtml += '</div>';
+      bodyHtml = '<div class="hank-quote-panel">Pick any unlocked zone bounty below. Knock out the target count, come back for Scrap &amp; gear, and run it again anytime.</div>' +
+        bListHtml +
+        '<div class="rpg-dialog-actions"><button class="btn-slate" data-quest-act="close">💬 Close</button></div>';
+    } else {
+      bodyHtml = '<div class="hank-quote-panel">' + dialogue + '</div>' +
+        cardHtml +
+        '<div class="rpg-dialog-actions">' + actionsHtml + '</div>';
+    }
+
     return '<div class="rpg-dialog-wrap">' +
       '<div class="hank-header-row">' +
         (renderPortraitFrameHtml('portrait_hank_v2', 'Chief Hank', 'portrait-lg') || ('<div class="hank-medallion"><div class="hank-medallion-inner">' + renderForemanSvg() + '</div></div>')) +
         '<div class="hank-nameplate">' +
           '<div class="hank-name-title">CHIEF HANK • SHOP MANAGER</div>' +
-          '<div class="hank-name-role">Ironwrought Dispatch &amp; Work Orders</div>' +
+          '<div class="hank-name-role">Ironwrought Dispatch, Work Orders &amp; Zone Bounties</div>' +
           '<span class="hank-status-badge ' + statusCls + '">' + statusText + '</span>' +
         '</div>' +
       '</div>' +
-      '<div class="hank-quote-panel">' + dialogue + '</div>' +
-      cardHtml +
-      '<div class="rpg-dialog-actions">' + actionsHtml + '</div>' +
+      '<div class="arpg-tabs" style="margin-bottom:8px;">' +
+        '<button class="arpg-tab ' + (hankTab === 'story' ? 'active' : '') + '" data-hank-tab="story">📋 Story Orders</button>' +
+        '<button class="arpg-tab ' + (hankTab === 'bounties' ? 'active' : '') + '" data-hank-tab="bounties">🎯 Zone Bounties' + bountyTabBadge + '</button>' +
+      '</div>' +
+      bodyHtml +
     '</div>';
   }
 
@@ -45767,9 +46947,12 @@ button.skill-node.maxed:disabled {
     '</div>';
 
     if (state.dealerTab === 'buy') {
+      var runNum = (state.progress.runCount || 0) + 1;
+      var freshTag = state.rickFreshStock ? '<span style="color:#4ade80;font-weight:900;margin-left:6px;">• NEW SHIPMENT!</span>' : '';
+      state.rickFreshStock = false;
       out += '<div class="dealer-toolbar">' +
-        '<span style="font-size:11.5px;color:#cbd5e1;font-weight:700;">Fresh truck stock tailored to Level ' + (state.progress.level || 1) + '.</span>' +
-        '<button class="btn-amber btn-sm" data-dealer-act="refresh" ' + (scrap >= 35 ? '' : 'disabled') + '>🔄 Refresh Stock (35 Scrap)</button>' +
+        '<span style="font-size:11.5px;color:#cbd5e1;font-weight:700;">🚚 Run #' + runNum + ' Shipment (Restocks after every run)' + freshTag + '</span>' +
+        '<button class="btn-amber btn-sm" data-dealer-act="refresh" ' + (scrap >= 35 ? '' : 'disabled') + '>🔄 Refresh Now (35 Scrap)</button>' +
       '</div>' +
       '<div class="dealer-grid">';
 
@@ -46077,8 +47260,20 @@ button.skill-node.maxed:disabled {
           (curMods >= maxMods ? 'AT RARITY CAP (' + curMods + '/' + maxMods + ')' : ('＋ ADD MODIFIER ⚙' + addCost)) + '</button>' +
         '<button class="btn-amber" data-wbact="tune_base" ' + (canTune ? '' : 'disabled') + '>' +
           (curTune >= maxTune ? 'BASE TUNED MAX' : ('🔧 TUNE ' + (item.itemType === 'gear' ? 'ARMOR' : 'DMG') + ' ⚙' + tuneCost)) + '</button>' +
-        '<button class="btn-slate btn-sm" data-wbact="reroll_mods" ' + (canReroll ? '' : 'disabled') + '>🎲 REFORGE MODS ⚙' + rerollCost + '</button>' +
+        '<button class="btn-slate btn-sm" data-wbact="reroll_mods" ' + (canReroll ? '' : 'disabled') + '>🎲 REFORGE ⚙' + rerollCost + '</button>' +
+        '<button class="btn-blue btn-sm" data-wbact="reroll_offensive" ' + (state.progress.scrap >= (rerollCost + 15) ? '' : 'disabled') + '>🎯 TARGET CRIT/ELEM ⚙' + (rerollCost + 15) + '</button>' +
+        (item.itemType !== 'gear' ? ('<button class="btn-amber btn-sm" data-wbact="reroll_synergy" ' + (state.progress.scrap >= (rerollCost + 25) ? '' : 'disabled') + '>🔥⚡ FORGE SYNERGY ⚙' + (rerollCost + 25) + '</button>') : '') +
       '</div>' +
+    '</div>';
+    var dupIndices = Sys.findDuplicateBagIndices ? Sys.findDuplicateBagIndices(state.progress) : [];
+    var dupScrapEst = 0;
+    for (var di = 0; di < dupIndices.length; di++) {
+      var dit = state.progress.inventory[dupIndices[di]];
+      if (dit) dupScrapEst += Math.max(Sys.getItemSellValue(dit), Math.round((dit.salvageScrap || dit.salvageValue || 12) * 0.75));
+    }
+    out += '<div class="dealer-toolbar" style="margin-top:10px;border:1px solid rgba(251,191,36,0.3);border-radius:8px;padding:8px 10px;background:rgba(15,23,42,0.7);">' +
+      '<span style="font-size:11.5px;color:#cbd5e1;font-weight:700;">♻️ Duplicate Drops in Bag: <strong>' + dupIndices.length + '</strong> (Legendaries protected)</span>' +
+      '<button class="btn-amber btn-sm" data-wbact="salvage_dupes" ' + (dupIndices.length > 0 ? '' : 'disabled') + '>♻️ Salvage Duplicates (+' + dupScrapEst + ' Scrap)</button>' +
     '</div>';
 
     return out;
@@ -46336,7 +47531,28 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.7 — Encounter AI &amp; Pacing</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.0 — Full Optimization &amp; Bug-Hunt Pass</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><b>Physics &amp; Collision Hardening:</b> Clamped deltaTime [0, 0.05s] with tab-resume clock reset, sub-stepped dash collision (zero wall/prop tunneling), unstuck safety nudge, tighter hub lift/truck colliders, and deterministic hazard pit burn ticks.</li>' +
+          '<li><b>Three.js Pooling &amp; GPU Memory:</b> Pooled particles, shockwaves, and floating damage text; reduced shadow map fill-rate (512 mobile / 1024 desktop); full safe GPU disposal on zone transitions and entity cleanup while preserving shared PBR textures.</li>' +
+          '<li><b>AI &amp; Web Audio Polish:</b> Anti-deadlock guard on enemy LEASH/RETURN states, 12-voice simultaneous SFX cap with per-cue anti-clip throttling, and clean tab-hide audio suspend/resume.</li>' +
+        '</ul>' +
+        '<h4><span>v3.9 — Heavy Guitar &amp; Industrial SFX</span></h4>' +
+        '<ul>' +
+          '<li><b>Heavy Guitar Synth:</b> Tight, raw, palm-muted drop-tuned rock riffs with detuned sawtooth power chords, percussive palm-mute envelopes, pick-attack noise bursts, dual-stage tube overdrive, 110Hz–4.2kHz cabinet filter with 1.2kHz mid-bite, subtle room slapback, and crisp syncopated silences.</li>' +
+          '<li><b>Dynamic Combat Intensity:</b> Guitar amp drive, mid-bite, cabinet brightness, and syncopated chug density dynamically ramp up during active combat and boss fights.</li>' +
+          '<li><b>Layered Industrial SFX:</b> Forged-steel metallic clangs on shield blocks/hits, stuttering arc-welding crackles on electric/synergy procs, and heavy sub-thumps on hammer slams.</li>' +
+        '</ul>' +
+        '<h4><span>v3.8 — Loot &amp; Hub Loop</span></h4>' +
+        '<ul>' +
+          '<li><strong>Build-Defining Fire/Electric Synergies:</strong> Added 4 weapon synergy affixes that actively trigger across both equipped weapons — <em>Thermal Overload</em> (ignited targets explode on Shock for 85% AoE), <em>Arc-Conductive</em> (+28% Fire dmg on Shocked foes + arc spark jump), <em>Voltaic Ignition</em> (crits on Burning foes chain 2 lightning arcs), and <em>Slag Detonator</em> (Burning/Shredded foes detonate on kill).</li>' +
+          '<li><strong>Workbench Duplicate Salvage &amp; Targeted Rerolls:</strong> Added a one-tap <strong>Salvage Duplicates</strong> bar right at the Workbench (protecting Legendaries) plus <strong>Forge Synergy</strong> and <strong>Target Crit/Elem</strong> rerolls so you can funnel salvaged Scrap into specific builds.</li>' +
+          '<li><strong>Chief Hank&#39;s Repeatable Zone Bounties:</strong> Added a dedicated <strong>Zone Bounties</strong> tab at Chief Hank with 10 repeatable zone-specific bounties awarding Scrap, XP, and Rare/Epic/Legendary gear.</li>' +
+          '<li><strong>Post-Run Slick Rick Restock:</strong> Slick Rick&#39;s SLACK-OFF tool truck automatically refreshes with a new run-numbered shipment every time you return from a combat zone.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.7 — Encounter AI &amp; Pacing</span></h4>' +
         '<ul>' +
           '<li><strong>Room-by-Room Aggro &amp; Leashing:</strong> Non-boss enemies now patrol their home room (<code>PATROL</code>), react with a golden <strong>!</strong> alert and rally nearby room-mates on line-of-sight or damage (<code>ALERT → CHASE</code>), and disengage with a <strong>?</strong> callout to jog back home when pulled too far (<code>RETURN</code>).</li>' +
           '<li><strong>Flanking Fast Drones &amp; Rollers:</strong> Agile enemies curve around your facing direction to strike your flanks and rear instead of running in straight lines.</li>' +
@@ -47097,12 +48313,47 @@ button.skill-node.maxed:disabled {
       return;
     }
 
+    var hankTabBtn = e.target.closest('[data-hank-tab]');
+    if (hankTabBtn) {
+      state.hankTab = hankTabBtn.getAttribute('data-hank-tab') || 'story';
+      Audio.playSfx('ui');
+      renderModalContent();
+      return;
+    }
+    var bountyBtn = e.target.closest('[data-bounty-act]');
+    if (bountyBtn) {
+      if (bountyBtn.disabled) return;
+      var bAct = bountyBtn.getAttribute('data-bounty-act');
+      if (bAct === 'accept') {
+        var bid = bountyBtn.getAttribute('data-bid');
+        var aRes = Sys.acceptZoneBounty(state.progress, bid);
+        if (aRes && aRes.ok) {
+          Audio.playSfx('ui');
+          showToast('🎯 Accepted Bounty: ' + aRes.bounty.title + ' (' + aRes.bounty.zoneName + ')', '#38bdf8');
+          triggerAutoSave(true);
+          syncHankQuestBadge();
+          renderModalContent();
+        }
+      } else if (bAct === 'claim') {
+        var cRes = Sys.claimZoneBounty(state.progress);
+        if (cRes && cRes.ok) {
+          Audio.playSfx('upgrade');
+          showToast('🏆 Bounty Claimed! +' + cRes.bounty.scrap + ' Scrap, +' + cRes.bounty.xp + ' XP & ' + cRes.item.name + '!', '#fde047');
+          triggerAutoSave(true);
+          syncHankQuestBadge();
+          updateHud();
+          renderModalContent();
+        }
+      }
+      return;
+    }
+
     var wbActBtn = e.target.closest('[data-wbact]');
     if (wbActBtn) {
       if (wbActBtn.disabled) return;
       var wAct = wbActBtn.getAttribute('data-wbact');
       var targetItem = getWorkbenchSelectedItem();
-      if (!targetItem) return;
+      if (!targetItem && wAct !== 'salvage_dupes') return;
       var res = null;
       if (wAct === 'add_mod') {
         res = Sys.addModifierToItem(state.progress, targetItem);
@@ -47117,6 +48368,20 @@ button.skill-node.maxed:disabled {
       } else if (wAct === 'reroll_mods') {
         res = Sys.rerollItemModifiers(state.progress, targetItem);
         if (res && res.ok) showToast('Reforged modifiers on ' + targetItem.name + '!', '#c084fc');
+      } else if (wAct === 'reroll_offensive') {
+        res = Sys.rerollItemTargeted(state.progress, targetItem, 'offensive');
+        if (res && res.ok) showToast('🎯 Targeted Crit/Elemental mods forged on ' + targetItem.name + '!', '#38bdf8');
+      } else if (wAct === 'reroll_synergy') {
+        res = Sys.rerollItemTargeted(state.progress, targetItem, 'synergy');
+        if (res && res.ok) showToast('🔥⚡ Forged Synergy: ' + (res.affix ? res.affix.prefix : 'Elemental'), '#fde047');
+      } else if (wAct === 'salvage_dupes') {
+        var dRes = Sys.salvageDuplicateDrops(state.progress);
+        if (dRes && dRes.count > 0) {
+          res = { ok: true };
+          showToast('♻️ Salvaged ' + dRes.count + ' duplicate drop' + (dRes.count > 1 ? 's' : '') + ' for +' + dRes.scrapGained + ' Scrap!', '#fbbf24');
+        } else {
+          res = { ok: false, reason: 'No duplicate drops to salvage.' };
+        }
       }
       if (res && res.ok) {
         Audio.playSfx('upgrade');
@@ -47448,8 +48713,13 @@ button.skill-node.maxed:disabled {
     });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
+        state.lastTs = 0;
+        if (Audio && typeof Audio.setHiddenPaused === 'function') Audio.setHiddenPaused(true);
         if (state.mode !== 'menu') triggerAutoSave(false);
         saveLiveSession();
+      } else {
+        state.lastTs = 0;
+        if (Audio && typeof Audio.setHiddenPaused === 'function') Audio.setHiddenPaused(false);
       }
     });
     setInterval(function () {
@@ -47722,7 +48992,7 @@ button.skill-node.maxed:disabled {
 
   function loop(ts) {
     if (!state.lastTs) state.lastTs = ts;
-    var dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    var dt = Math.max(0, Math.min(0.05, (ts - state.lastTs) / 1000));
     state.lastTs = ts;
     var simDt = dt;
     if (state.hitstopTimer > 0) {
