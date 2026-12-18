@@ -4913,6 +4913,631 @@ button.skill-node.maxed:disabled {
       border: 1px solid #475569 !important;
     }
 
+
+/* ============================================================================
+   IRONWROUGHT v4.2.0 — CHRONICLE ARCHIVE (CUTSCENE GALLERY / REPLAY MENU)
+   Drop-in Forged Industrial CSS
+   Palette: Deep charcoal-slate (#0b0e13–#151b23), cool teal shadow edges
+   (rgba(20,184,166,0.18)), molten furnace-amber (#f59e0b / #fbbf24),
+   weathered gunmetal borders (#334155–#475569). Zero border-radius.
+   ============================================================================ */
+
+/* Widen modal chassis cleanly when viewing the Chronicle Archive */
+#modal-overlay .modal-box.modal-chronicle {
+  width: min(94vw, 920px) !important;
+  max-width: 920px !important;
+}
+
+/* Shared Forged Top Switcher Bar (Pause / Controls / Chronicle Archive) */
+#modal-overlay .iw-pause-nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.85);
+}
+
+#modal-overlay .iw-pause-nav-tab {
+  flex: 1 1 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    8px 0, calc(100% - 8px) 0,
+    100% 8px, 100% 100%,
+    0 100%, 0 8px
+  );
+  font-family: 'Barlow Condensed', 'Oswald', 'DIN Condensed', 'Arial Narrow', sans-serif !important;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  background: linear-gradient(180deg, #1a222e 0%, #0e131b 100%);
+  border: 1.5px solid #334155;
+  box-shadow:
+    inset 0 1px 0 rgba(148, 163, 184, 0.2),
+    inset 0 -2px 0 rgba(2, 6, 12, 0.85),
+    inset 0 0 10px rgba(20, 184, 166, 0.1);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 65ms ease, border-color 90ms ease, color 90ms ease, filter 90ms ease;
+}
+
+#modal-overlay .iw-pause-nav-tab:hover {
+  color: #f1f5f9;
+  border-color: #475569;
+  filter: brightness(1.12);
+}
+
+#modal-overlay .iw-pause-nav-tab:active {
+  transform: translateY(2px) scale(0.985);
+}
+
+#modal-overlay .iw-pause-nav-tab.active {
+  color: #fef3c7;
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #92400e 0%, #6b2b0a 54%, #451a03 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+    0 0 14px rgba(245, 158, 11, 0.34);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#modal-overlay .iw-pause-nav-tab .ca-nav-count {
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fbbf24;
+  background: rgba(11, 14, 19, 0.78);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 0 !important;
+}
+
+#modal-overlay .iw-pause-nav-tab.active .ca-nav-count {
+  color: #fffbeb;
+  border-color: rgba(251, 191, 36, 0.75);
+  background: rgba(15, 10, 4, 0.65);
+}
+
+/* Archive Top Control Deck: Act Filters + Unlock Progress Meter */
+.ca-header-deck {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    10px 0, calc(100% - 10px) 0,
+    100% 10px, 100% calc(100% - 10px),
+    calc(100% - 10px) 100%, 10px 100%,
+    0 calc(100% - 10px), 0 10px
+  );
+  background:
+    linear-gradient(180deg, #151b23 0%, #0b0e13 100%);
+  border: 1.5px solid #334155;
+  box-shadow:
+    inset 0 1px 0 rgba(148, 163, 184, 0.2),
+    inset 0 -2px 0 rgba(2, 6, 12, 0.9),
+    inset 2px 0 14px rgba(20, 184, 166, 0.18),
+    inset -2px 0 14px rgba(20, 184, 166, 0.18);
+}
+
+.ca-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ca-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    7px 0, calc(100% - 7px) 0,
+    100% 7px, 100% calc(100% - 7px),
+    calc(100% - 7px) 100%, 7px 100%,
+    0 calc(100% - 7px), 0 7px
+  );
+  font-family: 'Barlow Condensed', 'Oswald', 'DIN Condensed', 'Arial Narrow', sans-serif !important;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  background: linear-gradient(180deg, #1b2430 0%, #10161f 100%);
+  border: 1.5px solid #334155;
+  box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 60ms ease, border-color 90ms ease, color 90ms ease, filter 90ms ease;
+}
+
+.ca-filter-btn:hover {
+  color: #f8fafc;
+  border-color: #475569;
+  filter: brightness(1.1);
+}
+
+.ca-filter-btn:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.ca-filter-btn.active {
+  color: #fffbeb;
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #b45309 0%, #78350f 58%, #451a03 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.85),
+    0 0 12px rgba(245, 158, 11, 0.35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.ca-filter-tally {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  opacity: 0.88;
+}
+
+.ca-filter-btn.active .ca-filter-tally {
+  color: #fde68a;
+  opacity: 1;
+}
+
+/* Unlock Progress Meter */
+.ca-progress-wrap {
+  flex: 1 1 220px;
+  max-width: 340px;
+  min-width: 190px;
+}
+
+.ca-progress-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ca-progress-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.ca-progress-count {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fbbf24;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+}
+
+.ca-progress-track {
+  position: relative;
+  height: 12px;
+  background: #080b10;
+  border: 1.5px solid #334155;
+  border-radius: 0 !important;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.85),
+    inset 0 0 8px rgba(20, 184, 166, 0.18);
+}
+
+.ca-progress-fill {
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 4px,
+      transparent 4px,
+      transparent 9px
+    ),
+    linear-gradient(90deg, #b45309 0%, #f59e0b 65%, #fbbf24 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
+  transition: width 220ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+/* Section Divider Header (Act I / Act II inside ALL view) */
+.ca-act-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 9px;
+  padding: 6px 10px;
+  border-left: 3px solid #f59e0b;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(15, 23, 34, 0.72) 55%, rgba(11, 14, 19, 0.2) 100%);
+  border-top: 1px solid #334155;
+  border-bottom: 1px solid #1e293b;
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.ca-act-divider:first-of-type {
+  margin-top: 2px;
+}
+
+.ca-act-divider-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.ca-act-divider-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+/* Responsive Chronicle Card Grid */
+.ca-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Forged Industrial Sequence Card */
+.ca-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    10px 0, calc(100% - 10px) 0,
+    100% 10px, 100% calc(100% - 10px),
+    calc(100% - 10px) 100%, 10px 100%,
+    0 calc(100% - 10px), 0 10px
+  );
+  background: linear-gradient(180deg, #151b23 0%, #0d1219 56%, #0b0e13 100%);
+  border: 1.5px solid #334155;
+  box-shadow:
+    inset 0 1px 0 rgba(148, 163, 184, 0.2),
+    inset 0 -2px 0 rgba(2, 6, 12, 0.9),
+    inset 0 0 18px rgba(20, 184, 166, 0.18);
+  overflow: hidden;
+  transition: border-color 110ms ease, transform 90ms ease, box-shadow 110ms ease;
+}
+
+.ca-card.unlocked:hover {
+  border-color: #f59e0b;
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.4),
+    inset 0 -2px 0 rgba(2, 6, 12, 0.9),
+    inset 0 0 18px rgba(20, 184, 166, 0.22),
+    0 0 16px rgba(245, 158, 11, 0.22);
+}
+
+.ca-card.locked {
+  border-color: #273242;
+  background: linear-gradient(180deg, #10151d 0%, #090c11 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(71, 85, 105, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.92),
+    inset 0 0 14px rgba(20, 184, 166, 0.1);
+}
+
+/* Corner Gusset Brackets on each Card */
+.ca-card-gusset {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.ca-card-gusset.tl { top: 0; left: 0; }
+.ca-card-gusset.tr { top: 0; right: 0; transform: scaleX(-1); }
+
+/* Thumbnail Stage (16:9 widescreen cinematic frame) */
+.ca-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #070a0f;
+  border-bottom: 1.5px solid #334155;
+  overflow: hidden;
+}
+
+.ca-thumb-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(1.04);
+  transition: transform 240ms ease, filter 180ms ease;
+}
+
+.ca-card.unlocked:hover .ca-thumb-img {
+  transform: scale(1.04);
+  filter: contrast(1.1) saturate(1.1) brightness(1.05);
+}
+
+.ca-thumb-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 10, 15, 0.55) 0%, transparent 38%, rgba(7, 10, 15, 0.82) 100%);
+}
+
+/* Sealed / Redacted Steel Shutter for Locked Entries */
+.ca-locked-shutter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  text-align: center;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(15, 23, 34, 0.94) 0px,
+      rgba(15, 23, 34, 0.94) 10px,
+      rgba(9, 13, 19, 0.97) 10px,
+      rgba(9, 13, 19, 0.97) 20px
+    );
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+}
+
+.ca-locked-shutter .iw-svg-ico {
+  width: 24px;
+  height: 24px;
+  color: #64748b;
+}
+
+.ca-locked-stamp {
+  padding: 2px 8px;
+  border: 1px solid #475569;
+  background: rgba(11, 14, 19, 0.88);
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+/* Category Badge & Slide Count Pill */
+.ca-cat-badge {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  z-index: 3;
+  padding: 2px 7px;
+  border-radius: 0 !important;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #fffbeb;
+  background: rgba(11, 14, 19, 0.88);
+  border: 1px solid #475569;
+}
+
+.ca-cat-badge.cat-intro {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+.ca-cat-badge.cat-zone {
+  border-color: #14b8a6;
+  color: #99f6e4;
+}
+.ca-cat-badge.cat-boss {
+  border-color: #ef4444;
+  color: #fecaca;
+  background: rgba(69, 10, 10, 0.88);
+}
+.ca-cat-badge.cat-outro {
+  border-color: #fb923c;
+  color: #fed7aa;
+}
+.ca-cat-badge.cat-epilogue {
+  border-color: #fbbf24;
+  color: #fef3c7;
+  background: rgba(120, 53, 15, 0.88);
+}
+
+.ca-beat-pill {
+  position: absolute;
+  bottom: 6px;
+  right: 7px;
+  z-index: 3;
+  padding: 1px 6px;
+  border-radius: 0 !important;
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  background: rgba(7, 10, 15, 0.84);
+  border: 1px solid #334155;
+}
+
+/* Card Body & Footer */
+.ca-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 9px 10px 10px;
+  gap: 6px;
+}
+
+.ca-card-kicker {
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ca-card-title {
+  font-family: 'Barlow Condensed', 'Oswald', 'DIN Condensed', 'Arial Narrow', sans-serif !important;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.18;
+  color: #f8fafc;
+  min-height: 34px;
+}
+
+.ca-card.locked .ca-card-title {
+  color: #64748b;
+}
+
+.ca-card-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Forged REPLAY Action Button (min-height 40px for mobile touch) */
+.ca-replay-btn {
+  width: 100%;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    7px 0, calc(100% - 7px) 0,
+    100% 7px, 100% calc(100% - 7px),
+    calc(100% - 7px) 100%, 7px 100%,
+    0 calc(100% - 7px), 0 7px
+  );
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(180deg, #b45309 0%, #853508 55%, #5c2205 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(251, 191, 36, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+    0 0 10px rgba(245, 158, 11, 0.24);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 60ms ease, filter 90ms ease, box-shadow 90ms ease;
+}
+
+.ca-replay-btn:hover {
+  filter: brightness(1.14);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 224, 71, 0.6),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.8),
+    0 0 14px rgba(245, 158, 11, 0.42);
+}
+
+.ca-replay-btn:active {
+  transform: translateY(2px) scale(0.985);
+}
+
+/* Sealed Requirement Plate on Locked Cards */
+.ca-locked-req {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  text-align: center;
+  border-radius: 0 !important;
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #64748b;
+  background: #0b0e13;
+  border: 1px dashed #334155;
+}
+
+.ca-locked-req .iw-svg-ico {
+  width: 13px;
+  height: 13px;
+  color: #475569;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 760px) {
+  .ca-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ca-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .ca-header-deck {
+    padding: 10px;
+  }
+  .ca-filter-btn {
+    flex: 1 1 calc(33% - 6px);
+    min-height: 42px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+  .ca-progress-wrap {
+    max-width: none;
+    width: 100%;
+  }
+  .ca-replay-btn,
+  .ca-locked-req {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ca-filter-bar { gap: 5px; }
+  .ca-filter-btn { padding: 6px 8px !important; font-size: 12px !important; white-space: nowrap; }
+  .ca-filter-tally { font-size: 10.5px !important; }
+}
+
+
     /* ---- 6. FORGED STORY DIALOGUE OVERLAY (#story-overlay) ---- */
     #story-overlay {
       background:
@@ -5316,6 +5941,273 @@ button.skill-node.maxed:disabled {
       #story-overlay .story-dots { display: none !important; }
     }
 
+/* =========================================================================
+   IRONWROUGHT v4.2.0 — TEAM 1 CUTSCENE FRAMING & FOCAL-POINT PATCH
+   Target: index.html (append inside style block right after line 5317, before closing style tag)
+   Preserves locked visual standards:
+     - Charcoal-slate chassis (#0b0e13–#151b23), cool teal shadow edges
+     - Molten furnace-amber highlights (#f59e0b / #fbbf24)
+     - Weathered gunmetal borders (#334155–#475569)
+     - Chamfered clip-path: polygon(...) corners (zero soft border-radius cards)
+     - Barlow Condensed / Oswald / Arial Narrow condensed uppercase UI typography
+   ========================================================================= */
+
+/* 1. Per-Image Focal Point & Ken Burns Origin Variables */
+#story-overlay .cs-cam-rig {
+  inset: -5%;
+  transform-origin: var(--cs-origin, 50% 42%);
+}
+#story-overlay .cs-bg-img {
+  object-fit: cover;
+  object-position: var(--cs-focal, 50% 42%);
+}
+
+/* 2. Comfortable Touch Targets & Forged Chamfered Buttons (All Viewports) */
+#story-overlay .cs-letterbox-top {
+  padding:
+    max(env(safe-area-inset-top, 8px), 8px)
+    max(env(safe-area-inset-right, 16px), 16px)
+    8px
+    max(env(safe-area-inset-left, 16px), 16px);
+}
+#story-overlay .cs-letterbox-bottom {
+  padding:
+    10px
+    max(env(safe-area-inset-right, 16px), 16px)
+    max(env(safe-area-inset-bottom, 12px), 12px)
+    max(env(safe-area-inset-left, 16px), 16px);
+}
+#story-overlay #story-skip-btn {
+  min-height: 40px !important;
+  min-width: 68px !important;
+  padding: 6px 14px !important;
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  border-radius: 0 !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  touch-action: manipulation;
+}
+#story-overlay #story-next-btn {
+  min-height: 42px !important;
+  min-width: 112px !important;
+  padding: 8px 20px !important;
+  font-family: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  border-radius: 0 !important;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+#story-overlay .cs-caption-bar {
+  background: linear-gradient(180deg, rgba(17, 23, 31, 0.96) 0%, rgba(11, 14, 19, 0.98) 100%) !important;
+  border: 1.5px solid #334155 !important;
+  box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.28), 0 8px 24px rgba(0, 0, 0, 0.72), inset 0 0 18px rgba(14, 116, 144, 0.16) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+#story-overlay .cs-caption-text {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #475569 #0b0e13;
+}
+
+/* 3. Mobile Portrait Framing (e.g., 390x844, 360x800, 430x932) */
+@media (max-width: 640px) and (orientation: portrait) {
+  #story-overlay .cs-letterbox-top {
+    padding:
+      max(env(safe-area-inset-top, 6px), 6px)
+      max(env(safe-area-inset-right, 10px), 10px)
+      6px
+      max(env(safe-area-inset-left, 10px), 10px);
+    gap: 8px;
+  }
+  #story-overlay .story-scene-title {
+    font-size: 12px !important;
+    letter-spacing: 0.05em;
+  }
+  #story-overlay .story-dots {
+    display: none !important;
+  }
+  #story-overlay .story-counter {
+    font-size: 11px !important;
+  }
+  #story-overlay .cs-stage {
+    min-height: 46dvh;
+  }
+  #story-overlay .cs-stage .modal-corner-svg {
+    width: 26px;
+    height: 26px;
+  }
+  #story-overlay .cs-letterbox-bottom {
+    max-height: 38dvh;
+    padding:
+      8px
+      max(env(safe-area-inset-right, 10px), 10px)
+      max(env(safe-area-inset-bottom, 10px), 10px)
+      max(env(safe-area-inset-left, 10px), 10px);
+  }
+  #story-overlay .cs-caption-bar {
+    padding: 9px 12px !important;
+    gap: 5px;
+  }
+  #story-overlay .story-speaker-name {
+    font-size: 14.5px !important;
+  }
+  #story-overlay .story-speaker-role {
+    font-size: 10.5px !important;
+  }
+  #story-overlay .cs-caption-text {
+    font-size: 13px !important;
+    line-height: 1.42 !important;
+    min-height: 46px;
+    max-height: min(104px, 16dvh);
+  }
+  #story-overlay .cs-caption-actions {
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+  #story-overlay .cs-tap-hint {
+    display: inline !important;
+    font-size: 10px !important;
+    color: #94a3b8 !important;
+  }
+  #story-overlay #story-skip-btn {
+    min-height: 40px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+  #story-overlay #story-next-btn {
+    min-height: 42px !important;
+    padding: 8px 16px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* 4. Mobile Landscape Framing (e.g., 844x390, 667x375, 915x412) */
+@media (max-height: 500px) and (orientation: landscape) {
+  #story-overlay .cs-letterbox-top {
+    padding:
+      max(env(safe-area-inset-top, 4px), 4px)
+      max(env(safe-area-inset-right, 14px), 14px)
+      4px
+      max(env(safe-area-inset-left, 14px), 14px);
+    gap: 8px;
+  }
+  #story-overlay .story-scene-title {
+    font-size: 12px !important;
+  }
+  #story-overlay .story-dots {
+    gap: 4px;
+  }
+  #story-overlay .story-dot {
+    width: 10px;
+    height: 3px;
+  }
+  #story-overlay .story-dot.active {
+    width: 18px;
+  }
+  #story-overlay .cs-stage .modal-corner-svg {
+    width: 22px;
+    height: 22px;
+  }
+  #story-overlay .cs-letterbox-bottom {
+    padding:
+      6px
+      max(env(safe-area-inset-right, 14px), 14px)
+      max(env(safe-area-inset-bottom, 6px), 6px)
+      max(env(safe-area-inset-left, 14px), 14px);
+  }
+  /* Compact 2-column caption bar recovers ~80px vertical stage height */
+  #story-overlay .cs-caption-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 3px;
+    padding: 7px 12px !important;
+    max-width: 100%;
+  }
+  #story-overlay .cs-caption-meta {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 8px;
+  }
+  #story-overlay .story-speaker-name {
+    font-size: 13.5px !important;
+  }
+  #story-overlay .story-speaker-role {
+    font-size: 10.5px !important;
+  }
+  #story-overlay .cs-caption-text {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 12.5px !important;
+    line-height: 1.3 !important;
+    min-height: 34px;
+    max-height: 68px;
+  }
+  #story-overlay .cs-caption-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    justify-content: flex-end;
+    align-self: center;
+  }
+  #story-overlay .cs-tap-hint {
+    display: none !important;
+  }
+  #story-overlay #story-skip-btn {
+    min-height: 40px !important;
+    padding: 4px 12px !important;
+    font-size: 12px !important;
+  }
+  #story-overlay #story-next-btn {
+    min-height: 40px !important;
+    min-width: 98px !important;
+    padding: 6px 14px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* 5. Ultra-Short Landscape Safety (<= 360px height) */
+@media (max-height: 360px) and (orientation: landscape) {
+  #story-overlay .story-dots {
+    display: none !important;
+  }
+  #story-overlay .cs-caption-text {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    min-height: 28px;
+    max-height: 46px;
+  }
+}
+
+/* 6. Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  #story-overlay .cs-cam-rig,
+  #story-overlay .cs-stage.cs-shake-heavy,
+  #story-overlay .cs-heat-glow,
+  #story-overlay .cs-weld-flash.active,
+  #story-overlay .cs-live-pip {
+    animation: none !important;
+  }
+}
+
   </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0e13">
@@ -5342,7 +6234,7 @@ button.skill-node.maxed:disabled {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.1.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.1.1</div>
+    <div id="menu-version" class="menu-version-tag">v4.2.0</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -19952,6 +20844,7 @@ button.skill-node.maxed:disabled {
     fresh.clearedZones = [];
     fresh.activeZones = {};
     fresh.storyFlags = {};
+    fresh.unlockedCutscenes = [];
     fresh.lastSavedAt = Date.now();
     fresh.activeSlotIndex = 0;
     return fresh;
@@ -20063,6 +20956,16 @@ button.skill-node.maxed:disabled {
       }
     }
 
+    var unlockedCutscenes = [];
+    if (Array.isArray(raw.unlockedCutscenes)) {
+      for (var uci = 0; uci < raw.unlockedCutscenes.length; uci++) {
+        var ucId = raw.unlockedCutscenes[uci];
+        if (typeof ucId === 'string' && ucId && unlockedCutscenes.indexOf(ucId) === -1) {
+          unlockedCutscenes.push(ucId);
+        }
+      }
+    }
+
     var characterName = sanitizeCharacterName(raw.characterName);
 
     var clearedZones = [];
@@ -20143,6 +21046,7 @@ button.skill-node.maxed:disabled {
       highestFloorCleared: typeof raw.highestFloorCleared === 'number' ? Math.max(0, Math.floor(raw.highestFloorCleared)) : 0,
       selectedDepth: typeof raw.selectedDepth === 'number' ? Math.max(1, Math.floor(raw.selectedDepth)) : 1,
       storyFlags: storyFlags,
+      unlockedCutscenes: unlockedCutscenes,
       stats: {
         kills: (raw.stats && typeof raw.stats.kills === 'number') ? raw.stats.kills : 0,
         elitesDefeated: (raw.stats && typeof raw.stats.elitesDefeated === 'number') ? raw.stats.elitesDefeated : 0,
@@ -42586,6 +43490,727 @@ button.skill-node.maxed:disabled {
   global.IronwroughtLore = IronwroughtLore;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+  <script>
+/**
+ * IRONWROUGHT v4.2.0 — CHRONICLE ARCHIVE (Cutscene Gallery & Safe Replay Engine)
+ * Team 2 Drop-in Module
+ *
+ * Covers all 34 campaign cutscene sequences across Act I (17) & Act II (17),
+ * spanning all 44 bespoke embedded art slots in window.IRON_BAY_ASSETS.
+ *
+ * Zero new binary assets. Zero mutation of campaign flags/rewards during replay.
+ * Auto-backfills existing v4.1.1 saves from clearedZones, activeZones, storyFlags, etc.
+ */
+(function (global) {
+  'use strict';
+
+  var ACT1_ZONES = [
+    { id: 'salvage_yard', label: 'The Salvage Yard', boss: 'Scrapyard Wrecker' },
+    { id: 'foundry_floor', label: 'The Foundry Floor', boss: 'Arc Welder Prime' },
+    { id: 'dyno_vault', label: 'The Dyno Vault', boss: 'OVERDRIVE V12 — Titan Engine' },
+    { id: 'paint_booth', label: 'The Paint & Acid Dip Booth', boss: 'Chrome-Coat Sovereign' },
+    { id: 'proving_grounds', label: 'The Proving Grounds', boss: 'Apex Twin-Turbo Titan' }
+  ];
+
+  var ACT2_ZONES = [
+    { id: 'freight_tunnels', label: 'The Freight Tunnels', boss: 'IRONCLAD LOCOMOTIVE' },
+    { id: 'coolant_works', label: 'The Coolant Works', boss: 'CRYO-VALVE LEVIATHAN' },
+    { id: 'stamping_mill', label: 'The Stamping Mill', boss: 'HYDRAULIC JUGGERNAUT' },
+    { id: 'reactor_conduit', label: 'The Reactor Conduit', boss: 'VOLT-SPINE ARCHON' },
+    { id: 'directorate_core', label: 'The Black-Arc Core', boss: 'FOREMAN-ZERO: BLACK-ARC CORE' }
+  ];
+
+  var ALL_ZONE_META = ACT1_ZONES.concat(ACT2_ZONES);
+  var ACT2_ZONE_IDS = ACT2_ZONES.map(function (z) { return z.id; });
+
+  /**
+   * Build the ordered 34-entry Chronicle Archive catalog covering all 44 art slots.
+   */
+  function buildCatalog() {
+    var list = [];
+
+    // 1. Act I Opening Sequence (5 slides: act1_intro_01..05)
+    list.push({
+      id: 'act1_intro',
+      act: 1,
+      category: 'INTRO',
+      catClass: 'cat-intro',
+      kicker: 'ACT I // OPENING BRIEFING',
+      title: 'The Black-Arc Breach',
+      zoneId: null,
+      thumbSlot: 'act1_intro_01',
+      artSlots: ['act1_intro_01', 'act1_intro_02', 'act1_intro_03', 'act1_intro_04', 'act1_intro_05'],
+      beatCount: 5,
+      storyFlagKey: 'introSeen',
+      lockHint: 'START SHIFT IN GARAGE'
+    });
+
+    // 2–16. Act I Zones 1–5 (Zone Intro, 2-Beat Boss Reveal, Boss Outro = 15 sequences, 15 art slots)
+    for (var i = 0; i < ACT1_ZONES.length; i++) {
+      var z1 = ACT1_ZONES[i];
+      var secNum1 = i + 1;
+      list.push({
+        id: 'zone_' + z1.id + '_intro',
+        act: 1,
+        category: 'ZONE',
+        catClass: 'cat-zone',
+        kicker: 'ACT I // SECTOR ' + secNum1,
+        title: z1.label,
+        zoneId: z1.id,
+        thumbSlot: 'zone_' + z1.id + '_intro',
+        artSlots: ['zone_' + z1.id + '_intro'],
+        beatCount: 1,
+        storyFlagKey: 'zone_' + z1.id,
+        lockHint: 'ENTER ' + z1.label.toUpperCase()
+      });
+      list.push({
+        id: 'boss_' + z1.id + '_intro',
+        act: 1,
+        category: 'BOSS REVEAL',
+        catClass: 'cat-boss',
+        kicker: 'ACT I // ' + z1.label.toUpperCase() + ' BOSS',
+        title: z1.boss,
+        zoneId: z1.id,
+        thumbSlot: 'boss_' + z1.id + '_intro',
+        artSlots: ['boss_' + z1.id + '_intro'],
+        beatCount: 2,
+        storyFlagKey: 'boss_' + z1.id,
+        lockHint: 'ENCOUNTER ' + z1.boss.toUpperCase()
+      });
+      list.push({
+        id: 'boss_' + z1.id + '_outro',
+        act: 1,
+        category: 'OUTRO',
+        catClass: 'cat-outro',
+        kicker: 'ACT I // SECTOR ' + secNum1 + ' DEBRIEF',
+        title: z1.label + ' Cleared',
+        zoneId: z1.id,
+        thumbSlot: 'boss_' + z1.id + '_outro',
+        artSlots: ['boss_' + z1.id + '_outro'],
+        beatCount: 1,
+        storyFlagKey: 'bossDefeat_' + z1.id,
+        lockHint: 'CLEAR ' + z1.label.toUpperCase()
+      });
+    }
+
+    // 17. Act I Epilogue (2 slides: act1_epilogue_01..02)
+    list.push({
+      id: 'act1_epilogue',
+      act: 1,
+      category: 'EPILOGUE',
+      catClass: 'cat-epilogue',
+      kicker: 'ACT I // FINALE',
+      title: 'Ironwrought Belongs to the Mechanics',
+      zoneId: 'proving_grounds',
+      thumbSlot: 'act1_epilogue_01',
+      artSlots: ['act1_epilogue_01', 'act1_epilogue_02'],
+      beatCount: 2,
+      storyFlagKey: 'epilogueSeen',
+      lockHint: 'CLEAR THE PROVING GROUNDS'
+    });
+
+    // 18. Act II Opening Sequence (4 slides: act2_intro_01..04)
+    list.push({
+      id: 'act2_intro',
+      act: 2,
+      category: 'INTRO',
+      catClass: 'cat-intro',
+      kicker: 'ACT II // IRON UNDERGROUND',
+      title: 'Protocol: Iron Underground',
+      zoneId: null,
+      thumbSlot: 'act2_intro_01',
+      artSlots: ['act2_intro_01', 'act2_intro_02', 'act2_intro_03', 'act2_intro_04'],
+      beatCount: 4,
+      storyFlagKey: 'act2IntroSeen',
+      lockHint: 'REACH ACT II'
+    });
+
+    // 19–33. Act II Zones 6–10 (Zone Intro, 2-Beat Boss Reveal, Boss Outro = 15 sequences, 15 art slots)
+    for (var j = 0; j < ACT2_ZONES.length; j++) {
+      var z2 = ACT2_ZONES[j];
+      var subNum = j + 1;
+      list.push({
+        id: 'zone_' + z2.id + '_intro',
+        act: 2,
+        category: 'ZONE',
+        catClass: 'cat-zone',
+        kicker: 'ACT II // SUB-LEVEL ' + subNum,
+        title: z2.label,
+        zoneId: z2.id,
+        thumbSlot: 'zone_' + z2.id + '_intro',
+        artSlots: ['zone_' + z2.id + '_intro'],
+        beatCount: 1,
+        storyFlagKey: 'zone_' + z2.id,
+        lockHint: j === 0 ? 'REACH ACT II' : ('ENTER ' + z2.label.toUpperCase())
+      });
+      list.push({
+        id: 'boss_' + z2.id + '_intro',
+        act: 2,
+        category: 'BOSS REVEAL',
+        catClass: 'cat-boss',
+        kicker: 'ACT II // SUB-LEVEL ' + subNum + ' BOSS',
+        title: z2.boss,
+        zoneId: z2.id,
+        thumbSlot: 'boss_' + z2.id + '_intro',
+        artSlots: ['boss_' + z2.id + '_intro'],
+        beatCount: 2,
+        storyFlagKey: 'boss_' + z2.id,
+        lockHint: 'ENCOUNTER ' + z2.boss.toUpperCase()
+      });
+      list.push({
+        id: 'boss_' + z2.id + '_outro',
+        act: 2,
+        category: 'OUTRO',
+        catClass: 'cat-outro',
+        kicker: 'ACT II // SUB-LEVEL ' + subNum + ' DEBRIEF',
+        title: z2.label + ' Cleared',
+        zoneId: z2.id,
+        thumbSlot: 'boss_' + z2.id + '_outro',
+        artSlots: ['boss_' + z2.id + '_outro'],
+        beatCount: 1,
+        storyFlagKey: 'bossDefeat_' + z2.id,
+        lockHint: 'CLEAR ' + z2.label.toUpperCase()
+      });
+    }
+
+    // 34. Act II Epilogue (3 slides: act2_epilogue_01..03)
+    list.push({
+      id: 'act2_epilogue',
+      act: 2,
+      category: 'EPILOGUE',
+      catClass: 'cat-epilogue',
+      kicker: 'ACT II // CAMPAIGN FINALE',
+      title: 'The Underground Goes Quiet',
+      zoneId: 'directorate_core',
+      thumbSlot: 'act2_epilogue_01',
+      artSlots: ['act2_epilogue_01', 'act2_epilogue_02', 'act2_epilogue_03'],
+      beatCount: 3,
+      storyFlagKey: 'act2EpilogueSeen',
+      lockHint: 'CLEAR THE BLACK-ARC CORE'
+    });
+
+    return list;
+  }
+
+  var CATALOG = buildCatalog();
+  var CATALOG_BY_ID = {};
+  var ART_SLOT_TO_ENTRY_ID = {};
+  for (var ci = 0; ci < CATALOG.length; ci++) {
+    var cItem = CATALOG[ci];
+    CATALOG_BY_ID[cItem.id] = cItem;
+    for (var ai = 0; ai < cItem.artSlots.length; ai++) {
+      ART_SLOT_TO_ENTRY_ID[cItem.artSlots[ai]] = cItem.id;
+    }
+  }
+
+  /**
+   * Hydrate dynamic titles from window.IronwroughtLore when available
+   * (so Zone Intros & Boss Outros show their exact lore headlines).
+   */
+  function getEntryDisplayTitle(entry, Lore) {
+    if (!entry) return '';
+    if (!Lore) return entry.title;
+    if (entry.category === 'ZONE' && entry.zoneId && Lore.ZONE_INTROS && Lore.ZONE_INTROS[entry.zoneId]) {
+      var zi = Lore.ZONE_INTROS[entry.zoneId];
+      var zSlide = Array.isArray(zi) ? zi[0] : zi;
+      if (zSlide && zSlide.title) return zSlide.title;
+    }
+    if (entry.category === 'OUTRO' && entry.zoneId && Lore.BOSS_DEFEATS && Lore.BOSS_DEFEATS[entry.zoneId]) {
+      var bd = Lore.BOSS_DEFEATS[entry.zoneId];
+      var dSlide = Array.isArray(bd) ? bd[0] : bd;
+      if (dSlide && dSlide.title) return dSlide.title;
+    }
+    return entry.title;
+  }
+
+  /**
+   * Normalize a raw unlockedCutscenes array against the canonical catalog IDs.
+   */
+  function normalizeUnlockedCutscenes(rawList) {
+    var out = [];
+    if (!Array.isArray(rawList)) return out;
+    for (var i = 0; i < rawList.length; i++) {
+      var id = rawList[i];
+      if (typeof id === 'string' && CATALOG_BY_ID[id] && out.indexOf(id) === -1) {
+        out.push(id);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Backfill unlocked Chronicle entries from existing save progress
+   * (storyFlags, clearedZones, activeZones, runCount, level, act2 progression).
+   * Returns true if any new entries were added.
+   */
+  function backfillUnlockedCutscenes(progress) {
+    if (!progress || typeof progress !== 'object') return false;
+    var list = normalizeUnlockedCutscenes(progress.unlockedCutscenes);
+    var beforeCount = list.length;
+
+    function addId(id) {
+      if (CATALOG_BY_ID[id] && list.indexOf(id) === -1) {
+        list.push(id);
+      }
+    }
+
+    var sf = (progress.storyFlags && typeof progress.storyFlags === 'object' && !Array.isArray(progress.storyFlags))
+      ? progress.storyFlags
+      : {};
+    var cleared = Array.isArray(progress.clearedZones) ? progress.clearedZones : [];
+    var active = (progress.activeZones && typeof progress.activeZones === 'object') ? progress.activeZones : {};
+    var completedQuests = Array.isArray(progress.completedQuests) ? progress.completedQuests : [];
+
+    // 1. Direct storyFlags -> Archive IDs
+    for (var i = 0; i < CATALOG.length; i++) {
+      var entry = CATALOG[i];
+      if (entry.storyFlagKey && sf[entry.storyFlagKey]) {
+        addId(entry.id);
+      }
+    }
+
+    // 2. Act I Intro backfill for any established save
+    var hasAnyProgress = (
+      cleared.length > 0 ||
+      Object.keys(active).length > 0 ||
+      completedQuests.length > 0 ||
+      (typeof progress.runCount === 'number' && progress.runCount > 0) ||
+      (typeof progress.level === 'number' && progress.level > 1) ||
+      list.length > 0
+    );
+    if (sf.introSeen || hasAnyProgress) {
+      addId('act1_intro');
+    }
+
+    // 3. Per-zone backfill from clearedZones, activeZones, and boss flags
+    var hasAnyAct2Activity = !!(sf.act2IntroSeen || sf.act2EpilogueSeen || progress.act2Unlocked);
+    for (var zIdx = 0; zIdx < ALL_ZONE_META.length; zIdx++) {
+      var zid = ALL_ZONE_META[zIdx].id;
+      var isAct2 = ACT2_ZONE_IDS.indexOf(zid) !== -1;
+      var isCleared = cleared.indexOf(zid) !== -1;
+      var isActive = !!active[zid];
+      var sawBoss = !!sf['boss_' + zid];
+      var beatBoss = !!sf['bossDefeat_' + zid];
+      var sawZone = !!sf['zone_' + zid];
+
+      if (isCleared || beatBoss) {
+        addId('zone_' + zid + '_intro');
+        addId('boss_' + zid + '_intro');
+        addId('boss_' + zid + '_outro');
+      } else if (sawBoss) {
+        addId('zone_' + zid + '_intro');
+        addId('boss_' + zid + '_intro');
+      } else if (isActive || sawZone) {
+        addId('zone_' + zid + '_intro');
+      }
+
+      if (isAct2 && (isCleared || isActive || sawZone || sawBoss || beatBoss)) {
+        hasAnyAct2Activity = true;
+      }
+    }
+
+    // 4. Epilogue & Act II Intro backfill
+    var act1Finished = (cleared.indexOf('proving_grounds') !== -1 || !!sf.bossDefeat_proving_grounds || !!sf.epilogueSeen || hasAnyAct2Activity);
+    if (act1Finished) {
+      addId('act1_epilogue');
+    }
+    if (hasAnyAct2Activity) {
+      addId('act2_intro');
+    }
+    if (cleared.indexOf('directorate_core') !== -1 || !!sf.bossDefeat_directorate_core || !!sf.act2EpilogueSeen) {
+      addId('act2_epilogue');
+    }
+
+    progress.unlockedCutscenes = list;
+    return list.length !== beforeCount;
+  }
+
+  /**
+   * Unlock a single Chronicle entry on progress; returns true if newly unlocked.
+   */
+  function unlockEntry(progress, entryId) {
+    if (!progress || typeof progress !== 'object' || !CATALOG_BY_ID[entryId]) return false;
+    if (!Array.isArray(progress.unlockedCutscenes)) {
+      progress.unlockedCutscenes = [];
+    }
+    if (progress.unlockedCutscenes.indexOf(entryId) === -1) {
+      progress.unlockedCutscenes.push(entryId);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Infer Chronicle entry ID from a slides array passed to openStorySlides()
+   * (so any non-replay playback automatically unlocks its corresponding Archive entry).
+   */
+  function inferEntryIdFromSlides(slides) {
+    var list = Array.isArray(slides) ? slides : (slides ? [slides] : []);
+    if (!list.length) return null;
+
+    // 2-beat boss reveal stinger has boss_stinger_approach_<zoneId> as slide 0
+    if (list.length >= 2 && list[0] && typeof list[0].id === 'string' && list[0].id.indexOf('boss_stinger_approach_') === 0) {
+      var stingerZone = list[0].id.slice('boss_stinger_approach_'.length);
+      var bossEntryId = 'boss_' + stingerZone + '_intro';
+      if (CATALOG_BY_ID[bossEntryId]) return bossEntryId;
+    }
+
+    // Otherwise check art slot of last slide (boss reveal beat 2) then first slide
+    for (var i = list.length - 1; i >= 0; i--) {
+      var s = list[i];
+      if (s && s.art && ART_SLOT_TO_ENTRY_ID[s.art]) {
+        return ART_SLOT_TO_ENTRY_ID[s.art];
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Build the exact playable slide sequence for a Chronicle entry (safe cloned copies).
+   * Matches live campaign playback, including the 2-beat Boss Reveal stinger!
+   */
+  function buildReplaySlides(entryId, Lore) {
+    var entry = CATALOG_BY_ID[entryId];
+    if (!entry || !Lore) return [];
+
+    var rawSlides = [];
+
+    if (entry.id === 'act1_intro') {
+      rawSlides = Array.isArray(Lore.INTRO_SLIDES) ? Lore.INTRO_SLIDES.map(function (s) { return Object.assign({}, s); }) : [];
+    } else if (entry.id === 'act1_epilogue') {
+      rawSlides = Array.isArray(Lore.EPILOGUE_SLIDES) ? Lore.EPILOGUE_SLIDES.map(function (s) { return Object.assign({}, s); }) : [];
+    } else if (entry.id === 'act2_intro') {
+      rawSlides = Array.isArray(Lore.ACT2_INTRO_SLIDES) ? Lore.ACT2_INTRO_SLIDES.map(function (s) { return Object.assign({}, s); }) : [];
+    } else if (entry.id === 'act2_epilogue') {
+      rawSlides = Array.isArray(Lore.ACT2_EPILOGUE_SLIDES) ? Lore.ACT2_EPILOGUE_SLIDES.map(function (s) { return Object.assign({}, s); }) : [];
+    } else if (entry.category === 'ZONE' && entry.zoneId && Lore.ZONE_INTROS && Lore.ZONE_INTROS[entry.zoneId]) {
+      var zIntro = Lore.ZONE_INTROS[entry.zoneId];
+      rawSlides = (Array.isArray(zIntro) ? zIntro : [zIntro]).map(function (s) {
+        return Object.assign({ art: 'zone_' + entry.zoneId + '_intro' }, s);
+      });
+    } else if (entry.category === 'BOSS REVEAL' && entry.zoneId && Lore.BOSS_INTROS && Lore.BOSS_INTROS[entry.zoneId]) {
+      var bIntro = Lore.BOSS_INTROS[entry.zoneId];
+      var bList = Array.isArray(bIntro) ? bIntro.slice() : [bIntro];
+      if (bList.length === 1 && bList[0]) {
+        var b0 = bList[0];
+        var arenaArt = 'zone_' + entry.zoneId + '_intro';
+        var bossArt = b0.art || ('boss_' + entry.zoneId + '_intro');
+        rawSlides = [
+          {
+            id: 'boss_stinger_approach_' + entry.zoneId,
+            speaker: 'WARNING // BOSS CHAMBER',
+            role: 'HIGH-ENERGY SIGNATURE DETECTED',
+            title: (b0.title || 'BOSS ENCOUNTER') + ' — APPROACHING',
+            art: arenaArt,
+            cam: 'kb-zoom-in',
+            fx: 'raid',
+            light: 'weld',
+            sfx: 'cs_drone_tense',
+            accent: '#f97316',
+            cta: 'CONFRONT ▶',
+            text: 'Blast doors seal behind you. Heavy pistons lock into combat stance across the arena floor.'
+          },
+          Object.assign({}, b0, {
+            art: bossArt,
+            cam: 'kb-boss-push',
+            fx: 'sparks',
+            light: 'weld',
+            shake: true,
+            sfx: 'cs_guitar_sting',
+            cta: 'RETURN TO ARCHIVE'
+          })
+        ];
+      } else {
+        rawSlides = bList.map(function (s) { return Object.assign({}, s); });
+      }
+    } else if (entry.category === 'OUTRO' && entry.zoneId && Lore.BOSS_DEFEATS && Lore.BOSS_DEFEATS[entry.zoneId]) {
+      var bDef = Lore.BOSS_DEFEATS[entry.zoneId];
+      rawSlides = (Array.isArray(bDef) ? bDef : [bDef]).map(function (s) {
+        return Object.assign({
+          art: 'boss_' + entry.zoneId + '_outro',
+          cam: 'kb-zoom-out',
+          fx: 'embers',
+          light: 'heat',
+          sfx: 'cs_guitar_sting'
+        }, s);
+      });
+    }
+
+    // Override only the final slide CTA on cloned replay objects so it clearly returns to Archive
+    if (rawSlides.length > 0) {
+      rawSlides[rawSlides.length - 1] = Object.assign({}, rawSlides[rawSlides.length - 1], {
+        cta: 'RETURN TO ARCHIVE'
+      });
+    }
+    return rawSlides;
+  }
+
+  /**
+   * Compute unlock counts overall and per act.
+   */
+  function getUnlockStats(progress) {
+    backfillUnlockedCutscenes(progress);
+    var unlockedArr = (progress && Array.isArray(progress.unlockedCutscenes)) ? progress.unlockedCutscenes : [];
+    var unlockedMap = {};
+    for (var u = 0; u < unlockedArr.length; u++) unlockedMap[unlockedArr[u]] = true;
+
+    var total = CATALOG.length;
+    var unlocked = 0;
+    var act1Total = 0;
+    var act1Unlocked = 0;
+    var act2Total = 0;
+    var act2Unlocked = 0;
+
+    for (var i = 0; i < CATALOG.length; i++) {
+      var e = CATALOG[i];
+      var isU = !!unlockedMap[e.id];
+      if (isU) unlocked++;
+      if (e.act === 1) {
+        act1Total++;
+        if (isU) act1Unlocked++;
+      } else {
+        act2Total++;
+        if (isU) act2Unlocked++;
+      }
+    }
+    return {
+      total: total,
+      unlocked: unlocked,
+      pct: total > 0 ? Math.round((unlocked / total) * 100) : 0,
+      act1Total: act1Total,
+      act1Unlocked: act1Unlocked,
+      act2Total: act2Total,
+      act2Unlocked: act2Unlocked,
+      unlockedMap: unlockedMap
+    };
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  var CARD_GUSSET_SVG =
+    '<svg class="ca-card-gusset tl" viewBox="0 0 16 16" aria-hidden="true">' +
+      '<polygon points="0,0 16,0 0,16" fill="#1e293b" stroke="#475569" stroke-width="1"/>' +
+      '<circle cx="4.5" cy="4.5" r="1.5" fill="#94a3b8"/>' +
+    '</svg>' +
+    '<svg class="ca-card-gusset tr" viewBox="0 0 16 16" aria-hidden="true">' +
+      '<polygon points="0,0 16,0 0,16" fill="#1e293b" stroke="#475569" stroke-width="1"/>' +
+      '<circle cx="4.5" cy="4.5" r="1.5" fill="#94a3b8"/>' +
+    '</svg>';
+
+  /**
+   * Render shared forged top switcher bar for Pause / Controls / Chronicle Archive.
+   * activeTab: 'pause' | 'controls' | 'chronicle'
+   * mode: state.mode ('menu' | 'garage' | 'zone')
+   */
+  function renderPauseNavTabsHtml(activeTab, mode, progress, svgIconFn) {
+    var ico = typeof svgIconFn === 'function' ? svgIconFn : function () { return ''; };
+    var stats = getUnlockStats(progress);
+    var html = '<div class="iw-pause-nav-tabs" role="tablist">';
+    if (mode !== 'menu') {
+      html += '<button class="iw-pause-nav-tab' + (activeTab === 'pause' ? ' active' : '') + '" data-pause-nav="pause" role="tab" aria-selected="' + (activeTab === 'pause' ? 'true' : 'false') + '">' +
+        ico('pause') + '<span>PAUSE</span></button>';
+    }
+    html += '<button class="iw-pause-nav-tab' + (activeTab === 'controls' ? ' active' : '') + '" data-pause-nav="controls" role="tab" aria-selected="' + (activeTab === 'controls' ? 'true' : 'false') + '">' +
+      ico('controls') + '<span>CONTROLS</span></button>';
+    html += '<button class="iw-pause-nav-tab' + (activeTab === 'chronicle' ? ' active' : '') + '" data-pause-nav="chronicle" role="tab" aria-selected="' + (activeTab === 'chronicle' ? 'true' : 'false') + '">' +
+      ico('film') + '<span>CHRONICLE ARCHIVE</span><span class="ca-nav-count">' + stats.unlocked + '/' + stats.total + '</span></button>';
+    html += '</div>';
+    return html;
+  }
+
+  /**
+   * Render a single Archive card (unlocked thumbnail + REPLAY, or sealed/redacted shutter).
+   */
+  function renderArchiveCardHtml(entry, isUnlocked, Lore, assets, svgIconFn) {
+    var ico = typeof svgIconFn === 'function' ? svgIconFn : function () { return ''; };
+    var title = escapeHtml(getEntryDisplayTitle(entry, Lore));
+    var kicker = escapeHtml(entry.kicker);
+    var beatLabel = entry.beatCount > 1 ? (entry.beatCount + ' BEATS') : '1 BEAT';
+
+    if (isUnlocked) {
+      var thumbSrc = (assets && assets[entry.thumbSlot]) || (assets && assets.act1_intro_01) || '';
+      return '<article class="ca-card unlocked">' +
+        CARD_GUSSET_SVG +
+        '<div class="ca-thumb-wrap">' +
+          (thumbSrc ? '<img class="ca-thumb-img" src="' + thumbSrc + '" alt="' + title + '" loading="lazy">' : '') +
+          '<div class="ca-thumb-vignette"></div>' +
+          '<span class="ca-cat-badge ' + entry.catClass + '">' + entry.category + '</span>' +
+          '<span class="ca-beat-pill">' + beatLabel + '</span>' +
+        '</div>' +
+        '<div class="ca-card-body">' +
+          '<div class="ca-card-kicker">' + kicker + '</div>' +
+          '<div class="ca-card-title">' + title + '</div>' +
+          '<div class="ca-card-actions">' +
+            '<button class="ca-replay-btn" data-chronicle-replay="' + entry.id + '">' +
+              ico('play') + '<span>REPLAY</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    return '<article class="ca-card locked" aria-disabled="true">' +
+      CARD_GUSSET_SVG +
+      '<div class="ca-thumb-wrap">' +
+        '<div class="ca-locked-shutter">' +
+          ico('lock') +
+          '<span class="ca-locked-stamp">SEALED RECORD</span>' +
+        '</div>' +
+        '<span class="ca-cat-badge ' + entry.catClass + '">' + entry.category + '</span>' +
+        '<span class="ca-beat-pill">' + beatLabel + '</span>' +
+      '</div>' +
+      '<div class="ca-card-body">' +
+        '<div class="ca-card-kicker">' + kicker + '</div>' +
+        '<div class="ca-card-title">REDACTED // CLASSIFIED</div>' +
+        '<div class="ca-card-actions">' +
+          '<div class="ca-locked-req">' +
+            ico('lock') + '<span>LOCKED — ' + escapeHtml(entry.lockHint) + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  /**
+   * Render the complete Chronicle Archive modal body HTML.
+   */
+  function renderChronicleModalHtml(opts) {
+    var progress = opts.progress;
+    var filter = opts.filter || 'all';
+    var mode = opts.mode || 'garage';
+    var Lore = opts.Lore || global.IronwroughtLore || null;
+    var assets = opts.assets || global.IRON_BAY_ASSETS || {};
+    var svgIconFn = opts.svgIcon;
+
+    var stats = getUnlockStats(progress);
+
+    var html = renderPauseNavTabsHtml('chronicle', mode, progress, svgIconFn);
+
+    // Filter bar + Progress meter deck
+    html += '<div class="ca-header-deck">' +
+      '<div class="ca-filter-bar" role="group" aria-label="Filter by Act">' +
+        '<button class="ca-filter-btn' + (filter === 'all' ? ' active' : '') + '" data-chronicle-filter="all">' +
+          '<span>ALL</span><span class="ca-filter-tally">' + stats.unlocked + '/' + stats.total + '</span>' +
+        '</button>' +
+        '<button class="ca-filter-btn' + (filter === 'act1' ? ' active' : '') + '" data-chronicle-filter="act1">' +
+          '<span>ACT I</span><span class="ca-filter-tally">' + stats.act1Unlocked + '/' + stats.act1Total + '</span>' +
+        '</button>' +
+        '<button class="ca-filter-btn' + (filter === 'act2' ? ' active' : '') + '" data-chronicle-filter="act2">' +
+          '<span>ACT II</span><span class="ca-filter-tally">' + stats.act2Unlocked + '/' + stats.act2Total + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="ca-progress-wrap">' +
+        '<div class="ca-progress-meta">' +
+          '<span class="ca-progress-label">CHRONICLE RECOVERY</span>' +
+          '<span class="ca-progress-count">' + stats.unlocked + ' / ' + stats.total + ' ARCHIVED</span>' +
+        '</div>' +
+        '<div class="ca-progress-track" role="progressbar" aria-valuenow="' + stats.unlocked + '" aria-valuemin="0" aria-valuemax="' + stats.total + '">' +
+          '<div class="ca-progress-fill" style="width:' + stats.pct + '%"></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    var showAct1 = (filter === 'all' || filter === 'act1');
+    var showAct2 = (filter === 'all' || filter === 'act2');
+
+    if (showAct1) {
+      html += '<div class="ca-act-divider">' +
+        '<span class="ca-act-divider-title">ACT I — IRONWROUGHT SURFACE COMPLEX</span>' +
+        '<span class="ca-act-divider-sub">' + stats.act1Unlocked + ' / ' + stats.act1Total + ' UNLOCKED</span>' +
+      '</div><div class="ca-grid">';
+      for (var i = 0; i < CATALOG.length; i++) {
+        if (CATALOG[i].act !== 1) continue;
+        html += renderArchiveCardHtml(CATALOG[i], !!stats.unlockedMap[CATALOG[i].id], Lore, assets, svgIconFn);
+      }
+      html += '</div>';
+    }
+
+    if (showAct2) {
+      html += '<div class="ca-act-divider">' +
+        '<span class="ca-act-divider-title">ACT II — IRON UNDERGROUND</span>' +
+        '<span class="ca-act-divider-sub">' + stats.act2Unlocked + ' / ' + stats.act2Total + ' UNLOCKED</span>' +
+      '</div><div class="ca-grid">';
+      for (var j = 0; j < CATALOG.length; j++) {
+        if (CATALOG[j].act !== 2) continue;
+        html += renderArchiveCardHtml(CATALOG[j], !!stats.unlockedMap[CATALOG[j].id], Lore, assets, svgIconFn);
+      }
+      html += '</div>';
+    }
+
+    return html;
+  }
+
+  /**
+   * Safe Replay Launcher:
+   * - Hides modal overlay without unpausing mid-run simulation
+   * - Never mutates storyFlags, clearedZones, rewards, or currentZoneId
+   * - Cleanly re-opens Chronicle Archive modal on finish or ESC/Skip
+   */
+  function launchSafeReplay(entryId, env) {
+    var progress = env.progress;
+    var Lore = env.Lore || global.IronwroughtLore || null;
+    var stats = getUnlockStats(progress);
+    if (!stats.unlockedMap[entryId]) {
+      if (typeof env.showToast === 'function') {
+        env.showToast('Chronicle record is still sealed.', '#94a3b8');
+      }
+      return false;
+    }
+
+    var slides = buildReplaySlides(entryId, Lore);
+    if (!slides.length) {
+      if (typeof env.showToast === 'function') {
+        env.showToast('Chronicle reel unavailable.', '#94a3b8');
+      }
+      return false;
+    }
+
+    var state = env.state;
+    var dom = env.dom;
+    var savedFilter = state.chronicleFilter || 'all';
+    var shouldKeepPaused = (state.mode !== 'menu');
+
+    // Smoothly hide modal without clearing state.paused
+    if (dom && dom.modalOverlay) {
+      dom.modalOverlay.classList.remove('open');
+      dom.modalOverlay.classList.remove('closing');
+    }
+    state.modalOpen = null;
+    state.paused = shouldKeepPaused;
+    state.chronicleReplayActive = true;
+
+    env.openStorySlides(slides, function () {
+      state.chronicleReplayActive = false;
+      state.chronicleFilter = savedFilter;
+      env.openModal('chronicle');
+    }, { isReplay: true });
+
+    return true;
+  }
+
+  global.IronwroughtChronicle = {
+    VERSION: '4.2.0',
+    CATALOG: CATALOG,
+    CATALOG_BY_ID: CATALOG_BY_ID,
+    TOTAL_SEQUENCES: CATALOG.length,
+    normalizeUnlockedCutscenes: normalizeUnlockedCutscenes,
+    backfillUnlockedCutscenes: backfillUnlockedCutscenes,
+    unlockEntry: unlockEntry,
+    inferEntryIdFromSlides: inferEntryIdFromSlides,
+    buildReplaySlides: buildReplaySlides,
+    getUnlockStats: getUnlockStats,
+    renderPauseNavTabsHtml: renderPauseNavTabsHtml,
+    renderChronicleModalHtml: renderChronicleModalHtml,
+    launchSafeReplay: launchSafeReplay
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
   <script>/**
  * IRONWROUGHT 3D — Main 3D ARPG Engine & UI Controller (v3.5.1 — Zone-Specific Boss Arenas)
  * Integrates Three.js (r128), window.IronBaySystems, window.IronBayAudio,
@@ -42882,6 +44507,7 @@ button.skill-node.maxed:disabled {
       camOffset.set(10.5 * narrowBoost, 13.5 * narrowBoost, 10.5 * narrowBoost);
       three.camera.updateProjectionMatrix();
     }
+    if (state.storyOpen && typeof syncCutsceneCanvasSize === 'function') syncCutsceneCanvasSize();
   }
 
 
@@ -43465,7 +45091,96 @@ button.skill-node.maxed:disabled {
       .replace(/"/g, '&quot;');
   }
 
-  // v4.1.1 Reusable 2.5D Animated Concept-Art Cutscene Engine
+  // v4.2.0 Reusable 2.5D Animated Concept-Art Cutscene Engine (Focal-Point Tuned + Safe Replay)
+  var CUTSCENE_FOCAL_POINTS = {
+    // Act 1 Intro (5 slots)
+    act1_intro_01: { focal: '48% 45%', cam: 'kb-zoom-in' },
+    act1_intro_02: { focal: '56% 40%', cam: 'kb-boss-push' },
+    act1_intro_03: { focal: '50% 30%', cam: 'kb-hero-rise' },
+    act1_intro_04: { focal: '44% 34%', cam: 'kb-pan-left' },
+    act1_intro_05: { focal: '32% 38%', cam: 'kb-hero-rise' },
+
+    // Act 1 Zone 1: Salvage Yard (3 slots)
+    zone_salvage_yard_intro: { focal: '36% 40%', cam: 'kb-pan-right' },
+    boss_salvage_yard_intro: { focal: '52% 38%', cam: 'kb-boss-push' },
+    boss_salvage_yard_outro: { focal: '50% 42%', cam: 'kb-zoom-out' },
+
+    // Act 1 Zone 2: Foundry Floor (3 slots)
+    zone_foundry_floor_intro: { focal: '36% 48%', cam: 'kb-pan-right' },
+    boss_foundry_floor_intro: { focal: '56% 42%', cam: 'kb-boss-push' },
+    boss_foundry_floor_outro: { focal: '50% 48%', cam: 'kb-zoom-out' },
+
+    // Act 1 Zone 3: Dyno Vault (3 slots)
+    zone_dyno_vault_intro: { focal: '38% 42%', cam: 'kb-pan-right' },
+    boss_dyno_vault_intro: { focal: '52% 40%', cam: 'kb-boss-push' },
+    boss_dyno_vault_outro: { focal: '40% 44%', cam: 'kb-zoom-out' },
+
+    // Act 1 Zone 4: Paint Booth (3 slots)
+    zone_paint_booth_intro: { focal: '36% 44%', cam: 'kb-pan-right' },
+    boss_paint_booth_intro: { focal: '52% 38%', cam: 'kb-boss-push' },
+    boss_paint_booth_outro: { focal: '38% 42%', cam: 'kb-zoom-out' },
+
+    // Act 1 Zone 5: Proving Grounds (3 slots)
+    zone_proving_grounds_intro: { focal: '38% 42%', cam: 'kb-pan-right' },
+    boss_proving_grounds_intro: { focal: '54% 38%', cam: 'kb-boss-push' },
+    boss_proving_grounds_outro: { focal: '44% 40%', cam: 'kb-zoom-out' },
+
+    // Act 1 Epilogue (2 slots)
+    act1_epilogue_01: { focal: '58% 36%', cam: 'kb-hero-rise' },
+    act1_epilogue_02: { focal: '42% 36%', cam: 'kb-pan-left' },
+
+    // Act 2 Intro (4 slots)
+    act2_intro_01: { focal: '42% 46%', cam: 'kb-zoom-in' },
+    act2_intro_02: { focal: '52% 38%', cam: 'kb-boss-push' },
+    act2_intro_03: { focal: '58% 42%', cam: 'kb-hero-rise' },
+    act2_intro_04: { focal: '42% 38%', cam: 'kb-pan-left' },
+
+    // Act 2 Zone 6: Freight Tunnels (3 slots)
+    zone_freight_tunnels_intro: { focal: '36% 42%', cam: 'kb-pan-right' },
+    boss_freight_tunnels_intro: { focal: '52% 44%', cam: 'kb-boss-push' },
+    boss_freight_tunnels_outro: { focal: '38% 48%', cam: 'kb-zoom-out' },
+
+    // Act 2 Zone 7: Coolant Works (3 slots)
+    zone_coolant_works_intro: { focal: '36% 42%', cam: 'kb-pan-right' },
+    boss_coolant_works_intro: { focal: '54% 40%', cam: 'kb-boss-push' },
+    boss_coolant_works_outro: { focal: '36% 42%', cam: 'kb-zoom-out' },
+
+    // Act 2 Zone 8: Stamping Mill (3 slots)
+    zone_stamping_mill_intro: { focal: '36% 42%', cam: 'kb-pan-right' },
+    boss_stamping_mill_intro: { focal: '53% 38%', cam: 'kb-boss-push' },
+    boss_stamping_mill_outro: { focal: '42% 44%', cam: 'kb-zoom-out' },
+
+    // Act 2 Zone 9: Reactor Conduit (3 slots)
+    zone_reactor_conduit_intro: { focal: '36% 42%', cam: 'kb-pan-right' },
+    boss_reactor_conduit_intro: { focal: '52% 40%', cam: 'kb-boss-push' },
+    boss_reactor_conduit_outro: { focal: '40% 44%', cam: 'kb-zoom-out' },
+
+    // Act 2 Zone 10: Directorate Core (3 slots)
+    zone_directorate_core_intro: { focal: '40% 42%', cam: 'kb-pan-right' },
+    boss_directorate_core_intro: { focal: '52% 38%', cam: 'kb-boss-push' },
+    boss_directorate_core_outro: { focal: '68% 44%', cam: 'kb-zoom-out' },
+
+    // Act 2 Epilogue (3 slots)
+    act2_epilogue_01: { focal: '58% 42%', cam: 'kb-zoom-out' },
+    act2_epilogue_02: { focal: '51% 32%', cam: 'kb-hero-rise' },
+    act2_epilogue_03: { focal: '54% 46%', cam: 'kb-pan-left' },
+
+    // Legacy fallback art keys
+    cs_garage: { focal: '50% 42%', cam: 'kb-pan-right' },
+    cs_rustfields: { focal: '50% 42%', cam: 'kb-pan-right' },
+    cs_cinderbelt: { focal: '50% 42%', cam: 'kb-zoom-in' },
+    cs_boss_lineup: { focal: '52% 38%', cam: 'kb-boss-push' }
+  };
+
+  function resolveCutsceneFocalConfig(artKey, slideFocal) {
+    if (slideFocal && typeof slideFocal === 'string') {
+      return { focal: slideFocal, cam: '' };
+    }
+    var entry = artKey && CUTSCENE_FOCAL_POINTS[artKey];
+    if (entry) return entry;
+    return { focal: '50% 42%', cam: '' };
+  }
+
   var csState = {
     rafId: 0,
     typeTimer: null,
@@ -43474,8 +45189,28 @@ button.skill-node.maxed:disabled {
     isTyping: false,
     particles: [],
     fxMood: 'embers',
-    lastTime: 0
+    lastTime: 0,
+    openedAt: 0,
+    lastAdvanceAt: 0,
+    lastDroneAt: 0
   };
+
+  function getNowMs() {
+    return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+
+  function syncCutsceneCanvasSize() {
+    if (!state.storyOpen) return;
+    var canvas = document.getElementById('cs-fx-canvas');
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(320, Math.floor(rect.width || window.innerWidth || 640));
+    var h = Math.max(160, Math.floor(rect.height || 320));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
 
   function resolveCutsceneBeatConfig(slide) {
     var s = slide || {};
@@ -43508,11 +45243,36 @@ button.skill-node.maxed:disabled {
       } else {
         art = 'cs_rustfields'; cam = cam || 'kb-pan-right'; fx = fx || 'sparks'; light = light || 'weld'; sfx = sfx || 'cs_drone_tense';
       }
+    } else {
+      var isBossIntro = art.indexOf('boss_') === 0 && art.indexOf('_intro') !== -1;
+      var isBossOutro = art.indexOf('boss_') === 0 && art.indexOf('_outro') !== -1;
+      var isEpilogue = art.indexOf('_epilogue_') !== -1;
+      if (isBossIntro) {
+        fx = fx || 'sparks';
+        light = light || 'weld';
+        if (s.shake === undefined) shake = true;
+        sfx = sfx || 'cs_metal_hit';
+      } else if (isBossOutro || isEpilogue) {
+        fx = fx || 'embers';
+        light = light || 'heat';
+        sfx = sfx || 'cs_guitar_sting';
+      } else if (art.indexOf('coolant_works') !== -1 || art.indexOf('freight_tunnels') !== -1) {
+        fx = fx || 'steam';
+        light = light || 'weld';
+        sfx = sfx || 'cs_drone_tense';
+      } else if (art.indexOf('reactor_conduit') !== -1 || art.indexOf('directorate_core') !== -1) {
+        fx = fx || 'sparks';
+        light = light || 'weld';
+        sfx = sfx || 'cs_weld_arc';
+      }
     }
+
+    var focalInfo = resolveCutsceneFocalConfig(art, s.focal);
     return {
       art: art,
       bgArt: bgArt,
-      cam: cam || 'kb-zoom-in',
+      focal: focalInfo.focal,
+      cam: cam || focalInfo.cam || 'kb-zoom-in',
       fx: fx || 'embers',
       light: light || 'heat',
       shake: shake,
@@ -43678,6 +45438,10 @@ button.skill-node.maxed:disabled {
 
     var isCharBeat = (cfg.art === 'cs_hero' || cfg.art === 'cs_hank' || cfg.art === 'cs_rick');
     if (bgImg && charImg) {
+      var focalVal = cfg.focal || '50% 42%';
+      bgImg.style.setProperty('--cs-focal', focalVal);
+      if (camRig) camRig.style.setProperty('--cs-origin', focalVal);
+
       if (isCharBeat) {
         var backdropUrl = assets[cfg.bgArt || 'cs_garage'] || assets.act1_intro_03 || assets.menu_banner_3d || '';
         bgImg.src = backdropUrl;
@@ -43691,14 +45455,12 @@ button.skill-node.maxed:disabled {
       }
     }
 
-    // Restart Ken Burns pan/zoom animation cleanly on each beat
     if (camRig) {
       camRig.className = 'cs-cam-rig';
       void camRig.offsetWidth;
       camRig.classList.add(cfg.cam);
     }
 
-    // Subtle zoom-in shake on heavy beats
     if (stageEl) {
       stageEl.classList.remove('cs-shake-heavy');
       if (cfg.shake) {
@@ -43707,16 +45469,17 @@ button.skill-node.maxed:disabled {
       }
     }
 
-    // Lighting sweeps
     if (heatEl) heatEl.style.opacity = (cfg.light === 'heat' || cfg.fx === 'embers' || cfg.fx === 'raid') ? '0.78' : '0.32';
     if (weldEl) weldEl.classList.toggle('active', cfg.light === 'weld' || cfg.fx === 'sparks' || cfg.fx === 'raid');
 
-    // Start drifting ember / spark / steam particle overlay
     startCutsceneFxLoop(cfg.fx);
 
-    // Trigger mood-matched Web Audio cutscene sting/drone
     if (Audio && typeof Audio.playSfx === 'function' && cfg.sfx) {
-      Audio.playSfx(cfg.sfx);
+      var nowSfx = getNowMs();
+      if (cfg.sfx !== 'cs_drone_tense' || (nowSfx - csState.lastDroneAt) > 650) {
+        if (cfg.sfx === 'cs_drone_tense') csState.lastDroneAt = nowSfx;
+        Audio.playSfx(cfg.sfx);
+      }
     }
 
     if (dom.storySceneTitle) {
@@ -43729,7 +45492,7 @@ button.skill-node.maxed:disabled {
       dom.storySpeakerRole.style.display = role ? 'inline' : 'none';
     }
 
-    // Typewriter lore caption reveal
+    if (dom.storyBody) dom.storyBody.scrollTop = 0;
     startTypewriterCaption(rawBody);
 
     if (dom.storyDots) {
@@ -43758,7 +45521,7 @@ button.skill-node.maxed:disabled {
     }
   }
 
-  function openStorySlides(slides, onDone) {
+  function openStorySlides(slides, onDone, opts) {
     var list = [];
     if (Array.isArray(slides)) {
       for (var i = 0; i < slides.length; i++) {
@@ -43771,23 +45534,43 @@ button.skill-node.maxed:disabled {
       if (typeof onDone === 'function') onDone();
       return;
     }
+
+    // Auto-unlock Chronicle Archive entry on live campaign playback (never during Safe Replay)
+    if (!(opts && opts.isReplay) && window.IronwroughtChronicle && state.progress) {
+      var inferredId = (opts && opts.entryId) || window.IronwroughtChronicle.inferEntryIdFromSlides(list);
+      if (inferredId && window.IronwroughtChronicle.unlockEntry(state.progress, inferredId)) {
+        if (Sys && typeof Sys.saveProgress === 'function') Sys.saveProgress(state.progress);
+      }
+    }
+
+    stopCutsceneFxLoop();
+
     state.storyOpen = true;
     state.storySlides = list;
     state.storyIndex = 0;
     state.storyOnDone = typeof onDone === 'function' ? onDone : null;
+    csState.openedAt = getNowMs();
+    csState.lastAdvanceAt = 0;
+
     state.attackHeld = false;
     state.joy.active = false;
+    state.joy.id = null;
     state.joy.dx = 0;
     state.joy.dy = 0;
     state.keys = {};
     if (dom.joyKnob) dom.joyKnob.style.transform = 'translate(0px,0px)';
+
     dom.storyOverlay.classList.add('open');
     renderCurrentStorySlide();
   }
 
   function advanceStorySlide() {
     if (!state.storyOpen) return;
-    // First tap completes typewriter instantly; second tap advances beat
+    var now = getNowMs();
+    if (now - csState.openedAt < 280) return;
+    if (now - csState.lastAdvanceAt < 110) return;
+    csState.lastAdvanceAt = now;
+
     if (finishTypewriterImmediately()) {
       if (Audio && Audio.playSfx) Audio.playSfx('ui');
       return;
@@ -43814,6 +45597,10 @@ button.skill-node.maxed:disabled {
   }
 
   function enterGarage(healFull) {
+    if (state.bossDefeatDialogueTimer) {
+      clearTimeout(state.bossDefeatDialogueTimer);
+      state.bossDefeatDialogueTimer = null;
+    }
     var returnedFromRun = (state.mode === 'zone');
     clearDynamic3D();
     if (VFX3D && typeof VFX3D.clearAllVFX === 'function') VFX3D.clearAllVFX(three.scene);
@@ -44275,6 +46062,10 @@ button.skill-node.maxed:disabled {
   }
 
   function returnToMainMenu() {
+    if (state.bossDefeatDialogueTimer) {
+      clearTimeout(state.bossDefeatDialogueTimer);
+      state.bossDefeatDialogueTimer = null;
+    }
     triggerAutoSave(false);
     closeModal();
     state.paused = false;
@@ -48118,7 +49909,10 @@ button.skill-node.maxed:disabled {
     music: '<path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/>',
     volume: '<polygon points="3,7.5 7,7.5 11.5,3.8 11.5,16.2 7,12.5 3,12.5" fill="currentColor"/><path d="M14 7a4.2 4.2 0 0 1 0 6M16.2 4.8a7.2 7.2 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
     muted: '<polygon points="3,7.5 7,7.5 11.5,3.8 11.5,16.2 7,12.5 3,12.5" fill="currentColor"/><path d="M13.5 7.2l4 5.6M17.5 7.2l-4 5.6" stroke="currentColor" stroke-width="1.8"/>',
-    trophy: '<path d="M5.5 3.2h9v4.6a4.5 4.5 0 0 1-9 0V3.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 4.8H3v2.4a2.4 2.4 0 0 0 2.5 2.3M14.5 4.8H17v2.4a2.4 2.4 0 0 1-2.5 2.3M10 12.3v3.5M6.8 16.2h6.4" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+    trophy: '<path d="M5.5 3.2h9v4.6a4.5 4.5 0 0 1-9 0V3.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 4.8H3v2.4a2.4 2.4 0 0 0 2.5 2.3M14.5 4.8H17v2.4a2.4 2.4 0 0 1-2.5 2.3M10 12.3v3.5M6.8 16.2h6.4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    film: '<rect x="2.2" y="3.8" width="15.6" height="12.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.6 3.8v12.4M14.4 3.8v12.4M2.2 7.2h3.4M2.2 12.8h3.4M14.4 7.2h3.4M14.4 12.8h3.4" stroke="currentColor" stroke-width="1.4"/><polygon points="8.6,7.6 12.6,10 8.6,12.4" fill="currentColor"/>',
+    play: '<polygon points="6,4.2 15.6,10 6,15.8" fill="currentColor"/>',
+    lock: '<rect x="4.2" y="8.8" width="11.6" height="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.8 8.8V6.2a3.2 3.2 0 0 1 6.4 0v2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9.1" y="11.6" width="1.8" height="3" fill="currentColor"/>'
   };
 
   function svgIcon(name, cls) {
@@ -48130,7 +49924,10 @@ button.skill-node.maxed:disabled {
 
   function openModal(name) {
     state.modalOpen = name;
-    state.paused = (name === 'pause');
+    state.paused = (name === 'pause' || (name === 'chronicle' && state.mode !== 'menu') || (name === 'controls' && state.mode !== 'menu'));
+    if ((name === 'chronicle' || name === 'pause' || name === 'controls') && window.IronwroughtChronicle && state.progress) {
+      window.IronwroughtChronicle.backfillUnlockedCutscenes(state.progress);
+    }
     state.selectedItemRef = null;
     state.compareBagIndex = null;
     state.bulkScrapMode = false;
@@ -48142,6 +49939,7 @@ button.skill-node.maxed:disabled {
     if (dom.modalBox) {
       dom.modalBox.classList.toggle('modal-quest-npc', name === 'quest_npc' || name === 'quest_reminder');
       dom.modalBox.classList.toggle('modal-dealer', name === 'dealer');
+      dom.modalBox.classList.toggle('modal-chronicle', name === 'chronicle');
     }
     if (name === 'pause') {
       state.attackHeld = false;
@@ -48172,6 +49970,7 @@ button.skill-node.maxed:disabled {
     if (dom.modalBox) {
       dom.modalBox.classList.remove('modal-quest-npc');
       dom.modalBox.classList.remove('modal-dealer');
+      dom.modalBox.classList.remove('modal-chronicle');
     }
     if (wasOpen && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('modal_close');
     if (wasOpen && dom.modalOverlay.classList.contains('open')) {
@@ -49132,7 +50931,9 @@ button.skill-node.maxed:disabled {
     var scrap = (state.progress && state.progress.scrap) || 0;
     var isMuted = !!(Audio && Audio.isMuted);
 
-    var html = '<div class="pause-summary">' +
+    var cStats = window.IronwroughtChronicle ? window.IronwroughtChronicle.getUnlockStats(state.progress) : { unlocked: 0, total: 34 };
+    var navHtml = window.IronwroughtChronicle ? window.IronwroughtChronicle.renderPauseNavTabsHtml('pause', state.mode, state.progress, svgIcon) : '';
+    var html = navHtml + '<div class="pause-summary">' +
       '<span class="pause-summary-zone">★ ' + charName + ' • 📍 ' + zoneName + '</span>' +
       '<span class="pause-summary-stats">' +
         '<span>Lv ' + pLevel + '</span>' +
@@ -49146,6 +50947,7 @@ button.skill-node.maxed:disabled {
       (state.mode === 'zone' ? '<button class="btn-amber pause-action-btn" data-pause-action="garage">🏠 Return to Garage</button>' : '') +
       '<button class="btn-slate pause-action-btn" data-pause-action="mute">' + (isMuted ? '🔇 Unmute Soundtrack &amp; SFX' : '🔊 Mute Soundtrack &amp; SFX') + '</button>' +
       '<button class="btn-blue pause-action-btn" data-pause-action="bag">🎒 Open Inventory &amp; Gear</button>' +
+      '<button class="btn-amber pause-action-btn" data-pause-action="chronicle">' + svgIcon('film') + '<span>Chronicle Archive (' + cStats.unlocked + '/' + cStats.total + ')</span></button>' +
       '<button class="btn-slate pause-action-btn" data-pause-action="replay_intro">📖 Replay Story Intro</button>' +
       '<button class="btn-red pause-action-btn" data-pause-action="menu">🚪 Main Menu</button>' +
     '</div>' +
@@ -49241,7 +51043,8 @@ button.skill-node.maxed:disabled {
 
   
   function renderControlsModalHtml() {
-    return '<div class="controls-grid">' +
+    var navHtml = window.IronwroughtChronicle ? window.IronwroughtChronicle.renderPauseNavTabsHtml('controls', state.mode, state.progress, svgIcon) : '';
+    return navHtml + '<div class="controls-grid">' +
       '<div class="controls-card">' +
         '<h4>⌨ Desktop (Keyboard &amp; Mouse)</h4>' +
         '<div class="ctrl-row"><span>Move Mechanic</span><span class="ctrl-key">W A S D / Arrows</span></div>' +
@@ -49375,7 +51178,13 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.0 — Full Optimization &amp; Bug-Hunt Pass</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.2.0 — Chronicle Archive &amp; Cutscene Framing QA</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><b>Chronicle Archive (Cutscene Gallery):</b> Added a forged <em>Chronicle Archive</em> tab in Pause &amp; Controls with Act I / Act II filters, recovery progress meter, automatic unlock backfill for existing saves, and safe replay across all 34 campaign cutscene sequences (including 2-beat boss reveals).</li>' +
+          '<li><b>44-Slot Ken Burns Focal Tuning:</b> Tuned per-image <code>object-position</code> and camera transform origins across all 44 embedded campaign artworks so heroes and bosses stay framed cleanly above captions on desktop and mobile.</li>' +
+          '<li><b>Mobile Framing &amp; Cutscene Flow QA:</b> Added compact 2-column landscape captions, portrait viewport caps, 40–42px chamfered touch targets, safe-area inset padding, touch/open debouncing, joystick pointer guards, and rotation-aware particle canvas sizing.</li>' +
+        '</ul>' +
+        '<h4><span>v4.0 — Full Optimization &amp; Bug-Hunt Pass</span></h4>' +
         '<ul>' +
           '<li><b>Physics &amp; Collision Hardening:</b> Clamped deltaTime [0, 0.05s] with tab-resume clock reset, sub-stepped dash collision (zero wall/prop tunneling), unstuck safety nudge, tighter hub lift/truck colliders, and deterministic hazard pit burn ticks.</li>' +
           '<li><b>Three.js Pooling &amp; GPU Memory:</b> Pooled particles, shockwaves, and floating damage text; reduced shadow map fill-rate (512 mobile / 1024 desktop); full safe GPU disposal on zone transitions and entity cleanup while preserving shared PBR textures.</li>' +
@@ -49689,6 +51498,20 @@ button.skill-node.maxed:disabled {
         dom.modalSubtitle.style.display = 'block';
       }
       html = renderPauseMenuHtml();
+    } else if (state.modalOpen === 'chronicle') {
+      dom.modalTitle.innerHTML = svgIcon('film') + '<span>CHRONICLE ARCHIVE</span>';
+      if (dom.modalSubtitle) {
+        dom.modalSubtitle.textContent = 'CAMPAIGN CUTSCENE REEL // SAFE REPLAY';
+        dom.modalSubtitle.style.display = 'block';
+      }
+      html = window.IronwroughtChronicle ? window.IronwroughtChronicle.renderChronicleModalHtml({
+        progress: state.progress,
+        filter: state.chronicleFilter || 'all',
+        mode: state.mode,
+        Lore: getLore(),
+        assets: window.IRON_BAY_ASSETS || ASSETS,
+        svgIcon: svgIcon
+      }) : '';
     } else if (state.modalOpen === 'quest_npc') {
       dom.modalTitle.innerHTML = svgIcon('clipboard') + '<span>IRONWROUGHT DISPATCH — SHOP MANAGER</span>';
       html = renderQuestNpcModalHtml();
@@ -50125,6 +51948,9 @@ button.skill-node.maxed:disabled {
       } else if (pAct === 'bag') {
         Audio.playSfx('ui');
         openModal('bag');
+      } else if (pAct === 'chronicle') {
+        Audio.playSfx('ui');
+        openModal('chronicle');
       } else if (pAct === 'replay_intro') {
         Audio.playSfx('ui');
         closeModal();
@@ -50138,6 +51964,40 @@ button.skill-node.maxed:disabled {
         Audio.playSfx('ui');
         returnToMainMenu();
       }
+      return;
+    }
+
+    var pauseNavBtn = e.target.closest('[data-pause-nav]');
+    if (pauseNavBtn) {
+      var navTarget = pauseNavBtn.getAttribute('data-pause-nav');
+      if (navTarget && navTarget !== state.modalOpen) {
+        Audio.playSfx('ui');
+        openModal(navTarget);
+      }
+      return;
+    }
+
+    var cFilterBtn = e.target.closest('[data-chronicle-filter]');
+    if (cFilterBtn) {
+      state.chronicleFilter = cFilterBtn.getAttribute('data-chronicle-filter') || 'all';
+      Audio.playSfx('ui');
+      renderModalContent();
+      return;
+    }
+
+    var cReplayBtn = e.target.closest('[data-chronicle-replay]');
+    if (cReplayBtn && window.IronwroughtChronicle) {
+      var entryId = cReplayBtn.getAttribute('data-chronicle-replay');
+      Audio.playSfx('ui');
+      window.IronwroughtChronicle.launchSafeReplay(entryId, {
+        progress: state.progress,
+        state: state,
+        dom: dom,
+        Lore: getLore(),
+        openStorySlides: openStorySlides,
+        openModal: openModal,
+        showToast: showToast
+      });
       return;
     }
 
@@ -50697,7 +52557,7 @@ button.skill-node.maxed:disabled {
         el.addEventListener('click', function (e) {
           if (e.target && typeof e.target.closest === 'function') {
             var b = e.target.closest('button');
-            if (b && !b.disabled && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('ui');
+            if (b && !b.disabled && b.id !== 'story-next-btn' && b.id !== 'story-skip-btn' && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('ui');
           }
         });
       }
@@ -50736,6 +52596,7 @@ button.skill-node.maxed:disabled {
     dom.joyZone.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       ensureAudio(false);
+      if (state.storyOpen || state.modalOpen) return;
       state.joy.active = true;
       state.joy.id = e.pointerId;
       dom.joyZone.setPointerCapture(e.pointerId);
