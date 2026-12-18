@@ -4105,7 +4105,7 @@ button.skill-node.maxed:disabled {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch">📜 PATCH NOTES • v3.5.1</button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v3.6</div>
+    <div id="menu-version" class="menu-version-tag">v3.7.1</div>
     <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
   </div>
 
@@ -14286,11 +14286,169 @@ button.skill-node.maxed:disabled {
     }
   };
 
+  // v3.7: Multi-phase telegraph attack tables for Act 1 bosses
+  var ENGINE_GOLEM_ATTACKS = {
+    crusher_slam: {
+      name: 'Crusher Piston Slam',
+      phase: 1,
+      shape: 'circle',
+      radius: 3.3,
+      telegraphDuration: 1.05,
+      damage: 30,
+      cooldown: 3.8,
+      color: '#f97316'
+    },
+    exhaust_sweep: {
+      name: 'Exhaust Flame Cone',
+      phase: 1,
+      shape: 'cone',
+      range: 5.8,
+      arcDeg: 74,
+      telegraphDuration: 1.0,
+      damage: 26,
+      statusEffect: 'burn',
+      statusDuration: 3.0,
+      cooldown: 4.0,
+      color: '#fb923c'
+    },
+    scrap_shock_ring: {
+      name: 'Compactor Shockwave',
+      phase: 2,
+      shape: 'ring',
+      innerRadius: 2.0,
+      outerRadius: 5.8,
+      telegraphDuration: 1.05,
+      damage: 34,
+      cooldown: 4.2,
+      color: '#f59e0b'
+    },
+    rail_charge: {
+      name: 'Hydraulic Ram Charge',
+      phase: 2,
+      shape: 'cone',
+      range: 7.2,
+      arcDeg: 32,
+      telegraphDuration: 0.95,
+      damage: 36,
+      statusEffect: 'stun',
+      statusDuration: 1.0,
+      cooldown: 4.4,
+      color: '#ef4444'
+    }
+  };
+
+  var ARC_WELDER_PRIME_ATTACKS = {
+    arc_beam_sweep: {
+      name: 'High-Voltage Arc Sweep',
+      phase: 1,
+      shape: 'cone',
+      range: 6.8,
+      arcDeg: 54,
+      telegraphDuration: 1.0,
+      damage: 32,
+      statusEffect: 'shock',
+      statusDuration: 2.8,
+      cooldown: 3.6,
+      color: '#38bdf8'
+    },
+    slag_drop: {
+      name: 'Molten Slag Crucible',
+      phase: 1,
+      shape: 'circle',
+      radius: 3.5,
+      telegraphDuration: 1.05,
+      damage: 34,
+      statusEffect: 'burn',
+      statusDuration: 3.2,
+      cooldown: 4.0,
+      color: '#f97316'
+    },
+    tesla_ring: {
+      name: 'Overcharge Tesla Ring',
+      phase: 2,
+      shape: 'ring',
+      innerRadius: 2.2,
+      outerRadius: 6.2,
+      telegraphDuration: 1.0,
+      damage: 38,
+      statusEffect: 'shock',
+      statusDuration: 3.0,
+      cooldown: 4.0,
+      color: '#22d3ee'
+    },
+    turbo_nova: {
+      name: 'Foundry Meltdown Nova',
+      phase: 2,
+      shape: 'circle',
+      radius: 5.0,
+      telegraphDuration: 1.2,
+      damage: 42,
+      statusEffect: 'burn',
+      statusDuration: 3.6,
+      cooldown: 5.0,
+      color: '#ef4444'
+    }
+  };
+
+  var CHROME_SOVEREIGN_ATTACKS = {
+    acid_fan: {
+      name: 'Caustic Spray Cone',
+      phase: 1,
+      shape: 'cone',
+      range: 6.6,
+      arcDeg: 68,
+      telegraphDuration: 0.95,
+      damage: 40,
+      statusEffect: 'armor_shred',
+      statusDuration: 4.0,
+      cooldown: 3.5,
+      color: '#22c55e'
+    },
+    chrome_vat_slam: {
+      name: 'Chrome Dip Detonation',
+      phase: 1,
+      shape: 'circle',
+      radius: 3.8,
+      telegraphDuration: 1.0,
+      damage: 44,
+      cooldown: 3.8,
+      color: '#22d3ee'
+    },
+    rail_charge: {
+      name: 'Mirror-Coat Blitz',
+      phase: 2,
+      shape: 'cone',
+      range: 7.8,
+      arcDeg: 34,
+      telegraphDuration: 0.9,
+      damage: 48,
+      statusEffect: 'bleed',
+      statusDuration: 3.5,
+      cooldown: 4.0,
+      color: '#ec4899'
+    },
+    solvent_ring: {
+      name: 'Acid Vat Overflow Ring',
+      phase: 2,
+      shape: 'ring',
+      innerRadius: 2.2,
+      outerRadius: 6.4,
+      telegraphDuration: 1.0,
+      damage: 46,
+      statusEffect: 'armor_shred',
+      statusDuration: 4.5,
+      cooldown: 4.2,
+      color: '#10b981'
+    }
+  };
+
   var ENEMY_TEMPLATES = {
     welding_bot: {
       type: 'welding_bot',
       name: 'Rogue Welding Bot',
       ai: 'ranged',
+      behaviorRole: 'welder_kiter',
+      arcBeam: true,
       baseHp: 50,
       baseDamage: 12,
       moveSpeed: 2.15,
@@ -14310,6 +14468,7 @@ button.skill-node.maxed:disabled {
       type: 'tire_roller',
       name: 'Haywire Tire Roller',
       ai: 'melee_swarmer',
+      behaviorRole: 'flanker',
       baseHp: 38,
       baseDamage: 10,
       moveSpeed: 3.45,
@@ -14326,7 +14485,10 @@ button.skill-node.maxed:disabled {
     engine_golem: {
       type: 'engine_golem',
       name: 'Scrapyard Wrecker',
-      ai: 'boss_golem',
+      ai: 'boss_v12',
+      bossPhases: 2,
+      phase2Threshold: 0.5,
+      bossAttacks: ENGINE_GOLEM_ATTACKS,
       baseHp: 420,
       baseDamage: 26,
       moveSpeed: 1.75,
@@ -14348,7 +14510,10 @@ button.skill-node.maxed:disabled {
     arc_welder_prime: {
       type: 'arc_welder_prime',
       name: 'Arc Welder Prime',
-      ai: 'boss_golem',
+      ai: 'boss_v12',
+      bossPhases: 2,
+      phase2Threshold: 0.5,
+      bossAttacks: ARC_WELDER_PRIME_ATTACKS,
       baseHp: 760,
       baseDamage: 30,
       moveSpeed: 2.0,
@@ -14399,6 +14564,7 @@ button.skill-node.maxed:disabled {
       type: 'solvent_drone',
       name: 'Solvent Sprayer Drone',
       ai: 'ranged',
+      behaviorRole: 'flanker_drone',
       baseHp: 62,
       baseDamage: 16,
       moveSpeed: 2.75,
@@ -14418,6 +14584,8 @@ button.skill-node.maxed:disabled {
       type: 'primer_mech',
       name: 'Primer Heavy Mech',
       ai: 'melee_swarmer',
+      behaviorRole: 'shield_bruiser',
+      hasFrontalShield: true,
       baseHp: 95,
       baseDamage: 20,
       moveSpeed: 2.35,
@@ -14435,6 +14603,7 @@ button.skill-node.maxed:disabled {
       type: 'clearcoat_bot',
       name: 'Clearcoat Assassin Bot',
       ai: 'melee_swarmer',
+      behaviorRole: 'flanker',
       baseHp: 56,
       baseDamage: 18,
       moveSpeed: 3.85,
@@ -14451,7 +14620,8 @@ button.skill-node.maxed:disabled {
     chrome_sovereign: {
       type: 'chrome_sovereign',
       name: 'Chrome-Coat Sovereign',
-      ai: 'boss_golem',
+      ai: 'boss_v12',
+      bossAttacks: CHROME_SOVEREIGN_ATTACKS,
       baseHp: 2100,
       baseDamage: 42,
       moveSpeed: 2.25,
@@ -14481,6 +14651,7 @@ button.skill-node.maxed:disabled {
       type: 'pit_striker',
       name: 'Pit-Crew Striker',
       ai: 'melee_swarmer',
+      behaviorRole: 'flanker',
       baseHp: 74,
       baseDamage: 21,
       moveSpeed: 3.6,
@@ -14517,6 +14688,8 @@ button.skill-node.maxed:disabled {
       type: 'apex_interceptor',
       name: 'Apex Interceptor Mech',
       ai: 'melee_swarmer',
+      behaviorRole: 'shield_bruiser',
+      hasFrontalShield: true,
       baseHp: 112,
       baseDamage: 25,
       moveSpeed: 3.95,
@@ -14610,6 +14783,8 @@ button.skill-node.maxed:disabled {
       name: 'Hydraulic Press Bulwark',
       ai: 'melee_swarmer',
       role: 'tank',
+      behaviorRole: 'shield_bruiser',
+      hasFrontalShield: true,
       isArmored: true,
       damageReduction: 0.30,
       slamRadius: 2.6,
@@ -14633,6 +14808,7 @@ button.skill-node.maxed:disabled {
       name: 'Arc-Pylon Relay Drone',
       ai: 'ranged',
       role: 'caster',
+      behaviorRole: 'flanker_drone',
       projStyle: 'tesla_orb',
       splitShot: true,
       multiShotCount: 2,
@@ -14904,8 +15080,22 @@ button.skill-node.maxed:disabled {
       ai: tpl.ai,
       x: x,
       y: y,
+      homeX: x,
+      homeY: y,
       vx: 0,
       vy: 0,
+      aiState: isBoss ? 'chase' : 'patrol',
+      alertTimer: 0,
+      patrolTimer: randRange(0.4, 1.8),
+      patrolTarget: null,
+      losLostTimer: 0,
+      flankSide: Math.random() < 0.5 ? 1 : -1,
+      flankSwitchTimer: randRange(2.2, 3.8),
+      behaviorRole: tpl.behaviorRole || tpl.role || null,
+      hasFrontalShield: !!tpl.hasFrontalShield,
+      shieldBrokenTimer: 0,
+      arcBeam: !!tpl.arcBeam,
+      bossCycleIdx: 0,
       hp: maxHp,
       maxHp: maxHp,
       damage: damage,
@@ -41896,7 +42086,45 @@ button.skill-node.maxed:disabled {
   function damageEnemy(enemy, rawDamage, isCrit, knockback, fromX, fromY, statusInfo, hitOpts) {
     if (!enemy || enemy.dead || isBossDormant(enemy)) return;
     hitOpts = hitOpts || {};
+    // Aggro room-patrolling enemies immediately when struck
+    if (!enemy.isBoss && enemy.aiState && enemy.aiState !== 'chase') {
+      alertEnemyAndAllies(enemy, true);
+    }
+
     var dmg = rawDamage;
+    var shieldBlocked = false;
+    var isFlankHit = false;
+    // v3.7 Shield Bruiser directional guard (blocks frontal hits until flanked or guard-broken by heavy attacks)
+    if (enemy.hasFrontalShield && !enemy.isBoss && (enemy.shieldBrokenTimer || 0) <= 0 && !hitOpts.isDot) {
+      var incomingAng = Math.atan2(fromY - enemy.y, fromX - enemy.x);
+      var facingDiff = Math.abs(normalizeAngle(incomingAng - (enemy.facingAngle || 0)));
+      var isFrontal = facingDiff <= 1.08; // ~±62 deg frontal shield cone
+      if (isFrontal) {
+        var activeWpnKey = (state.player && getActiveWeapon()) ? (getActiveWeapon().toolKey || getActiveWeapon().type) : '';
+        var isHeavyBreak = !!(hitOpts.isFinisher || (knockback && knockback >= 3.6) || activeWpnKey === 'breaker' || (hitOpts.stagger && hitOpts.stagger >= 22));
+        if (isHeavyBreak) {
+          enemy.shieldBrokenTimer = 4.2;
+          enemy.stunTimer = Math.max(enemy.stunTimer || 0, 1.25);
+          state.hitstopTimer = Math.max(state.hitstopTimer || 0, 0.065);
+          addScreenShake(0.26);
+          spawnShockwave(enemy.x, enemy.y, 2.2, 0xfacc15, 0.34);
+          spawnParticles(enemy.x, enemy.y, 0xfde047, 16, 3.8, 0.42);
+          Audio.playSfx('boss_slam');
+          addFloatText(enemy.x, enemy.y, 'GUARD BROKEN!', '#fde047', true);
+          dmg *= 1.15;
+        } else {
+          shieldBlocked = true;
+          dmg *= 0.20;
+          knockback = Math.min(knockback || 0, 0.45);
+          Audio.playSfx('wrench');
+          spawnParticles(enemy.x, enemy.y, 0x93c5fd, 8, 2.8, 0.25);
+          addFloatText(enemy.x, enemy.y, 'BLOCKED', '#93c5fd', false);
+        }
+      } else {
+        isFlankHit = true;
+        dmg *= 1.20;
+      }
+    }
     if (enemy.statuses.armor_shred) {
       dmg *= (1 + 0.12 * enemy.statuses.armor_shred.stacks);
     }
@@ -41947,8 +42175,10 @@ button.skill-node.maxed:disabled {
       enemy.stunTimer = Math.max(enemy.stunTimer || 0, hitOpts.stunDuration);
     }
 
-    var color = isCrit ? '#fde047' : (statusInfo && statusInfo.id === 'burning' ? '#fb923c' : (statusInfo && statusInfo.id === 'shocked' ? '#7dd3fc' : '#ffffff'));
-    addFloatText(enemy.x, enemy.y, isCrit ? dmg + '!' : String(dmg), color, isCrit || !!hitOpts.isFinisher);
+    var color = shieldBlocked ? '#94a3b8' : (isCrit ? '#fde047' : (isFlankHit ? '#34d399' : (statusInfo && statusInfo.id === 'burning' ? '#fb923c' : (statusInfo && statusInfo.id === 'shocked' ? '#7dd3fc' : '#ffffff'))));
+    if (!shieldBlocked) {
+      addFloatText(enemy.x, enemy.y, isFlankHit ? ('FLANK ' + dmg + (isCrit ? '!' : '')) : (isCrit ? dmg + '!' : String(dmg)), color, isCrit || !!hitOpts.isFinisher);
+    }
     var isElecHit = (statusInfo && statusInfo.id === 'shocked') || !!(enemy.statuses && enemy.statuses.shocked);
     spawnParticles(enemy.x, enemy.y, isCrit ? 0xfde047 : (statusInfo && statusInfo.id === 'burning' ? 0xf97316 : (isElecHit ? 0x38bdf8 : 0xef4444)), isCrit ? 12 : (hitOpts.isFinisher ? 9 : 5), isCrit ? 3.2 : 2.5, 0.36);
     if (isElecHit && VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
@@ -41997,16 +42227,21 @@ button.skill-node.maxed:disabled {
     Audio.playSfx('boss_slam');
     showToast('⚠ ' + boss.name + ' ENTERS PHASE 2: OVERDRIVE!', '#ef4444');
 
-    // Summon 2 Welding Bots as Phase 2 adds
-    for (var i = 0; i < 2; i++) {
-      var ang = i === 0 ? 0.8 : -2.3;
-      var sx = boss.x + Math.cos(ang) * 3.2;
-      var sy = boss.y + Math.sin(ang) * 3.2;
-      if (Sys.isWalkable(state.map, sx, sy, 0.45)) {
-        var add = Sys.instantiateEnemy('welding_bot', sx, sy, state.map.level || 3, {});
-        state.enemies.push(add);
-        spawnEnemy3DRig(add);
-        spawnParticles(sx, sy, 0x38bdf8, 12, 3, 0.45);
+    boss.bossCycleIdx = 0;
+    boss.slamTimer = 1.4;
+    // Summon 2 Welding Bots as Phase 2 adds for Overdrive V12 & Black-Arc Core
+    if (boss.type === 'overdrive_v12' || boss.type === 'boss_core') {
+      for (var i = 0; i < 2; i++) {
+        var ang = i === 0 ? 0.8 : -2.3;
+        var sx = boss.x + Math.cos(ang) * 3.2;
+        var sy = boss.y + Math.sin(ang) * 3.2;
+        if (Sys.isWalkable(state.map, sx, sy, 0.45)) {
+          var add = Sys.instantiateEnemy('welding_bot', sx, sy, state.map.level || 3, {});
+          add.aiState = 'chase';
+          state.enemies.push(add);
+          spawnEnemy3DRig(add);
+          spawnParticles(sx, sy, 0x38bdf8, 12, 3, 0.45);
+        }
       }
     }
   }
@@ -43468,7 +43703,19 @@ button.skill-node.maxed:disabled {
     if (!pool.length) pool = allKeys;
     if (!pool.length) return;
 
-    var atkKey = pool[Math.floor(Math.random() * pool.length)];
+    // v3.7: Cycle cleanly through phase-appropriate telegraphs (prioritizing newly unlocked Phase 2 signatures)
+    var p2Pool = [];
+    if (phase >= 2) {
+      for (var pi = 0; pi < pool.length; pi++) {
+        if ((atkTable[pool[pi]].phase || 1) >= 2) p2Pool.push(pool[pi]);
+      }
+    }
+    var cycleOrder = (phase >= 2 && p2Pool.length > 0)
+      ? p2Pool.concat(pool.filter(function (k) { return p2Pool.indexOf(k) === -1; }))
+      : pool;
+    var cIdx = (e.bossCycleIdx || 0) % cycleOrder.length;
+    var atkKey = cycleOrder[cIdx];
+    e.bossCycleIdx = (cIdx + 1) % cycleOrder.length;
     var def = atkTable[atkKey];
     if (!def) return;
 
@@ -43496,8 +43743,9 @@ button.skill-node.maxed:disabled {
         angle: ((def.arcDeg || 72) * Math.PI) / 180,
         color: hexToInt(def.color, 0xf97316)
       });
+      e.facingAngle = e.telegraphAngle;
       cm.position.set(e.x, 0.06, e.y);
-      cm.rotation.y = -e.telegraphAngle;
+      cm.rotation.y = Math.PI / 2 - e.telegraphAngle;
       three.scene.add(cm);
       three.telegraphMeshes[e.id] = cm;
     } else if (def.shape === 'ring') {
@@ -43632,11 +43880,127 @@ button.skill-node.maxed:disabled {
     e.slamTimer = Math.max(1.8, baseCd * (phase >= 2 ? 0.78 : 1.0));
   }
 
+  // =========================================================================
+  // v3.7 ROOM-BASED AGGRO & DIFFERENTIATED ENEMY AI HELPERS
+  // =========================================================================
+  function hasLineOfSight(map, x1, y1, x2, y2) {
+    if (!map) return true;
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var dist = Math.hypot(dx, dy);
+    if (dist <= 0.6) return true;
+    var steps = Math.min(24, Math.ceil(dist / 0.55));
+    for (var s = 1; s < steps; s++) {
+      var t = s / steps;
+      if (!Sys.isWalkable(map, x1 + dx * t, y1 + dy * t, 0.12)) return false;
+    }
+    return true;
+  }
+
+  function getPointRoomIndex(map, x, y) {
+    if (!map || !map.rooms || !map.rooms.length) return -1;
+    for (var i = 0; i < map.rooms.length; i++) {
+      var r = map.rooms[i];
+      if (!r) continue;
+      var rx = r.x !== undefined ? r.x : (r.left !== undefined ? r.left : 0);
+      var ry = r.y !== undefined ? r.y : (r.top !== undefined ? r.top : 0);
+      var rw = r.w !== undefined ? r.w : (r.width || 0);
+      var rh = r.h !== undefined ? r.h : (r.height || 0);
+      if (rw > 0 && rh > 0 && x >= rx - 0.5 && x <= rx + rw + 0.5 && y >= ry - 0.5 && y <= ry + rh + 0.5) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function alertEnemyAndAllies(e, fromDamage) {
+    if (!e || e.dead || e.isBoss) return;
+    if (e.aiState === 'chase' || e.aiState === 'alert') return;
+    e.aiState = fromDamage ? 'chase' : 'alert';
+    e.alertTimer = fromDamage ? 0 : 0.38;
+    e.losLostTimer = 0;
+    addFloatText(e.x, e.y, '!', '#facc15', true);
+    if (Audio && Audio.playSfx) Audio.playSfx('ui');
+
+    // Alert nearby room-mates within 5.6 units in the same room
+    var myRoom = getPointRoomIndex(state.map, e.homeX !== undefined ? e.homeX : e.x, e.homeY !== undefined ? e.homeY : e.y);
+    for (var i = 0; i < state.enemies.length; i++) {
+      var ally = state.enemies[i];
+      if (!ally || ally === e || ally.dead || ally.isBoss) continue;
+      if (ally.aiState === 'chase' || ally.aiState === 'alert') continue;
+      var dAlly = Sys.dist(e.x, e.y, ally.x, ally.y);
+      if (dAlly > 5.6) continue;
+      var allyRoom = getPointRoomIndex(state.map, ally.homeX !== undefined ? ally.homeX : ally.x, ally.homeY !== undefined ? ally.homeY : ally.y);
+      if (myRoom === -1 || allyRoom === myRoom) {
+        ally.aiState = 'alert';
+        ally.alertTimer = 0.28 + Math.random() * 0.16;
+        ally.losLostTimer = 0;
+        addFloatText(ally.x, ally.y, '!', '#facc15', true);
+      }
+    }
+  }
+
+  function startWelderArcBeamTelegraph(e, p, ang) {
+    e.telegraphType = 'welder_beam';
+    e.telegraphDuration = 0.72;
+    e.telegraphTimer = 0.72;
+    e.telegraphAngle = ang;
+    e.telegraphTarget = { x: p.x, y: p.y };
+    clearEnemyTelegraphs(e.id);
+    var beamTm = Models3D.createTelegraphMesh('cone', {
+      radius: 7.4,
+      angle: 0.24,
+      color: 0x38bdf8
+    });
+    e.facingAngle = ang;
+    beamTm.position.set(e.x, 0.06, e.y);
+    beamTm.rotation.y = Math.PI / 2 - ang;
+    three.scene.add(beamTm);
+    three.telegraphMeshes[e.id] = beamTm;
+  }
+
+  function resolveWelderArcBeam(e, p) {
+    clearEnemyTelegraphs(e.id);
+    var beamAng = typeof e.telegraphAngle === 'number' ? e.telegraphAngle : Math.atan2(p.y - e.y, p.x - e.x);
+    var beamLen = 7.4;
+    var halfArc = 0.16;
+    e.telegraphType = null;
+    e.attackTimer = Math.max(1.65, e.attackCooldown || 1.75);
+
+    var endX = e.x + Math.cos(beamAng) * beamLen;
+    var endY = e.y + Math.sin(beamAng) * beamLen;
+    var midX = e.x + Math.cos(beamAng) * (beamLen * 0.5);
+    var midY = e.y + Math.sin(beamAng) * (beamLen * 0.5);
+    var arcBeamVfx = Models3D.createElectricArcEffect([
+      { x: e.x + Math.cos(beamAng) * 0.4, y: 1.0, z: e.y + Math.sin(beamAng) * 0.4 },
+      { x: midX, y: 0.95, z: midY },
+      { x: endX, y: 0.85, z: endY }
+    ], 0x38bdf8);
+    spawnModelVfx(arcBeamVfx, 0.34);
+    if (VFX3D && typeof VFX3D.spawnArcWeldingSparks === 'function') {
+      VFX3D.spawnArcWeldingSparks(three.scene, midX, midY, false);
+    }
+    Audio.playSfx('cables');
+    spawnParticles(e.x + Math.cos(beamAng) * 0.5, e.y + Math.sin(beamAng) * 0.5, 0x38bdf8, 8, 2.8, 0.28);
+
+    var dp = Sys.dist(e.x, e.y, p.x, p.y);
+    var angDiff = Math.abs(normalizeAngle(Math.atan2(p.y - e.y, p.x - e.x) - beamAng));
+    if (dp <= beamLen + p.radius && angDiff <= halfArc && hasLineOfSight(state.map, e.x, e.y, p.x, p.y)) {
+      hurtPlayer(Math.round(e.damage * 1.15));
+      applyPlayerStatus('shock', 1.8);
+    }
+  }
+
   function updateEnemies(dt) {
     var p = state.player;
+    var playerRoom = getPointRoomIndex(state.map, p.x, p.y);
+
     for (var i = 0; i < state.enemies.length; i++) {
       var e = state.enemies[i];
       if (e.dead) continue;
+      if (typeof e.homeX !== 'number') { e.homeX = e.x; e.homeY = e.y; }
+      if (!e.aiState) e.aiState = e.isBoss ? 'chase' : 'patrol';
+
       if (isBossDormant(e)) {
         if (three.enemyMeshes[e.id]) {
           rigObj(three.enemyMeshes[e.id]).position.set(e.x, 0, e.y);
@@ -43645,6 +44009,7 @@ button.skill-node.maxed:disabled {
         continue;
       }
       if (e.hitFlash > 0) e.hitFlash -= dt;
+      if ((e.shieldBrokenTimer || 0) > 0) e.shieldBrokenTimer = Math.max(0, e.shieldBrokenTimer - dt);
 
       // Smooth damped directional micro-knockback impulse
       if (Math.abs(e.kbVx || 0) > 0.08 || Math.abs(e.kbVy || 0) > 0.08) {
@@ -43682,7 +44047,7 @@ button.skill-node.maxed:disabled {
           st.tickTimer -= dt;
           if (st.tickTimer <= 0) {
             st.tickTimer = 0.5;
-            damageEnemy(e, st.dps * 0.5, false, 0, e.x, e.y, null);
+            damageEnemy(e, st.dps * 0.5, false, 0, e.x, e.y, null, { isDot: true });
             if (e.dead) break;
           }
         }
@@ -43702,28 +44067,156 @@ button.skill-node.maxed:disabled {
       }
 
       var d = Sys.dist(e.x, e.y, p.x, p.y);
-      if (d > 14.5 && !e.isBoss) {
-        if (three.enemyMeshes[e.id]) Models3D.animateEnemy(three.enemyMeshes[e.id], e, state.time, dt);
-        continue;
+      var ang = Math.atan2(p.y - e.y, p.x - e.x);
+
+      // ---------------------------------------------------------------------
+      // ROOM-BASED AGGRO STATE MACHINE (Non-Bosses): PATROL -> ! ALERT -> CHASE -> ? RETURN
+      // ---------------------------------------------------------------------
+      if (!e.isBoss) {
+        var homeDist = Sys.dist(e.x, e.y, e.homeX, e.homeY);
+        var enemyRoom = getPointRoomIndex(state.map, e.homeX, e.homeY);
+        var sameRoom = (enemyRoom !== -1 && playerRoom === enemyRoom);
+
+        if (e.aiState === 'patrol' || e.aiState === 'idle') {
+          var aggroRange = sameRoom ? 9.0 : 6.6;
+          if (d <= aggroRange && hasLineOfSight(state.map, e.x, e.y, p.x, p.y)) {
+            alertEnemyAndAllies(e, false);
+          } else {
+            // Gentle local room patrol around (homeX, homeY)
+            e.patrolTimer = (e.patrolTimer || 0) - dt;
+            if (e.patrolTarget) {
+              var pdx = e.patrolTarget.x - e.x;
+              var pdy = e.patrolTarget.y - e.y;
+              var pdist = Math.hypot(pdx, pdy);
+              if (pdist < 0.35 || e.patrolTimer <= 0) {
+                e.patrolTarget = null;
+                e.patrolTimer = 1.2 + Math.random() * 1.6;
+              } else {
+                var pAng = Math.atan2(pdy, pdx);
+                e.facingAngle = pAng;
+                var pSpd = e.moveSpeed * 0.38;
+                var pnx = e.x + Math.cos(pAng) * pSpd * dt;
+                var pny = e.y + Math.sin(pAng) * pSpd * dt;
+                if (Sys.isWalkable(state.map, pnx, pny, e.radius)) { e.x = pnx; e.y = pny; }
+                else { e.patrolTarget = null; e.patrolTimer = 1.0; }
+              }
+            } else if (e.patrolTimer <= 0) {
+              var rAng = Math.random() * Math.PI * 2;
+              var rRad = 0.9 + Math.random() * 1.1;
+              var candX = e.homeX + Math.cos(rAng) * rRad;
+              var candY = e.homeY + Math.sin(rAng) * rRad;
+              if (Sys.isWalkable(state.map, candX, candY, e.radius)) {
+                e.patrolTarget = { x: candX, y: candY };
+                e.patrolTimer = 2.4;
+              } else {
+                e.patrolTimer = 1.2;
+              }
+            }
+          }
+          if (three.enemyMeshes[e.id]) {
+            rigObj(three.enemyMeshes[e.id]).position.set(e.x, 0, e.y);
+            Models3D.animateEnemy(three.enemyMeshes[e.id], e, state.time, dt);
+          }
+          continue;
+        }
+
+        if (e.aiState === 'alert') {
+          e.facingAngle = ang;
+          e.alertTimer = (e.alertTimer || 0) - dt;
+          if (e.alertTimer <= 0) {
+            e.aiState = 'chase';
+          }
+          if (three.enemyMeshes[e.id]) {
+            rigObj(three.enemyMeshes[e.id]).position.set(e.x, 0, e.y);
+            Models3D.animateEnemy(three.enemyMeshes[e.id], e, state.time, dt);
+          }
+          continue;
+        }
+
+        if (e.aiState === 'return') {
+          // Re-aggro if player closes back in near home
+          if (d <= 5.4 && homeDist < 9.5 && hasLineOfSight(state.map, e.x, e.y, p.x, p.y)) {
+            alertEnemyAndAllies(e, false);
+          } else {
+            var hdx = e.homeX - e.x;
+            var hdy = e.homeY - e.y;
+            var hdist = Math.hypot(hdx, hdy);
+            if (hdist <= 1.1) {
+              e.aiState = 'patrol';
+              e.patrolTarget = null;
+              e.patrolTimer = 1.4;
+              e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * 0.15));
+            } else {
+              var hAng = Math.atan2(hdy, hdx);
+              e.facingAngle = hAng;
+              var rSpd = e.moveSpeed * 1.15;
+              var hnx = e.x + Math.cos(hAng) * rSpd * dt;
+              var hny = e.y + Math.sin(hAng) * rSpd * dt;
+              if (Sys.isWalkable(state.map, hnx, e.y, e.radius)) e.x = hnx;
+              if (Sys.isWalkable(state.map, e.x, hny, e.radius)) e.y = hny;
+            }
+          }
+          if (three.enemyMeshes[e.id]) {
+            rigObj(three.enemyMeshes[e.id]).position.set(e.x, 0, e.y);
+            Models3D.animateEnemy(three.enemyMeshes[e.id], e, state.time, dt);
+          }
+          continue;
+        }
+
+        // CHASE leash check -> transition to ? RETURN if pulled too far from room
+        var los = hasLineOfSight(state.map, e.x, e.y, p.x, p.y);
+        if (!los && d > 7.5) e.losLostTimer = (e.losLostTimer || 0) + dt;
+        else e.losLostTimer = 0;
+
+        if (homeDist > 11.8 || d > 13.5 || e.losLostTimer >= 3.0) {
+          e.aiState = 'return';
+          e.telegraphTimer = 0;
+          e.telegraphType = null;
+          clearEnemyTelegraphs(e.id);
+          addFloatText(e.x, e.y, '?', '#94a3b8', true);
+          if (three.enemyMeshes[e.id]) {
+            rigObj(three.enemyMeshes[e.id]).position.set(e.x, 0, e.y);
+            Models3D.animateEnemy(three.enemyMeshes[e.id], e, state.time, dt);
+          }
+          continue;
+        }
       }
 
-      var ang = Math.atan2(p.y - e.y, p.x - e.x);
-      e.facingAngle = ang;
+      // Smooth facing tracking: Shield Bruisers turn deliberately so players can flank behind them!
+      if (e.hasFrontalShield && !e.isBoss && (e.shieldBrokenTimer || 0) <= 0) {
+        var curFace = typeof e.facingAngle === 'number' ? e.facingAngle : ang;
+        var fDiff = normalizeAngle(ang - curFace);
+        var maxTurn = 2.6 * dt;
+        e.facingAngle = curFace + Math.max(-maxTurn, Math.min(maxTurn, fDiff));
+      } else if (!(e.telegraphTimer > 0 && typeof e.telegraphAngle === 'number')) {
+        e.facingAngle = ang;
+      }
+
       if (e.attackTimer > 0) e.attackTimer -= dt;
       if (e.slamTimer > 0) e.slamTimer -= dt;
       if (e.dashCdTimer > 0) e.dashCdTimer -= dt;
       if (e.dashBurstTimer > 0) e.dashBurstTimer -= dt;
       if (e.blinkCdTimer > 0) e.blinkCdTimer -= dt;
+      if (e.flankSwitchTimer !== undefined) {
+        e.flankSwitchTimer -= dt;
+        if (e.flankSwitchTimer <= 0) {
+          e.flankSide = -(e.flankSide || 1);
+          e.flankSwitchTimer = 2.4 + Math.random() * 1.8;
+        }
+      }
 
-      if (e.ai === 'boss_v12' || (e.isBoss && (e.attacks || e.bossAttacks))) {
-        if (d < 15.0) {
+      // ---------------------------------------------------------------------
+      // 1. MULTI-PHASE BOSSES (All 10 bosses cycle clear multi-phase telegraphs)
+      // ---------------------------------------------------------------------
+      if (e.isBoss) {
+        if (d < 15.5) {
           if (e.telegraphTimer > 0) {
             e.telegraphTimer -= dt;
             var prog = 1 - Math.max(0, e.telegraphTimer) / Math.max(0.1, e.telegraphDuration);
             var tm = three.telegraphMeshes[e.id];
             if (tm && tm.userData && tm.userData.setProgress) tm.userData.setProgress(prog);
             if (e.telegraphTimer <= 0) resolveBossV12Attack(e, p);
-          } else if (e.slamTimer <= 0 && d < 9.8) {
+          } else if (e.slamTimer <= 0 && d < 10.2) {
             startBossV12Attack(e, p);
           } else {
             var bSpd = e.moveSpeed * (e.currentPhase >= 2 ? 1.25 : 1.0) * speedMult;
@@ -43737,99 +44230,93 @@ button.skill-node.maxed:disabled {
             }
           }
         }
+      // ---------------------------------------------------------------------
+      // 2. WELDER-BOTS (Kite + Telegraph Blue Arc Beams) & RANGED DRONES (Flank-Strafe)
+      // ---------------------------------------------------------------------
       } else if (e.ai === 'ranged') {
-        // Arc-Pylon Drone tactical blink away when player closes in
-        if (e.canBlink && d < 2.6 && (e.blinkCdTimer || 0) <= 0) {
-          var awayAng = Math.atan2(e.y - p.y, e.x - p.x);
-          var blinked = false;
-          var offsets = [0, 0.55, -0.55, 1.1, -1.1, 1.65, -1.65, Math.PI];
-          for (var bi = 0; bi < offsets.length; bi++) {
-            var bDist = 3.5 + Math.random() * 1.0;
-            var bx = e.x + Math.cos(awayAng + offsets[bi]) * bDist;
-            var by = e.y + Math.sin(awayAng + offsets[bi]) * bDist;
-            if (Sys.isWalkable(state.map, bx, by, e.radius)) {
-              spawnParticles(e.x, e.y, 0x22d3ee, 10, 3.2, 0.32);
-              e.x = bx;
-              e.y = by;
-              spawnParticles(e.x, e.y, 0x38bdf8, 12, 3.4, 0.36);
-              Audio.playSfx('cables');
-              e.blinkCdTimer = 5.5;
-              blinked = true;
-              break;
-            }
-          }
-          if (!blinked) e.blinkCdTimer = 1.5;
-        }
-        var dir = d < 3.4 ? -0.75 : (d > 5.8 ? 1 : 0);
-        if (dir !== 0) {
-          var rnx = e.x + Math.cos(ang) * e.moveSpeed * speedMult * dir * dt;
-          var rny = e.y + Math.sin(ang) * e.moveSpeed * speedMult * dir * dt;
-          if (Sys.isWalkable(state.map, rnx, rny, e.radius)) { e.x = rnx; e.y = rny; }
-        }
-        if (e.attackTimer <= 0 && d < 9.5) {
-          e.attackTimer = e.attackCooldown;
-          var pSpd = e.projectileSpeed || 6.4;
-          var enemyStyle = e.projStyle || ((e.isBoss || e.isMiniBoss)
-            ? 'boss_slag'
-            : ((e.type === 'solvent_drone' || state.currentZoneId === 'paint_booth') ? 'enemy_acid' : 'enemy_arc'));
-          var shotAngles = e.splitShot ? [ang - 0.22, ang + 0.22] : [ang];
-          if (VFX3D && typeof VFX3D.spawnMuzzleFlash === 'function') {
-            VFX3D.spawnMuzzleFlash(three.scene, e.x, e.y, ang, enemyStyle);
-          }
-          for (var si = 0; si < shotAngles.length; si++) {
-            var sAng = shotAngles[si];
-            var pvx = Math.cos(sAng) * pSpd;
-            var pvy = Math.sin(sAng) * pSpd;
-            var pm = spawnProjectile3D(e.x, e.y, pvx, pvy, 0.22, e.accentColor || '#ef4444', {
-              style: enemyStyle,
-              isEnemy: true
-            });
-            state.projectiles.push({
-              fromPlayer: false, x: e.x, y: e.y, vx: pvx, vy: pvy,
-              dmg: e.damage, radius: 0.22, life: 2.1, mesh: pm,
-              vfxStyle: enemyStyle,
-              appliesStatus: e.appliesStatus || (enemyStyle === 'cryo' ? 'slow' : null),
-              statusDuration: e.statusDuration || (enemyStyle === 'cryo' ? 1.8 : 2.2)
-            });
-          }
-        }
-      } else if (e.ai === 'boss') {
-        if (e.telegraphTimer > 0) {
+        if (e.arcBeam && e.telegraphType === 'welder_beam' && e.telegraphTimer > 0) {
           e.telegraphTimer -= dt;
-          var bProg = 1 - Math.max(0, e.telegraphTimer) / Math.max(0.1, e.telegraphDuration || 1.0);
-          var btm = three.telegraphMeshes[e.id];
-          if (btm && btm.userData && btm.userData.setProgress) btm.userData.setProgress(bProg);
+          var wProg = 1 - Math.max(0, e.telegraphTimer) / Math.max(0.1, e.telegraphDuration || 0.72);
+          var wtm = three.telegraphMeshes[e.id];
+          if (wtm && wtm.userData && wtm.userData.setProgress) wtm.userData.setProgress(wProg);
           if (e.telegraphTimer <= 0) {
-            clearEnemyTelegraphs(e.id);
-            Audio.playSfx('boss_slam');
-            addScreenShake(0.32);
-            var tx = e.telegraphTarget ? e.telegraphTarget.x : e.x;
-            var ty = e.telegraphTarget ? e.telegraphTarget.y : e.y;
-            spawnShockwave(tx, ty, e.slamRadius || 3.2, 0xef4444, 0.45);
-            if (Sys.dist(p.x, p.y, tx, ty) <= (e.slamRadius || 3.2) + p.radius) {
-              hurtPlayer(e.slamDamage || e.damage * 1.5);
-            }
-            e.slamTimer = e.slamCooldown || 4.0;
+            resolveWelderArcBeam(e, p);
           }
-        } else if (e.slamTimer <= 0 && d < 6.8) {
-          e.telegraphTimer = e.telegraphDuration || 1.05;
-          e.telegraphTarget = { x: p.x, y: p.y };
-          var sTm = Models3D.createTelegraphMesh('circle', { radius: e.slamRadius || 3.2, color: 0xef4444 });
-          sTm.position.set(p.x, 0.06, p.y);
-          three.scene.add(sTm);
-          three.telegraphMeshes[e.id] = sTm;
         } else {
-          var gnx = e.x + Math.cos(ang) * e.moveSpeed * speedMult * dt;
-          var gny = e.y + Math.sin(ang) * e.moveSpeed * speedMult * dt;
-          if (d > 1.35 && Sys.isWalkable(state.map, gnx, gny, e.radius)) { e.x = gnx; e.y = gny; }
-          if (d <= e.attackRange + p.radius && e.attackTimer <= 0) {
-            e.attackTimer = e.attackCooldown;
-            hurtPlayer(e.damage);
+          // Arc-Pylon Drone tactical blink away when player closes in
+          if (e.canBlink && d < 2.6 && (e.blinkCdTimer || 0) <= 0) {
+            var awayAng = Math.atan2(e.y - p.y, e.x - p.x);
+            var blinked = false;
+            var offsets = [0, 0.55, -0.55, 1.1, -1.1, 1.65, -1.65, Math.PI];
+            for (var bi = 0; bi < offsets.length; bi++) {
+              var bDist = 3.5 + Math.random() * 1.0;
+              var bx = e.x + Math.cos(awayAng + offsets[bi]) * bDist;
+              var by = e.y + Math.sin(awayAng + offsets[bi]) * bDist;
+              if (Sys.isWalkable(state.map, bx, by, e.radius)) {
+                spawnParticles(e.x, e.y, 0x22d3ee, 10, 3.2, 0.32);
+                e.x = bx;
+                e.y = by;
+                spawnParticles(e.x, e.y, 0x38bdf8, 12, 3.4, 0.36);
+                Audio.playSfx('cables');
+                e.blinkCdTimer = 5.5;
+                blinked = true;
+                break;
+              }
+            }
+            if (!blinked) e.blinkCdTimer = 1.5;
+          }
+
+          var pref = e.preferredRange || 4.5;
+          var radial = d < pref - 0.8 ? -0.92 : (d > pref + 1.4 ? 0.85 : 0);
+          var strafeWeight = (e.behaviorRole === 'flanker_drone') ? 0.85 : (e.arcBeam ? 0.55 : 0.35);
+          var strafeAng = ang + (Math.PI * 0.5) * (e.flankSide || 1);
+          var mvX = Math.cos(ang) * radial + Math.cos(strafeAng) * strafeWeight;
+          var mvY = Math.sin(ang) * radial + Math.sin(strafeAng) * strafeWeight;
+          var mvL = Math.hypot(mvX, mvY);
+          if (mvL > 0.05) {
+            var rnx = e.x + (mvX / mvL) * e.moveSpeed * speedMult * dt;
+            var rny = e.y + (mvY / mvL) * e.moveSpeed * speedMult * dt;
+            if (Sys.isWalkable(state.map, rnx, e.y, e.radius)) e.x = rnx;
+            if (Sys.isWalkable(state.map, e.x, rny, e.radius)) e.y = rny;
+          }
+
+          if (e.attackTimer <= 0 && d < 8.6 && hasLineOfSight(state.map, e.x, e.y, p.x, p.y)) {
+            if (e.arcBeam) {
+              startWelderArcBeamTelegraph(e, p, ang);
+            } else {
+              e.attackTimer = e.attackCooldown;
+              var pSpd = e.projectileSpeed || 6.4;
+              var enemyStyle = e.projStyle || ((e.isBoss || e.isMiniBoss)
+                ? 'boss_slag'
+                : ((e.type === 'solvent_drone' || state.currentZoneId === 'paint_booth') ? 'enemy_acid' : 'enemy_arc'));
+              var shotAngles = e.splitShot ? [ang - 0.22, ang + 0.22] : [ang];
+              if (VFX3D && typeof VFX3D.spawnMuzzleFlash === 'function') {
+                VFX3D.spawnMuzzleFlash(three.scene, e.x, e.y, ang, enemyStyle);
+              }
+              for (var si = 0; si < shotAngles.length; si++) {
+                var sAng = shotAngles[si];
+                var pvx = Math.cos(sAng) * pSpd;
+                var pvy = Math.sin(sAng) * pSpd;
+                var pm = spawnProjectile3D(e.x, e.y, pvx, pvy, 0.22, e.accentColor || '#ef4444', {
+                  style: enemyStyle,
+                  isEnemy: true
+                });
+                state.projectiles.push({
+                  fromPlayer: false, x: e.x, y: e.y, vx: pvx, vy: pvy,
+                  dmg: e.damage, radius: 0.22, life: 2.1, mesh: pm,
+                  vfxStyle: enemyStyle,
+                  appliesStatus: e.appliesStatus || (enemyStyle === 'cryo' ? 'slow' : null),
+                  statusDuration: e.statusDuration || (enemyStyle === 'cryo' ? 1.8 : 2.2)
+                });
+              }
+            }
           }
         }
+      // ---------------------------------------------------------------------
+      // 3. MELEE ARCHETYPES (Fast Flankers vs. Shield Bruisers)
+      // ---------------------------------------------------------------------
       } else {
-        // Melee / Roller / Act 2 Rail-Skitter & Press Bulwark
-        if (!e.isBoss && (e.slamRadius || 0) > 0 && e.telegraphTimer > 0) {
+        if ((e.slamRadius || 0) > 0 && e.telegraphTimer > 0) {
           e.telegraphTimer -= dt;
           var pProg = 1 - Math.max(0, e.telegraphTimer) / Math.max(0.1, e.telegraphDuration || 0.85);
           var ptm = three.telegraphMeshes[e.id];
@@ -43845,7 +44332,7 @@ button.skill-node.maxed:disabled {
             }
             e.slamTimer = e.slamCooldown || 4.8;
           }
-        } else if (!e.isBoss && (e.slamRadius || 0) > 0 && (e.slamTimer || 0) <= 0 && d <= e.slamRadius + 0.5) {
+        } else if ((e.slamRadius || 0) > 0 && (e.slamTimer || 0) <= 0 && d <= e.slamRadius + 0.5) {
           e.telegraphDuration = 0.85;
           e.telegraphTimer = 0.85;
           e.telegraphTarget = { x: e.x, y: e.y };
@@ -43857,6 +44344,7 @@ button.skill-node.maxed:disabled {
         } else {
           var moveAng = ang;
           var curMoveSpd = e.moveSpeed * speedMult;
+
           if (e.canDash) {
             if ((e.dashBurstTimer || 0) > 0) {
               moveAng = typeof e.dashFlankAngle === 'number' ? e.dashFlankAngle : ang;
@@ -43865,13 +44353,24 @@ button.skill-node.maxed:disabled {
             } else if ((e.dashCdTimer || 0) <= 0 && d > 1.6 && d < 7.2) {
               e.dashBurstTimer = 0.42;
               e.dashCdTimer = e.dashCooldown || 3.2;
-              e.dashFlankAngle = ang + (Math.random() < 0.5 ? 0.32 : -0.32);
+              e.dashFlankAngle = ang + (e.flankSide || 1) * 0.48;
               spawnParticles(e.x, e.y, 0xf59e0b, 8, 3.0, 0.3);
             }
+          } else if (e.behaviorRole === 'flanker' && d > 1.65 && d < 6.2) {
+            // Fast drones/rollers curve laterally around the player's facing angle to flank!
+            var pFace = typeof p.facingAngle === 'number' ? p.facingAngle : 0;
+            var flankGoalAng = pFace + Math.PI + (e.flankSide || 1) * 0.85;
+            var fgX = p.x + Math.cos(flankGoalAng) * 1.45;
+            var fgY = p.y + Math.sin(flankGoalAng) * 1.45;
+            moveAng = Math.atan2(fgY - e.y, fgX - e.x);
           }
+
           var mnx = e.x + Math.cos(moveAng) * curMoveSpd * dt;
           var mny = e.y + Math.sin(moveAng) * curMoveSpd * dt;
-          if (d > 0.78 && Sys.isWalkable(state.map, mnx, mny, e.radius)) { e.x = mnx; e.y = mny; }
+          if (d > 0.78) {
+            if (Sys.isWalkable(state.map, mnx, e.y, e.radius)) e.x = mnx;
+            if (Sys.isWalkable(state.map, e.x, mny, e.radius)) e.y = mny;
+          }
           if (d <= e.attackRange + p.radius && e.attackTimer <= 0) {
             e.attackTimer = e.attackCooldown;
             hurtPlayer(e.damage);
@@ -45837,7 +46336,17 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v3.6 — Combat Feel &amp; Weapon Identity</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v3.7 — Encounter AI &amp; Pacing</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Room-by-Room Aggro &amp; Leashing:</strong> Non-boss enemies now patrol their home room (<code>PATROL</code>), react with a golden <strong>!</strong> alert and rally nearby room-mates on line-of-sight or damage (<code>ALERT → CHASE</code>), and disengage with a <strong>?</strong> callout to jog back home when pulled too far (<code>RETURN</code>).</li>' +
+          '<li><strong>Flanking Fast Drones &amp; Rollers:</strong> Agile enemies curve around your facing direction to strike your flanks and rear instead of running in straight lines.</li>' +
+          '<li><strong>Welder-Bot Kiting &amp; Blue Arc Beams:</strong> Rogue Welding Bots maintain kiting distance and project a crisp glowing blue ground beam telegraph before firing a high-voltage arc beam you can sidestep or dash-cancel through.</li>' +
+          '<li><strong>Shield Bruiser Directional Guard:</strong> Heavy armored bruisers block light frontal hits (80% reduction + metallic spark clang) until you flank them (+20% Flank damage) or shatter their guard with a heavy Breaker swing, combo finisher, or Skill (<strong>GUARD BROKEN!</strong>).</li>' +
+          '<li><strong>All 10 Bosses Multi-Phase Telegraphs:</strong> Upgraded Act 1 bosses (Scrapyard Wrecker, Arc Welder Prime, Chrome-Coat Sovereign) alongside Act 2 bosses with full 2-phase attack tables and clean non-repeating telegraph cycling.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v3.6 — Combat Feel &amp; Weapon Identity</span></h4>' +
         '<ul>' +
           '<li><strong>5 Distinct Weapon Identities &amp; Combo Payoffs:</strong> Tuned every weapon with unique windup, recovery, arc, lunge/recoil, knockback, and final-hit finishers — <em>Wrench</em> 3-hit Torque Spin (360° Armor Shred), <em>Impact Gun</em> 3-shot Overpressured Magnum Slug burst, <em>Torch</em> 4-step Flashpoint Detonation (scales with Burn stacks), <em>Breaker Bar</em> 3-hit Overhead Earthbreaker Slam, and <em>Jumper Cables</em> 3-hit 5-chain Overcharge Discharge.</li>' +
           '<li><strong>Light Dash-Canceling:</strong> Dashing during attack recovery frames immediately cancels remaining recovery with a crisp cyan spark burst; pressing Dash late in windup buffers it for the first legal recovery frame.</li>' +
