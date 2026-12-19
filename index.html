@@ -6299,9 +6299,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.4.1</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.4.2</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.4.1</div>
+    <div id="menu-version" class="menu-version-tag">v4.4.2</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -47365,28 +47365,10 @@ button.skill-node.maxed:disabled {
   }
 
   var MENU_SOUNDTRACKS = [
-    { key: 'menu', title: 'Ironwrought Overture' },
-    { key: 'garage', title: 'Grease & Chrome' },
-    { key: 'combat_salvage', title: 'Rust & Torque' },
-    { key: 'boss_salvage', title: 'Scrapyard Colossus' },
-    { key: 'combat_foundry', title: 'Slag Hammer' },
-    { key: 'boss_foundry', title: 'Molten Anvil' },
-    { key: 'combat_dyno', title: 'Redline Overdrive' },
-    { key: 'boss_dyno', title: 'Overdrive V12' },
-    { key: 'combat_paint', title: 'Acid Lacquer' },
-    { key: 'boss_paint', title: 'Chrome Sovereign' },
-    { key: 'combat_proving', title: 'Asphalt Fury' },
-    { key: 'boss_proving', title: 'Apex Redline' },
-    { key: 'combat_freight', title: 'Iron Rail Gallop' },
-    { key: 'boss_freight', title: 'Ironclad Locomotive' },
-    { key: 'combat_coolant', title: 'Cryo Conduit' },
-    { key: 'boss_coolant', title: 'Cryo-Valve Leviathan' },
-    { key: 'combat_stamping', title: 'Hammer-Down Press' },
-    { key: 'boss_stamping', title: 'Hydraulic Juggernaut' },
-    { key: 'combat_reactor', title: 'High-Voltage Shred' },
-    { key: 'boss_reactor', title: 'Volt-Spine Archon' },
-    { key: 'combat_core', title: 'Black-Arc Conduit' },
-    { key: 'boss_core', title: 'Foreman-Zero: Black-Arc Core' }
+    { key: 'garage', title: 'Garage Hub — Iron Bay Blues' },
+    { key: 'combat_salvage', title: 'Combat — Redline Riff' },
+    { key: 'boss_salvage', title: 'Boss Fight — Heavy Metal Forge' },
+    { key: 'boss_board_spire', title: 'Act III Finale — Spire Storm' }
   ];
 
   var MENU_TRACK_STORAGE_KEY = 'ironwrought_menu_track_v1';
@@ -52688,7 +52670,14 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.4.1 — Optimization, Asset-Integrity &amp; Stability Pass</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.4.2 — Studio Jukebox &amp; Voice Casting Update</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>4-Track Studio Main Menu Music Player</strong>: Trimmed the Main Menu soundtrack cycler from 22 legacy synth tracks down to the 4 studio MP3 tracks (Garage Hub — Iron Bay Blues, Combat — Redline Riff, Boss Fight — Heavy Metal Forge, Act III Finale — Spire Storm) with smooth 450ms crossfades.</li>' +
+          '<li><strong>Chief Hank &amp; Mechanic Hero Voice Re-Cast Ready</strong>: Built a dedicated male-voice re-exporter for Chief Hank (45 lines) and Mechanic Hero (1 line) with natural non-robotic delivery.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.4.1 — Optimization, Asset-Integrity &amp; Stability Pass</span><span class="badge">OPT</span></h4>' +
         '<ul>' +
           '<li><strong>Zone/Act Lazy Streaming</strong>: Cutscene WebPs and VO/SFX prefetch on-demand per active zone instead of preloading all 165 media files at boot.</li>' +
           '<li><strong>Smooth 450ms Music Crossfades &amp; 6-Voice SFX Cap</strong>: Zone and boss music tracks fade cleanly without overlap, and dense combat SFX are voice-capped to prevent mobile speaker clipping.</li>' +
