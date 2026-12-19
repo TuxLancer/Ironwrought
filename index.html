@@ -2672,6 +2672,73 @@
   font-size: 10px;
   font-weight: 900;
 }
+.reno-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (max-width: 580px) {
+  .reno-grid { grid-template-columns: 1fr; }
+}
+.reno-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(22, 33, 52, 0.94), rgba(11, 18, 30, 0.98));
+  border: 1.5px solid #334155;
+}
+.reno-card.owned { border-color: #22c55e; }
+.reno-card.active { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+.reno-card.locked { opacity: 0.62; }
+.reno-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.reno-title { font-size: 12.5px; font-weight: 800; color: #f8fafc; }
+.reno-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+  text-transform: uppercase;
+}
+.reno-tag.owned { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+.reno-tag.active { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+.reno-desc { font-size: 11.5px; color: #94a3b8; line-height: 1.4; }
+.reno-req { font-size: 10.5px; color: #fbbf24; font-weight: 700; }
+.reno-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.reno-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1.5px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reno-swatch.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); }
+.reno-swatch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.45);
+}
 
 .skill-branch-title {
   text-align: center;
@@ -6723,7 +6790,7 @@ body.gamepad-active .action-cluster {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.7.3</div>
+    <div id="menu-version" class="menu-version-tag">v4.8.0</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -17088,6 +17155,208 @@ body.gamepad-active .action-cluster {
     SKILL_NODE_BY_ID[SKILL_TREE[_si].id] = SKILL_TREE[_si];
   }
 
+  // =========================================================================
+  // 6C-2. GARAGE HUB RENOVATIONS (v4.8.0 — Cosmetic Scrap Sink & Story Unlocks)
+  // =========================================================================
+  var GARAGE_CAR_STAGES = [
+    { stage: 1, name: 'Stage 1: Bodywork & Custom Paint', cost: 500, reqZone: 0, reqLabel: 'Available in Act I', desc: 'Strips rust, lays fresh metallic clearcoat on the Bay 1 lift car, and unlocks 5 custom paint finishes.' },
+    { stage: 2, name: 'Stage 2: Chrome Blower & Twin Exhaust', cost: 1500, reqZone: 5, reqLabel: 'Clear Act I (Zone 5)', desc: 'Bolts a towering chrome V8 supercharger scoop and twin side-exit exhaust pipes onto the muscle car.' },
+    { stage: 3, name: 'Stage 3: Neon Underglow & Gold Rims', cost: 3500, reqZone: 10, reqLabel: 'Clear Act II (Zone 10)', desc: 'Installs electric under-chassis neon glow, vented carbon hood trim, and forged gold alloy rims.' },
+    { stage: 4, name: 'Stage 4: Apex Ironwrought Dyno Custom', cost: 7500, reqZone: 15, reqLabel: 'Clear Act III (Zone 15)', desc: 'Mounts animated spinning dyno rollers beneath the lift with pulsing arc-spark exhaust glow.' }
+  ];
+
+  var GARAGE_CAR_PAINTS = [
+    { id: 'crimson',  name: 'Shop Crimson',   hex: '#dc2626', num: 0xdc2626 },
+    { id: 'cobalt',   name: 'Nitro Cobalt',   hex: '#2563eb', num: 0x2563eb },
+    { id: 'gunmetal', name: 'Matte Gunmetal', hex: '#475569', num: 0x475569 },
+    { id: 'hazard',   name: 'Hazard Yellow',  hex: '#eab308', num: 0xeab308 },
+    { id: 'emerald',  name: 'Torque Emerald', hex: '#10b981', num: 0x10b981 }
+  ];
+
+  var GARAGE_THEMES = [
+    { id: 'default',  name: 'Classic Iron Bay',     cost: 0,    reqZone: 0,  reqLabel: 'Default',             desc: 'The original weathered checkered mechanic bay with warm work lamps.', accentHex: '#f59e0b' },
+    { id: 'showroom', name: 'Showroom Epoxy',       cost: 900,  reqZone: 0,  reqLabel: 'Available in Act I',  desc: 'Crisp cool-white showroom lighting with clean cyan bay perimeter trim.', accentHex: '#38bdf8' },
+    { id: 'neon',     name: 'Neon Midnight Garage', cost: 1800, reqZone: 5,  reqLabel: 'Clear Act I (Zone 5)', desc: 'Dual electric cyan & magenta rim lighting for late-night street tuning.', accentHex: '#e879f9' },
+    { id: 'foundry',  name: 'Foundry Amber Glow',   cost: 2400, reqZone: 10, reqLabel: 'Clear Act II (Zone 10)', desc: 'Warm molten-orange forge lighting and glowing ember floor accents.', accentHex: '#f97316' },
+    { id: 'apex',     name: 'Apex Carbon & Gold',   cost: 5000, reqZone: 15, reqLabel: 'Clear Act III (Zone 15)', desc: 'Prestige championship gold perimeter rails and warm spotlighting.', accentHex: '#fbbf24' }
+  ];
+
+  var GARAGE_TROPHIES = [
+    { id: 'act1', name: 'Act I: Overdrive V12 Monument',   cost: 600,  reqZone: 5,  reqLabel: 'Defeat Act I Boss (Zone 5)',  desc: 'Illuminated chrome V12 piston & flame trophy pedestal on the east showcase wall.' },
+    { id: 'act2', name: 'Act II: Black-Arc Core Spire',    cost: 1400, reqZone: 10, reqLabel: 'Defeat Act II Boss (Zone 10)', desc: 'Hovering arc-crystal reactor monument celebrating your victory underground.' },
+    { id: 'act3', name: 'Act III: Titan Spire Crown Relic', cost: 3000, reqZone: 15, reqLabel: 'Defeat Act III Boss (Zone 15)', desc: 'Towering gilded sovereign monolith honoring the champion of Iron Bay.' }
+  ];
+
+  var GARAGE_PROPS = [
+    { id: 'neonSign', name: 'Animated "IRONWROUGHT" Neon Sign', cost: 800,  reqZone: 0, reqLabel: 'Available in Act I',  desc: 'Mounts a pulsing custom neon emblem sign high on the back Garage wall.' },
+    { id: 'jukebox',  name: 'Shop Jukebox (Music Picker)',      cost: 1000, reqZone: 0, reqLabel: 'Available in Act I',  desc: 'Installs an illuminated jukebox in the bay so you can play any soundtrack in the Garage.' },
+    { id: 'shopPet',  name: 'Sparky the Friendly Welder-Bot',   cost: 2500, reqZone: 5, reqLabel: 'Clear Act I (Zone 5)', desc: 'A cheerful non-combat mini welder-bot that patrols the checkered aisle and sparks hello.' }
+  ];
+
+  var GARAGE_JUKEBOX_TRACKS = [
+    { id: 'garage', name: 'Garage Hub Groove',    track: 'garage' },
+    { id: 'combat', name: 'Industrial Combat',    track: 'combat' },
+    { id: 'boss',   name: 'Boss Showdown',        track: 'boss' },
+    { id: 'spire',  name: 'Titan Spire Finale',   track: 'spire' }
+  ];
+
+  function createDefaultGarageDecor() {
+    return {
+      carStage: 0,
+      carPaint: 'crimson',
+      theme: 'default',
+      unlockedThemes: ['default'],
+      trophies: { act1: false, act2: false, act3: false },
+      props: { neonSign: false, jukebox: false, shopPet: false },
+      jukeboxTrack: 'garage'
+    };
+  }
+
+  function sanitizeGarageDecor(raw) {
+    var def = createDefaultGarageDecor();
+    if (!raw || typeof raw !== 'object') return def;
+    var validPaints = { crimson: true, cobalt: true, gunmetal: true, hazard: true, emerald: true };
+    var validThemes = { default: true, showroom: true, neon: true, foundry: true, apex: true };
+    var validTracks = { garage: true, combat: true, boss: true, spire: true };
+    var unlocked = ['default'];
+    if (Array.isArray(raw.unlockedThemes)) {
+      for (var i = 0; i < raw.unlockedThemes.length; i++) {
+        var tk = raw.unlockedThemes[i];
+        if (validThemes[tk] && unlocked.indexOf(tk) === -1) unlocked.push(tk);
+      }
+    }
+    var activeTheme = (typeof raw.theme === 'string' && unlocked.indexOf(raw.theme) !== -1) ? raw.theme : 'default';
+    return {
+      carStage: clamp(Math.floor(raw.carStage || 0), 0, 4),
+      carPaint: (typeof raw.carPaint === 'string' && validPaints[raw.carPaint]) ? raw.carPaint : 'crimson',
+      theme: activeTheme,
+      unlockedThemes: unlocked,
+      trophies: {
+        act1: !!(raw.trophies && raw.trophies.act1),
+        act2: !!(raw.trophies && raw.trophies.act2),
+        act3: !!(raw.trophies && raw.trophies.act3)
+      },
+      props: {
+        neonSign: !!(raw.props && raw.props.neonSign),
+        jukebox: !!(raw.props && raw.props.jukebox),
+        shopPet: !!(raw.props && raw.props.shopPet)
+      },
+      jukeboxTrack: (typeof raw.jukeboxTrack === 'string' && validTracks[raw.jukeboxTrack]) ? raw.jukeboxTrack : 'garage'
+    };
+  }
+
+  function getHighestClearedZoneNum(progress) {
+    if (!progress) return 0;
+    var best = typeof progress.highestZoneCleared === 'number' ? progress.highestZoneCleared : 0;
+    if (Array.isArray(progress.clearedZones)) {
+      for (var i = 0; i < progress.clearedZones.length; i++) {
+        var zd = getZoneById ? getZoneById(progress.clearedZones[i]) : null;
+        if (zd && typeof zd.level === 'number' && zd.level > best) best = zd.level;
+      }
+    }
+    return best;
+  }
+
+  function purchaseGarageRenovation(progress, category, id) {
+    if (!progress) return { ok: false, reason: 'No active save.' };
+    progress.garageDecor = sanitizeGarageDecor(progress.garageDecor);
+    var gd = progress.garageDecor;
+    var hz = getHighestClearedZoneNum(progress);
+
+    if (category === 'car') {
+      var targetStage = parseInt(id, 10);
+      var stDef = null;
+      for (var ci = 0; ci < GARAGE_CAR_STAGES.length; ci++) {
+        if (GARAGE_CAR_STAGES[ci].stage === targetStage) stDef = GARAGE_CAR_STAGES[ci];
+      }
+      if (!stDef) return { ok: false, reason: 'Unknown car stage.' };
+      if (gd.carStage >= targetStage) return { ok: false, reason: 'Already restored.' };
+      if (targetStage > gd.carStage + 1) return { ok: false, reason: 'Complete Stage ' + (targetStage - 1) + ' first.' };
+      if (hz < stDef.reqZone) return { ok: false, reason: 'Requires: ' + stDef.reqLabel };
+      if ((progress.scrap || 0) < stDef.cost) return { ok: false, reason: 'Need ' + stDef.cost + ' Scrap.' };
+      progress.scrap -= stDef.cost;
+      gd.carStage = targetStage;
+      return { ok: true, message: '🚗 ' + stDef.name + ' installed!' };
+    }
+
+    if (category === 'theme') {
+      var thDef = null;
+      for (var ti = 0; ti < GARAGE_THEMES.length; ti++) {
+        if (GARAGE_THEMES[ti].id === id) thDef = GARAGE_THEMES[ti];
+      }
+      if (!thDef) return { ok: false, reason: 'Unknown bay theme.' };
+      if (gd.unlockedThemes.indexOf(id) !== -1) {
+        gd.theme = id;
+        return { ok: true, message: '✨ Switched bay theme to ' + thDef.name + '!' };
+      }
+      if (hz < thDef.reqZone) return { ok: false, reason: 'Requires: ' + thDef.reqLabel };
+      if ((progress.scrap || 0) < thDef.cost) return { ok: false, reason: 'Need ' + thDef.cost + ' Scrap.' };
+      progress.scrap -= thDef.cost;
+      gd.unlockedThemes.push(id);
+      gd.theme = id;
+      return { ok: true, message: '✨ Unlocked & applied ' + thDef.name + '!' };
+    }
+
+    if (category === 'trophy') {
+      var trDef = null;
+      for (var tri = 0; tri < GARAGE_TROPHIES.length; tri++) {
+        if (GARAGE_TROPHIES[tri].id === id) trDef = GARAGE_TROPHIES[tri];
+      }
+      if (!trDef) return { ok: false, reason: 'Unknown trophy.' };
+      if (gd.trophies[id]) return { ok: false, reason: 'Trophy already displayed.' };
+      if (hz < trDef.reqZone) return { ok: false, reason: 'Requires: ' + trDef.reqLabel };
+      if ((progress.scrap || 0) < trDef.cost) return { ok: false, reason: 'Need ' + trDef.cost + ' Scrap.' };
+      progress.scrap -= trDef.cost;
+      gd.trophies[id] = true;
+      return { ok: true, message: '🏆 ' + trDef.name + ' erected in the Garage!' };
+    }
+
+    if (category === 'prop') {
+      var prDef = null;
+      for (var pi = 0; pi < GARAGE_PROPS.length; pi++) {
+        if (GARAGE_PROPS[pi].id === id) prDef = GARAGE_PROPS[pi];
+      }
+      if (!prDef) return { ok: false, reason: 'Unknown shop prop.' };
+      if (gd.props[id]) return { ok: false, reason: 'Already installed.' };
+      if (hz < prDef.reqZone) return { ok: false, reason: 'Requires: ' + prDef.reqLabel };
+      if ((progress.scrap || 0) < prDef.cost) return { ok: false, reason: 'Need ' + prDef.cost + ' Scrap.' };
+      progress.scrap -= prDef.cost;
+      gd.props[id] = true;
+      return { ok: true, message: '🔧 Installed ' + prDef.name + '!' };
+    }
+
+    return { ok: false, reason: 'Invalid renovation category.' };
+  }
+
+  function setGarageDecorOption(progress, key, value) {
+    if (!progress) return { ok: false, reason: 'No active save.' };
+    progress.garageDecor = sanitizeGarageDecor(progress.garageDecor);
+    var gd = progress.garageDecor;
+    if (key === 'carPaint') {
+      if (gd.carStage < 1) return { ok: false, reason: 'Unlock Lift Car Stage 1 first.' };
+      for (var i = 0; i < GARAGE_CAR_PAINTS.length; i++) {
+        if (GARAGE_CAR_PAINTS[i].id === value) {
+          gd.carPaint = value;
+          return { ok: true, message: '🎨 Repainted lift car: ' + GARAGE_CAR_PAINTS[i].name };
+        }
+      }
+    } else if (key === 'theme') {
+      if (gd.unlockedThemes.indexOf(value) !== -1) {
+        gd.theme = value;
+        return { ok: true, message: '✨ Bay theme updated!' };
+      }
+    } else if (key === 'jukeboxTrack') {
+      if (!gd.props.jukebox) return { ok: false, reason: 'Install the Shop Jukebox first.' };
+      for (var j = 0; j < GARAGE_JUKEBOX_TRACKS.length; j++) {
+        if (GARAGE_JUKEBOX_TRACKS[j].id === value) {
+          gd.jukeboxTrack = value;
+          return { ok: true, track: GARAGE_JUKEBOX_TRACKS[j].track, message: '🎵 Now Playing: ' + GARAGE_JUKEBOX_TRACKS[j].name };
+        }
+      }
+    }
+    return { ok: false, reason: 'Option unavailable.' };
+  }
+
   var SKILL_RESPEC_COST = 40;
   var SKILL_FREE_RESPEC_MAX_LEVEL = 10;
 
@@ -17861,6 +18130,7 @@ body.gamepad-active .action-cluster {
       level: 1,
       xp: 0,
       xpToNext: xpForLevel(1),
+      garageDecor: createDefaultGarageDecor(),
       wbTutorial: {
         active: true,
         step: 0,
@@ -18252,6 +18522,15 @@ body.gamepad-active .action-cluster {
         interactType: 'upgrades',
         interactRadius: 2.4,
         x: 2.3, y: 10.2, halfW: 1.15, halfH: 0.65, solid: true
+      },
+      {
+        id: 'shop_blueprints',
+        type: 'shop_blueprints',
+        label: 'Shop Blueprints (Renovate Garage)',
+        shortLabel: 'RENOVATE',
+        interactType: 'renovate',
+        interactRadius: 2.4,
+        x: 7.2, y: 10.6, halfW: 0.65, halfH: 0.45, solid: true
       },
       {
         id: 'shop_sink',
@@ -22889,6 +23168,7 @@ body.gamepad-active .action-cluster {
       xpToNext: xpToNext,
       skillPoints: skillPoints,
       skillNodes: skillNodes,
+      garageDecor: sanitizeGarageDecor(raw.garageDecor),
       wbTutorial: (raw.wbTutorial && typeof raw.wbTutorial === 'object') ? {
         active: !!raw.wbTutorial.active,
         step: clamp(Math.floor(raw.wbTutorial.step || 0), 0, 3),
@@ -23200,6 +23480,15 @@ body.gamepad-active .action-cluster {
     SKILL_BRANCHES: SKILL_BRANCHES,
     SKILL_TREE: SKILL_TREE,
     SKILL_NODE_BY_ID: SKILL_NODE_BY_ID,
+    GARAGE_CAR_STAGES: GARAGE_CAR_STAGES,
+    GARAGE_CAR_PAINTS: GARAGE_CAR_PAINTS,
+    GARAGE_THEMES: GARAGE_THEMES,
+    GARAGE_TROPHIES: GARAGE_TROPHIES,
+    GARAGE_PROPS: GARAGE_PROPS,
+    GARAGE_JUKEBOX_TRACKS: GARAGE_JUKEBOX_TRACKS,
+    getHighestClearedZoneNum: getHighestClearedZoneNum,
+    purchaseGarageRenovation: purchaseGarageRenovation,
+    setGarageDecorOption: setGarageDecorOption,
     SKILL_RESPEC_COST: SKILL_RESPEC_COST,
     SKILL_FREE_RESPEC_MAX_LEVEL: SKILL_FREE_RESPEC_MAX_LEVEL,
     getSkillRespecCost: getSkillRespecCost,
@@ -44096,6 +44385,193 @@ body.gamepad-active .action-cluster {
    * cool wall fluorescents, warm caged sconces, twin welding gas cylinders, fuel cans, and edge props.
    * ZERO modifications to station coordinates or player collision!
    */
+  function buildGarageDecor3D(decor, animatedObjects) {
+    var grp = new THREE.Group();
+    grp.name = 'garage_decor_root';
+    var gd = (decor && typeof decor === 'object') ? decor : {};
+    var carStage = gd.carStage || 0;
+    var paintKey = gd.carPaint || 'crimson';
+    var themeKey = gd.theme || 'default';
+    var trophies = gd.trophies || {};
+    var props = gd.props || {};
+    var mats = getSharedMaterials();
+
+    var paintMap = { crimson: 0xdc2626, cobalt: 0x2563eb, gunmetal: 0x475569, hazard: 0xeab308, emerald: 0x10b981 };
+    var paintHex = paintMap[paintKey] || 0xdc2626;
+
+    // A. Blueprint Drafting Table Station at (7.2, 10.6)
+    var bpDesk = new THREE.Group();
+    bpDesk.position.set(7.2, 0, 10.6);
+    addBox(bpDesk, 1.15, 0.72, 0.68, mats.darkSteel, 0, 0.36, 0);
+    var bpTopMat = new THREE.MeshStandardMaterial({ color: 0x0c4a6e, emissive: 0x0284c7, emissiveIntensity: 0.75, roughness: 0.3, metalness: 0.2 });
+    var bpTop = addBox(bpDesk, 1.06, 0.06, 0.60, bpTopMat, 0, 0.75, 0);
+    bpTop.rotation.x = 0.14;
+    var bpHoloMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 1.8, transparent: true, opacity: 0.78 });
+    var bpHolo = addBox(bpDesk, 0.42, 0.24, 0.04, bpHoloMat, 0, 1.02, -0.05);
+    bpDesk.userData = { animType: 'garage_bp_holo', holoMesh: bpHolo, holoMat: bpHoloMat };
+    grp.add(bpDesk);
+    if (animatedObjects) animatedObjects.push(bpDesk);
+
+    // B. Lift Car Restoration Overlays at Bay 1 (3.8, 3.9)
+    if (carStage >= 1) {
+      var carWrap = new THREE.Group();
+      carWrap.position.set(3.8, 0, 3.9);
+      var paintMat = new THREE.MeshStandardMaterial({ color: paintHex, roughness: 0.18, metalness: 0.72, emissive: paintHex, emissiveIntensity: 0.12 });
+      // Stage 1: Glossy custom painted hood, roof & racing stripe overlay (car sits elevated on lift around y ~ 1.05..1.75)
+      addBox(carWrap, 1.24, 0.28, 1.54, paintMat, 0, 1.33, -0.35);
+      addBox(carWrap, 1.02, 0.28, 0.92, paintMat, 0, 1.64, -0.14);
+      var stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.5 });
+      addBox(carWrap, 0.22, 0.03, 1.98, stripeMat, 0, 1.50, 0.04);
+
+      if (carStage >= 2) {
+        // Stage 2: Chrome V8 Supercharger Blower + Twin Side Exhaust Pipes
+        var chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.10, metalness: 0.95 });
+        addBox(carWrap, 0.38, 0.26, 0.46, chromeMat, 0, 1.64, 0.55);
+        addCyl(carWrap, 0.08, 0.08, 0.40, 10, chromeMat, 0, 1.79, 0.58).rotation.x = Math.PI * 0.5;
+        var exL = addCyl(carWrap, 0.045, 0.045, 1.25, 8, chromeMat, -0.68, 1.18, -0.12);
+        exL.rotation.x = Math.PI * 0.5;
+        var exR = addCyl(carWrap, 0.045, 0.045, 1.25, 8, chromeMat, 0.68, 1.18, -0.12);
+        exR.rotation.x = Math.PI * 0.5;
+      }
+
+      if (carStage >= 3) {
+        // Stage 3: Electric Neon Underglow + Forged Gold Rim Rings
+        var underMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 2.2, transparent: true, opacity: 0.65 });
+        addBox(carWrap, 1.32, 0.04, 2.05, underMat, 0, 1.06, 0);
+        var goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.35, roughness: 0.2, metalness: 0.9 });
+        var wheelPts = [[-0.64, 1.16, 0.68], [0.64, 1.16, 0.68], [-0.64, 1.16, -0.68], [0.64, 1.16, -0.68]];
+        for (var wi = 0; wi < wheelPts.length; wi++) {
+          var rim = addCyl(carWrap, 0.18, 0.18, 0.06, 12, goldMat, wheelPts[wi][0], wheelPts[wi][1], wheelPts[wi][2]);
+          rim.rotation.z = Math.PI * 0.5;
+        }
+      }
+
+      if (carStage >= 4) {
+        // Stage 4: Animated Dyno Rollers & Arc-Spark Exhaust Halo
+        var rollerMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf97316, emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.8 });
+        var rollerF = addCyl(carWrap, 0.12, 0.12, 1.45, 10, rollerMat, 0, 0.14, 0.68);
+        rollerF.rotation.z = Math.PI * 0.5;
+        var rollerR = addCyl(carWrap, 0.12, 0.12, 1.45, 10, rollerMat, 0, 0.14, -0.68);
+        rollerR.rotation.z = Math.PI * 0.5;
+        var apexGlowMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 2.4, transparent: true, opacity: 0.8 });
+        var exhaustRing = addCyl(carWrap, 0.10, 0.10, 0.05, 10, apexGlowMat, 0, 1.18, -1.16);
+        exhaustRing.rotation.x = Math.PI * 0.5;
+        carWrap.userData = { animType: 'garage_car_apex', rollerF: rollerF, rollerR: rollerR, glowMat: apexGlowMat };
+        if (animatedObjects) animatedObjects.push(carWrap);
+      }
+
+      grp.add(carWrap);
+    }
+
+    // C. Act I, II & III Boss Trophy Pedestals along East Showcase Wall
+    var trophySpecs = [
+      { key: 'act1', x: 15.8, z: 12.2, col: 0xf97316, em: 0xea580c, shape: 'piston' },
+      { key: 'act2', x: 15.8, z: 13.6, col: 0x38bdf8, em: 0x0284c7, shape: 'core' },
+      { key: 'act3', x: 15.8, z: 15.0, col: 0xfbbf24, em: 0xd97706, shape: 'crown' }
+    ];
+    for (var ti = 0; ti < trophySpecs.length; ti++) {
+      var ts = trophySpecs[ti];
+      if (!trophies[ts.key]) continue;
+      var ped = new THREE.Group();
+      ped.position.set(ts.x, 0, ts.z);
+      addBox(ped, 0.72, 0.78, 0.72, mats.darkSteel, 0, 0.39, 0);
+      var trimMat = new THREE.MeshStandardMaterial({ color: ts.col, emissive: ts.em, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.85 });
+      addBox(ped, 0.78, 0.07, 0.78, trimMat, 0, 0.80, 0);
+      var relic = new THREE.Group();
+      relic.position.set(0, 1.25, 0);
+      if (ts.shape === 'piston') {
+        addCyl(relic, 0.20, 0.24, 0.42, 10, trimMat, 0, 0, 0);
+        addBox(relic, 0.46, 0.10, 0.14, trimMat, 0, 0.22, 0);
+      } else if (ts.shape === 'core') {
+        var oct = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), trimMat);
+        relic.add(oct);
+      } else {
+        addCyl(relic, 0.16, 0.28, 0.56, 8, trimMat, 0, 0.06, 0);
+        addBox(relic, 0.44, 0.12, 0.44, trimMat, 0, 0.34, 0);
+      }
+      ped.add(relic);
+      ped.userData = { animType: 'garage_trophy', relic: relic, phase: ti * 1.4 };
+      grp.add(ped);
+      if (animatedObjects) animatedObjects.push(ped);
+    }
+
+    // D. Bay Lighting & Floor Trim Theme Overlay
+    if (themeKey !== 'default') {
+      var themeColors = {
+        showroom: { a: 0x38bdf8, b: 0xe0f2fe, int: 1.35 },
+        neon:     { a: 0x06b6d4, b: 0xe879f9, int: 1.65 },
+        foundry:  { a: 0xf97316, b: 0xfbbf24, int: 1.55 },
+        apex:     { a: 0xfbbf24, b: 0xfef08a, int: 1.60 }
+      };
+      var tc = themeColors[themeKey] || themeColors.showroom;
+      var stripMatA = new THREE.MeshStandardMaterial({ color: tc.a, emissive: tc.a, emissiveIntensity: 1.75, roughness: 0.2 });
+      var stripMatB = new THREE.MeshStandardMaterial({ color: tc.b, emissive: tc.b, emissiveIntensity: 1.65, roughness: 0.2 });
+      // Sleek perimeter LED floor rails along north & side bays
+      addBox(grp, 15.2, 0.04, 0.10, stripMatA, 9.0, 0.03, 1.35);
+      addBox(grp, 0.10, 0.04, 14.2, stripMatB, 1.35, 0.03, 8.8);
+      addBox(grp, 0.10, 0.04, 14.2, stripMatA, 16.65, 0.03, 8.8);
+      // Subtle additive accent lights (keeps base HDR/ACES lighting bright and crisp)
+      var accLight1 = new THREE.PointLight(tc.a, tc.int, 16, 1.5);
+      accLight1.position.set(5.5, 3.2, 7.0);
+      grp.add(accLight1);
+      var accLight2 = new THREE.PointLight(tc.b, tc.int * 0.9, 16, 1.5);
+      accLight2.position.set(12.5, 3.2, 10.0);
+      grp.add(accLight2);
+    }
+
+    // E. Animated Neon 'IRONWROUGHT' Back-Wall Sign
+    if (props.neonSign) {
+      var neonGrp = new THREE.Group();
+      neonGrp.position.set(9.0, 2.85, 1.08);
+      addBox(neonGrp, 3.6, 0.62, 0.08, mats.darkSteel, 0, 0, 0);
+      var nCyan = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 2.3, roughness: 0.15 });
+      var nAmber = new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 2.2, roughness: 0.15 });
+      addBox(neonGrp, 3.35, 0.06, 0.05, nCyan, 0, 0.24, 0.06);
+      addBox(neonGrp, 3.35, 0.06, 0.05, nCyan, 0, -0.24, 0.06);
+      for (var ni = -5; ni <= 5; ni++) {
+        addBox(neonGrp, 0.14, 0.28, 0.05, (ni % 2 === 0) ? nAmber : nCyan, ni * 0.27, 0, 0.06);
+      }
+      neonGrp.userData = { animType: 'garage_neon_sign', matA: nCyan, matB: nAmber };
+      grp.add(neonGrp);
+      if (animatedObjects) animatedObjects.push(neonGrp);
+    }
+
+    // F. Shop Jukebox at (4.4, 10.6)
+    if (props.jukebox) {
+      var jb = new THREE.Group();
+      jb.position.set(4.4, 0, 10.6);
+      var jbBodyMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.32, metalness: 0.55 });
+      addBox(jb, 0.72, 1.28, 0.56, jbBodyMat, 0, 0.64, 0);
+      var jbArcMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 2.0, roughness: 0.18 });
+      addCyl(jb, 0.36, 0.36, 0.52, 12, jbArcMat, 0, 1.28, 0).rotation.x = Math.PI * 0.5;
+      var eqMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 2.2 });
+      var eqBar = addBox(jb, 0.44, 0.30, 0.06, eqMat, 0, 0.86, 0.29);
+      jb.userData = { animType: 'garage_jukebox', eqMat: eqMat, eqBar: eqBar };
+      grp.add(jb);
+      if (animatedObjects) animatedObjects.push(jb);
+    }
+
+    // G. Sparky the Friendly Shop Bot Pet patrolling the central checkered aisle
+    if (props.shopPet) {
+      var pet = new THREE.Group();
+      pet.position.set(8.8, 0, 8.2);
+      var petBodyMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.28, metalness: 0.65 });
+      var petVisorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 2.3 });
+      addBox(pet, 0.46, 0.14, 0.54, mats.darkSteel, 0, 0.09, 0);
+      addBox(pet, 0.40, 0.36, 0.40, petBodyMat, 0, 0.34, 0);
+      addBox(pet, 0.30, 0.12, 0.06, petVisorMat, 0, 0.38, 0.20);
+      addCyl(pet, 0.025, 0.025, 0.26, 6, mats.darkSteel, 0, 0.64, 0);
+      var antOrb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), petVisorMat);
+      antOrb.position.set(0, 0.78, 0);
+      pet.add(antOrb);
+      pet.userData = { animType: 'garage_shop_pet', orb: antOrb, visorMat: petVisorMat };
+      grp.add(pet);
+      if (animatedObjects) animatedObjects.push(pet);
+    }
+
+    return grp;
+  }
+
   function buildGarageHubOverhaul(mapData, mapGroup, animatedObjects) {
     var mats = getSharedMaterials();
 
@@ -44178,6 +44654,11 @@ body.gamepad-active .action-cluster {
       ft.rotation.z = Math.PI * 0.5;
       mapGroup.add(wf);
     }
+
+    // 6. v4.8.0: Interactive Blueprint Board Station + Dynamic Garage Renovations Group
+    var decorGroup = buildGarageDecor3D(window.__IRONWROUGHT_GARAGE_DECOR__ || null, animatedObjects);
+    decorGroup.name = 'garage_decor_root';
+    mapGroup.add(decorGroup);
 
     // Warm Amber Caged Wall Sconces along north & west walls
     var sconceCoords = [
@@ -45643,6 +46124,31 @@ body.gamepad-active .action-cluster {
             aem.scale.setScalar(Math.max(0.2, 1.05 - aCycle * 0.85));
           }
         }
+      } else if (type === 'garage_bp_holo' && obj.userData.holoMesh) {
+        obj.userData.holoMesh.position.y = 1.02 + Math.sin(t * 2.6) * 0.045;
+        obj.userData.holoMesh.rotation.y = Math.sin(t * 1.1) * 0.35;
+      } else if (type === 'garage_car_apex') {
+        if (obj.userData.rollerF) obj.userData.rollerF.rotation.x = t * 8.5;
+        if (obj.userData.rollerR) obj.userData.rollerR.rotation.x = t * 8.5;
+        if (obj.userData.glowMat) obj.userData.glowMat.emissiveIntensity = 1.8 + Math.sin(t * 9.0) * 0.7;
+      } else if (type === 'garage_trophy' && obj.userData.relic) {
+        var ph = obj.userData.phase || 0;
+        obj.userData.relic.rotation.y = t * 1.1 + ph;
+        obj.userData.relic.position.y = 1.25 + Math.sin(t * 2.2 + ph) * 0.06;
+      } else if (type === 'garage_neon_sign') {
+        if (obj.userData.matA) obj.userData.matA.emissiveIntensity = 2.0 + Math.sin(t * 3.8) * 0.45;
+        if (obj.userData.matB) obj.userData.matB.emissiveIntensity = 1.9 + Math.cos(t * 3.8) * 0.45;
+      } else if (type === 'garage_jukebox') {
+        if (obj.userData.eqMat) obj.userData.eqMat.emissiveIntensity = 1.7 + Math.abs(Math.sin(t * 6.5)) * 1.0;
+        if (obj.userData.eqBar) obj.userData.eqBar.scale.y = 0.7 + Math.abs(Math.sin(t * 7.2)) * 0.55;
+      } else if (type === 'garage_shop_pet') {
+        var ang = t * 0.55;
+        var px = 8.6 + Math.cos(ang) * 2.1;
+        var pz = 8.4 + Math.sin(ang) * 1.3;
+        var dx = -Math.sin(ang) * 2.1;
+        var dz = Math.cos(ang) * 1.3;
+        obj.position.set(px, Math.abs(Math.sin(t * 5.2)) * 0.05, pz);
+        obj.rotation.y = Math.atan2(dx, dz);
       } else if (type === 'press' && obj.userData.ramGroup) {
         // Subtle slow hydraulic idle cycle
         obj.userData.ramGroup.position.y = 1.38 + Math.sin(t * 1.8 + i) * 0.18;
@@ -45873,6 +46379,7 @@ body.gamepad-active .action-cluster {
     createLiftedJeepMesh: createLiftedJeepMesh,
     createBlastDoorWallMesh: createBlastDoorWallMesh,
     createWoodenPalletMesh: createWoodenPalletMesh,
+    buildGarageDecor3D: buildGarageDecor3D,
     buildGarageHubOverhaul: buildGarageHubOverhaul,
     buildCombatLevelOverhaul: buildCombatLevelOverhaul,
     buildCircularBossArena: buildCircularBossArena,
@@ -49031,6 +49538,7 @@ body.gamepad-active .action-cluster {
       var envTex = window.IronBayLighting3D.getStudioEnvMap(three.renderer, state.map.theme || 'garage');
       if (envTex) three.scene.environment = envTex;
     }
+    window.__IRONWROUGHT_GARAGE_DECOR__ = (state.progress && state.progress.garageDecor) ? state.progress.garageDecor : null;
     three.mapHandles = Env3D.buildMapScene(state.map, three.scene);
     state.env = three.mapHandles;
     createPlayerAt(state.map.spawn);
@@ -49046,7 +49554,8 @@ body.gamepad-active .action-cluster {
 
     dom.btnReturnGarage.style.display = 'none';
     dom.bossBarWrap.classList.remove('visible');
-    Audio.playMusic('garage');
+    var _jbTrack = (state.progress && state.progress.garageDecor && state.progress.garageDecor.props && state.progress.garageDecor.props.jukebox && state.progress.garageDecor.jukeboxTrack) ? state.progress.garageDecor.jukeboxTrack : 'garage';
+    Audio.playMusic(_jbTrack);
     syncHankQuestBadge();
     updateHud();
     showToast(returnedFromRun ? '🚚 Slick Rick restocked the SLACK-OFF truck with fresh gear!' : 'Ironwrought Garage — Talk to Chief Hank for Bounties, SLACK-OFF Dealer, or Workbench', returnedFromRun ? '#f59e0b' : '#38bdf8');
@@ -51939,6 +52448,7 @@ body.gamepad-active .action-cluster {
       showToast('🚰 Shop Sink — Health & Flasks Refilled (' + state.progress.flask.charges + '/' + state.progress.flask.maxCharges + ')!', '#38bdf8');
     }
     else if (stType === 'stash' || stId === 'tool_chest') openModal('stash');
+    else if (stType === 'renovate' || stId === 'shop_blueprints') { state.renoTab = state.renoTab || 'car'; openModal('renovate'); }
     else if (stType === 'dungeon' || stId === 'dungeon_gate') openModal('zones');
     else if (stId === 'extract_portal') {
       captureCurrentZoneState();
@@ -55502,6 +56012,129 @@ body.gamepad-active .action-cluster {
     return (state.progress.equipment && state.progress.equipment[state.wbSelectedSlot]) || null;
   }
 
+  function refreshGarageDecor3D() {
+    if (state.mode !== 'garage' || !three || !three.mapHandles || !three.mapHandles.mapGroup || !Env3D || typeof Env3D.buildGarageDecor3D !== 'function') return;
+    window.__IRONWROUGHT_GARAGE_DECOR__ = (state.progress && state.progress.garageDecor) ? state.progress.garageDecor : null;
+    var mg = three.mapHandles.mapGroup;
+    var anims = three.mapHandles.animatedObjects || [];
+    var oldRoot = mg.getObjectByName ? mg.getObjectByName('garage_decor_root') : null;
+    if (oldRoot) {
+      for (var ai = anims.length - 1; ai >= 0; ai--) {
+        var at = anims[ai] && anims[ai].userData && anims[ai].userData.animType;
+        if (at && String(at).indexOf('garage_') === 0) anims.splice(ai, 1);
+      }
+      disposeObject3D(oldRoot);
+      mg.remove(oldRoot);
+    }
+    var newRoot = Env3D.buildGarageDecor3D(window.__IRONWROUGHT_GARAGE_DECOR__, anims);
+    mg.add(newRoot);
+  }
+
+  function renderGarageRenovateHtml() {
+    var gd = (state.progress && state.progress.garageDecor) || { carStage: 0, carPaint: 'crimson', theme: 'default', unlockedThemes: ['default'], trophies: {}, props: {}, jukeboxTrack: 'garage' };
+    var scrap = (state.progress && state.progress.scrap) || 0;
+    var hz = (Sys && typeof Sys.getHighestClearedZoneNum === 'function') ? Sys.getHighestClearedZoneNum(state.progress) : 0;
+    var tab = state.renoTab || 'car';
+
+    var out = '<div class="arpg-tabs">' +
+      '<button class="arpg-tab ' + (tab === 'car' ? 'active' : '') + '" data-renotab="car">🚗 Lift Car</button>' +
+      '<button class="arpg-tab ' + (tab === 'trophies' ? 'active' : '') + '" data-renotab="trophies">🏆 Trophies</button>' +
+      '<button class="arpg-tab ' + (tab === 'themes' ? 'active' : '') + '" data-renotab="themes">✨ Bay Themes</button>' +
+      '<button class="arpg-tab ' + (tab === 'props' ? 'active' : '') + '" data-renotab="props">🎵 Shop Props</button>' +
+    '</div>' +
+    '<p class="modal-desc">Spend surplus Scrap on permanent visual upgrades for your Garage Hub. Purely cosmetic &amp; shop atmosphere—changes appear live in the bay behind this board!</p>';
+
+    if (tab === 'car') {
+      out += '<div class="reno-grid">';
+      (Sys.GARAGE_CAR_STAGES || []).forEach(function (st) {
+        var owned = (gd.carStage || 0) >= st.stage;
+        var prevDone = (gd.carStage || 0) >= (st.stage - 1);
+        var actOk = hz >= st.reqZone;
+        var canBuy = !owned && prevDone && actOk && scrap >= st.cost;
+        var cls = owned ? 'owned' : ((!actOk || !prevDone) ? 'locked' : '');
+        out += '<div class="reno-card ' + cls + '">' +
+          '<div>' +
+            '<div class="reno-head"><span class="reno-title">' + st.name + '</span><span class="reno-tag ' + (owned ? 'owned' : '') + '">' + (owned ? 'INSTALLED' : ('⚙ ' + st.cost)) + '</span></div>' +
+            '<div class="reno-desc">' + st.desc + '</div>' +
+            (!actOk ? ('<div class="reno-req">🔒 ' + st.reqLabel + '</div>') : (!prevDone ? ('<div class="reno-req">Requires Stage ' + (st.stage - 1) + ' first</div>') : '')) +
+          '</div>' +
+          '<button class="' + (owned ? 'btn-slate btn-sm' : 'btn-amber btn-sm') + '" data-reno-buy="car" data-reno-id="' + st.stage + '" ' + (canBuy ? '' : 'disabled') + '>' +
+            (owned ? '✓ Restored' : ('🔧 Restore — ⚙' + st.cost)) + '</button>' +
+        '</div>';
+      });
+      out += '</div>';
+      if ((gd.carStage || 0) >= 1) {
+        out += '<div class="reno-card active" style="margin-top:10px;"><div class="reno-title">🎨 Custom Metallic Paint Finish (Free Switch)</div><div class="reno-swatches">';
+        (Sys.GARAGE_CAR_PAINTS || []).forEach(function (pt) {
+          var isSel = gd.carPaint === pt.id;
+          out += '<button class="reno-swatch ' + (isSel ? 'active' : '') + '" data-reno-opt="carPaint" data-reno-val="' + pt.id + '"><span class="reno-swatch-dot" style="background:' + pt.hex + '"></span>' + pt.name + '</button>';
+        });
+        out += '</div></div>';
+      }
+    } else if (tab === 'trophies') {
+      out += '<div class="reno-grid">';
+      (Sys.GARAGE_TROPHIES || []).forEach(function (tr) {
+        var owned = !!(gd.trophies && gd.trophies[tr.id]);
+        var actOk = hz >= tr.reqZone;
+        var canBuy = !owned && actOk && scrap >= tr.cost;
+        out += '<div class="reno-card ' + (owned ? 'owned' : (!actOk ? 'locked' : '')) + '">' +
+          '<div>' +
+            '<div class="reno-head"><span class="reno-title">' + tr.name + '</span><span class="reno-tag ' + (owned ? 'owned' : '') + '">' + (owned ? 'DISPLAYED' : ('⚙ ' + tr.cost)) + '</span></div>' +
+            '<div class="reno-desc">' + tr.desc + '</div>' +
+            (!actOk ? ('<div class="reno-req">🔒 ' + tr.reqLabel + '</div>') : '') +
+          '</div>' +
+          '<button class="' + (owned ? 'btn-slate btn-sm' : 'btn-amber btn-sm') + '" data-reno-buy="trophy" data-reno-id="' + tr.id + '" ' + (canBuy ? '' : 'disabled') + '>' +
+            (owned ? '🏆 On Display' : ('🏆 Build Monument — ⚙' + tr.cost)) + '</button>' +
+        '</div>';
+      });
+      out += '</div>';
+    } else if (tab === 'themes') {
+      out += '<div class="reno-grid">';
+      (Sys.GARAGE_THEMES || []).forEach(function (th) {
+        var unlocked = (gd.unlockedThemes || ['default']).indexOf(th.id) !== -1;
+        var active = gd.theme === th.id;
+        var actOk = hz >= th.reqZone;
+        var canAct = unlocked ? !active : (actOk && scrap >= th.cost);
+        out += '<div class="reno-card ' + (active ? 'active' : (unlocked ? 'owned' : (!actOk ? 'locked' : ''))) + '">' +
+          '<div>' +
+            '<div class="reno-head"><span class="reno-title">' + th.name + '</span><span class="reno-tag ' + (active ? 'active' : (unlocked ? 'owned' : '')) + '">' + (active ? 'ACTIVE' : (unlocked ? 'OWNED' : ('⚙ ' + th.cost))) + '</span></div>' +
+            '<div class="reno-desc">' + th.desc + '</div>' +
+            (!unlocked && !actOk ? ('<div class="reno-req">🔒 ' + th.reqLabel + '</div>') : '') +
+          '</div>' +
+          '<button class="' + (active ? 'btn-slate btn-sm' : (unlocked ? 'btn-primary btn-sm' : 'btn-amber btn-sm')) + '" data-reno-buy="theme" data-reno-id="' + th.id + '" ' + (canAct ? '' : 'disabled') + '>' +
+            (active ? '★ Active Theme' : (unlocked ? 'Apply Theme' : ('✨ Unlock — ⚙' + th.cost))) + '</button>' +
+        '</div>';
+      });
+      out += '</div>';
+    } else if (tab === 'props') {
+      out += '<div class="reno-grid">';
+      (Sys.GARAGE_PROPS || []).forEach(function (pr) {
+        var owned = !!(gd.props && gd.props[pr.id]);
+        var actOk = hz >= pr.reqZone;
+        var canBuy = !owned && actOk && scrap >= pr.cost;
+        out += '<div class="reno-card ' + (owned ? 'owned' : (!actOk ? 'locked' : '')) + '">' +
+          '<div>' +
+            '<div class="reno-head"><span class="reno-title">' + pr.name + '</span><span class="reno-tag ' + (owned ? 'owned' : '') + '">' + (owned ? 'INSTALLED' : ('⚙ ' + pr.cost)) + '</span></div>' +
+            '<div class="reno-desc">' + pr.desc + '</div>' +
+            (!actOk ? ('<div class="reno-req">🔒 ' + pr.reqLabel + '</div>') : '') +
+          '</div>' +
+          '<button class="' + (owned ? 'btn-slate btn-sm' : 'btn-amber btn-sm') + '" data-reno-buy="prop" data-reno-id="' + pr.id + '" ' + (canBuy ? '' : 'disabled') + '>' +
+            (owned ? '✓ Installed' : ('🔧 Install — ⚙' + pr.cost)) + '</button>' +
+        '</div>';
+      });
+      out += '</div>';
+      if (gd.props && gd.props.jukebox) {
+        out += '<div class="reno-card active" style="margin-top:10px;"><div class="reno-title">🎵 Shop Jukebox — Select Garage Soundtrack</div><div class="reno-swatches">';
+        (Sys.GARAGE_JUKEBOX_TRACKS || []).forEach(function (jt) {
+          var isCur = (gd.jukeboxTrack || 'garage') === jt.id;
+          out += '<button class="reno-swatch ' + (isCur ? 'active' : '') + '" data-reno-opt="jukeboxTrack" data-reno-val="' + jt.id + '">' + (isCur ? '▶ ' : '') + jt.name + '</button>';
+        });
+        out += '</div></div>';
+      }
+    }
+    return out;
+  }
+
   function renderWorkbenchHtml() {
     var sp = state.progress.skillPoints || 0;
     var spBadge = sp > 0 ? ('<span class="sp-pulse-badge">' + sp + ' SP</span>') : '';
@@ -55768,6 +56401,7 @@ body.gamepad-active .action-cluster {
       (state.mode === 'zone' ? '<button class="btn-amber pause-action-btn" data-pause-action="garage">🏠 Return to Garage</button>' : '') +
       '<button class="btn-slate pause-action-btn" data-pause-action="mute">' + (isMuted ? '🔇 Unmute Soundtrack &amp; SFX' : '🔊 Mute Soundtrack &amp; SFX') + '</button>' +
       '<button class="btn-blue pause-action-btn" data-pause-action="bag">🎒 Open Inventory &amp; Gear</button>' +
+      (state.mode === 'garage' ? '<button class="btn-amber pause-action-btn" data-pause-action="renovate">🏗️ Renovate Garage Hub</button>' : '') +
       '<button class="btn-amber pause-action-btn" data-pause-action="chronicle">' + svgIcon('film') + '<span>Chronicle Archive (' + cStats.unlocked + '/' + cStats.total + ')</span></button>' +
       '<button class="btn-slate pause-action-btn" data-pause-action="replay_intro">📖 Replay Story Intro</button>' +
       '<button class="btn-red pause-action-btn" data-pause-action="menu">🚪 Main Menu</button>' +
@@ -56049,7 +56683,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.7.3 — Workbench &amp; Skill Tree Tutorial, Free Early Respec &amp; Live Previews</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.8.0 — Garage Hub Renovation Update (Lift Car, Boss Trophies, Themes &amp; Props)</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Blueprint Board ("RENOVATE" Station):</strong> New interactive drafting table in the Garage Hub (also in Pause Menu) for spending late-campaign Scrap on permanent visual upgrades that appear live in 3D.</li>' +
+          '<li><strong>4-Stage Lift Car Restoration + Paint Picker:</strong> Restore the Bay 1 muscle car from stock to metallic paint (5 free-switch finishes), chrome V8 supercharger &amp; twin exhaust, neon underglow &amp; gold rims, and an animated Apex Dyno Custom.</li>' +
+          '<li><strong>Act I–III Boss Trophy Wall &amp; 5 Bay Themes:</strong> Build illuminated 3D monuments for defeating each Act boss and swap the bay between <em>Classic Iron Bay</em>, <em>Showroom Epoxy</em>, <em>Neon Midnight</em>, <em>Foundry Amber</em>, and <em>Apex Carbon &amp; Gold</em>.</li>' +
+          '<li><strong>Interactive Shop Props:</strong> Unlock the animated <em>"IRONWROUGHT" Neon Sign</em>, a working <em>Shop Jukebox</em> (pick any soundtrack in the Garage), and <em>Sparky the Friendly Welder-Bot</em> patrolling the aisle.</li>' +
+        '</ul>' +
+        '<h4><span>v4.7.3 — Workbench &amp; Skill Tree Tutorial, Free Early Respec &amp; Live Previews</span></h4>' +
         '<ul>' +
           '<li><strong>Interactive "First Tune-Up" Walkthrough:</strong> Chief Hank guides new players through Tuning, Adding a Modifier, Tempering, and the Skill Tree with spotlighted steps and <strong>0-Scrap FREE first Tune, Add, and Temper tokens</strong> so nobody burns Scrap learning the system.</li>' +
           '<li><strong>Free Skill Tree Respec (Lv 1–10):</strong> Respeccing your Skill Tree is now <strong>FREE (0 Scrap)</strong> through Level 10 so players can freely experiment across all 4 branches before the 40 Scrap fee begins at Level 11.</li>' +
@@ -56552,6 +57193,9 @@ body.gamepad-active .action-cluster {
     } else if (state.modalOpen === 'workbench') {
       dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>GEAR WORKBENCH • </span>' + svgIcon('gear') + '<span>' + state.progress.scrap + ' SCRAP</span>';
       html = renderWorkbenchHtml();
+    } else if (state.modalOpen === 'renovate') {
+      dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>GARAGE RENOVATIONS • </span>' + svgIcon('gear') + '<span>' + state.progress.scrap + ' SCRAP</span>';
+      html = renderGarageRenovateHtml();
     } else if (state.modalOpen === 'bag' || state.modalOpen === 'stash') {
       var mLv = state.progress.level || 1;
       var mXp = state.progress.xp || 0;
@@ -57023,6 +57667,10 @@ body.gamepad-active .action-cluster {
       } else if (pAct === 'bag') {
         Audio.playSfx('ui');
         openModal('bag');
+      } else if (pAct === 'renovate') {
+        Audio.playSfx('ui');
+        state.renoTab = state.renoTab || 'car';
+        openModal('renovate');
       } else if (pAct === 'chronicle') {
         Audio.playSfx('ui');
         openModal('chronicle');
@@ -57123,6 +57771,50 @@ body.gamepad-active .action-cluster {
           updateHud();
           renderModalContent();
         }
+      }
+      return;
+    }
+
+    var renoTabBtn = e.target.closest('[data-renotab]');
+    if (renoTabBtn) {
+      state.renoTab = renoTabBtn.getAttribute('data-renotab') || 'car';
+      Audio.playSfx('ui');
+      renderModalContent();
+      return;
+    }
+    var renoBuyBtn = e.target.closest('[data-reno-buy]');
+    if (renoBuyBtn) {
+      if (renoBuyBtn.disabled) return;
+      var rCat = renoBuyBtn.getAttribute('data-reno-buy');
+      var rId = renoBuyBtn.getAttribute('data-reno-id');
+      var rRes = Sys.purchaseGarageRenovation(state.progress, rCat, rId);
+      if (rRes && rRes.ok) {
+        Audio.playSfx('upgrade');
+        Sys.saveProgress(state.progress);
+        refreshGarageDecor3D();
+        updateHud();
+        showToast(rRes.message || 'Garage upgraded!', '#4ade80');
+        renderModalContent();
+      } else if (rRes && rRes.reason) {
+        showToast(rRes.reason, '#ef4444');
+      }
+      return;
+    }
+    var renoOptBtn = e.target.closest('[data-reno-opt]');
+    if (renoOptBtn) {
+      var oKey = renoOptBtn.getAttribute('data-reno-opt');
+      var oVal = renoOptBtn.getAttribute('data-reno-val');
+      var oRes = Sys.setGarageDecorOption(state.progress, oKey, oVal);
+      if (oRes && oRes.ok) {
+        Audio.playSfx('ui');
+        Sys.saveProgress(state.progress);
+        if (oKey === 'jukeboxTrack' && oRes.track && Audio && typeof Audio.playMusic === 'function') {
+          Audio.playMusic(oRes.track);
+        } else {
+          refreshGarageDecor3D();
+        }
+        showToast(oRes.message || 'Garage updated!', '#38bdf8');
+        renderModalContent();
       }
       return;
     }
