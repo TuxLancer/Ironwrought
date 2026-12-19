@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.6.0</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.6.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.6.0</div>
+    <div id="menu-version" class="menu-version-tag">v4.6.1</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -25158,6 +25158,346 @@ body.gamepad-active .action-cluster {
     }
   }
 
+
+  // =========================================================================
+  // v4.6.1: ACT II DISTINCT NARRATIVE PBR TILE PAINTERS (ZONES 6–10)
+  // =========================================================================
+  function isAct2Theme(t) {
+    return t === 'freight' || t === 'coolant' || t === 'stamping' || t === 'reactor' || t === 'core';
+  }
+
+  function paintAct2FloorPBR(aCtx, bCtx, rCtx, eCtx, theme, seed, isBay) {
+    var sz = TEXTURE_SIZE;
+    var rng = makeRng(seed + (isBay ? 6131 : 109));
+
+    if (theme === 'freight') {
+      // Sub-Level 1: Underground Rail Depot — dark gravel ballast, creosote ties & burnished steel rails
+      aCtx.fillStyle = isBay ? '#2b2826' : '#252220';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(122);
+      bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(isBay ? 182 : 226);
+      rCtx.fillRect(0, 0, sz, sz);
+
+      // Crushed basalt gravel ballast
+      for (var g = 0; g < 110; g++) {
+        var gx = rng() * sz, gy = rng() * sz, gr = 2 + rng() * 6;
+        aCtx.fillStyle = g % 3 === 0 ? 'rgba(64,58,52,0.55)' : (g % 3 === 1 ? 'rgba(18,16,15,0.55)' : 'rgba(92,76,62,0.32)');
+        aCtx.fillRect(gx, gy, gr, gr * 0.8);
+        bCtx.fillStyle = g % 2 === 0 ? gray(158) : gray(88);
+        bCtx.fillRect(gx, gy, gr, gr * 0.8);
+      }
+
+      if (isBay) {
+        // Bolted iron rail turntable / switching plate + amber rail clearance stripes
+        aCtx.fillStyle = '#333130';
+        aCtx.fillRect(10, 10, sz - 20, sz - 20);
+        aCtx.strokeStyle = 'rgba(217,119,6,0.68)';
+        aCtx.lineWidth = 6;
+        aCtx.strokeRect(14, 14, sz - 28, sz - 28);
+        bCtx.strokeStyle = gray(74);
+        bCtx.lineWidth = 4;
+        bCtx.strokeRect(12, 12, sz - 24, sz - 24);
+        // Turntable cross-seams & bolts
+        aCtx.strokeStyle = 'rgba(14,14,16,0.65)';
+        aCtx.lineWidth = 3;
+        aCtx.beginPath();
+        aCtx.moveTo(sz * 0.5, 14); aCtx.lineTo(sz * 0.5, sz - 14);
+        aCtx.moveTo(14, sz * 0.5); aCtx.lineTo(sz - 14, sz * 0.5);
+        aCtx.stroke();
+        for (var fb = 0; fb < 4; fb++) {
+          var bx = fb % 2 === 0 ? 28 : sz - 28;
+          var by = fb < 2 ? 28 : sz - 28;
+          aCtx.fillStyle = '#785a3a';
+          aCtx.beginPath(); aCtx.arc(bx, by, 5, 0, Math.PI * 2); aCtx.fill();
+        }
+      } else {
+        // Weathered timber railroad ties across the tile
+        for (var ty = 18; ty < sz; ty += 56) {
+          aCtx.fillStyle = '#3b2c22';
+          aCtx.fillRect(8, ty, sz - 16, 22);
+          aCtx.fillStyle = 'rgba(16,12,10,0.45)';
+          aCtx.fillRect(8, ty + 18, sz - 16, 4);
+          bCtx.fillStyle = gray(168);
+          bCtx.fillRect(8, ty, sz - 16, 22);
+          rCtx.fillStyle = gray(212);
+          rCtx.fillRect(8, ty, sz - 16, 22);
+        }
+        // Parallel burnished steel rails
+        var railXs = [sz * 0.24, sz * 0.76];
+        for (var ri = 0; ri < railXs.length; ri++) {
+          var rx = railXs[ri];
+          aCtx.fillStyle = '#6c727a';
+          aCtx.fillRect(rx - 7, 0, 14, sz);
+          aCtx.fillStyle = '#a6aeb8';
+          aCtx.fillRect(rx - 3, 0, 6, sz);
+          bCtx.fillStyle = gray(225);
+          bCtx.fillRect(rx - 7, 0, 14, sz);
+          rCtx.fillStyle = gray(96);
+          rCtx.fillRect(rx - 6, 0, 12, sz);
+        }
+      }
+    } else if (theme === 'coolant') {
+      // Sub-Level 2: Cryo-Pump Sumps — frost-rimed glacial steel decking + glowing cyan condensation seams
+      aCtx.fillStyle = isBay ? '#1a2f42' : '#162738';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(126);
+      bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(isBay ? 132 : 156);
+      rCtx.fillRect(0, 0, sz, sz);
+
+      // Frost crystals & frozen condensate patches
+      for (var ci = 0; ci < 36; ci++) {
+        var cx = rng() * sz, cy = rng() * sz, cr = 10 + rng() * 28;
+        aCtx.fillStyle = ci % 2 === 0 ? 'rgba(125,211,252,0.18)' : 'rgba(224,242,254,0.14)';
+        aCtx.beginPath(); aCtx.arc(cx, cy, cr, 0, Math.PI * 2); aCtx.fill();
+        rCtx.fillStyle = gray(104);
+        rCtx.beginPath(); rCtx.arc(cx, cy, cr * 0.7, 0, Math.PI * 2); rCtx.fill();
+      }
+
+      // Cryo steel deck panel seams
+      aCtx.strokeStyle = '#0c1824';
+      aCtx.lineWidth = 4;
+      aCtx.strokeRect(6, 6, sz - 12, sz - 12);
+      bCtx.strokeStyle = gray(68);
+      bCtx.lineWidth = 4;
+      bCtx.strokeRect(6, 6, sz - 12, sz - 12);
+
+      // Glowing cyan cryo-channel conduits
+      aCtx.strokeStyle = isBay ? '#38bdf8' : 'rgba(56,189,248,0.62)';
+      aCtx.lineWidth = isBay ? 4 : 2.5;
+      aCtx.strokeRect(22, 22, sz - 44, sz - 44);
+      if (eCtx) {
+        eCtx.fillStyle = '#000000';
+        eCtx.fillRect(0, 0, sz, sz);
+        eCtx.strokeStyle = isBay ? '#38bdf8' : '#0ea5e9';
+        eCtx.lineWidth = isBay ? 4 : 2.5;
+        eCtx.strokeRect(22, 22, sz - 44, sz - 44);
+        if (isBay) {
+          eCtx.beginPath();
+          eCtx.arc(sz * 0.5, sz * 0.5, sz * 0.17, 0, Math.PI * 2);
+          eCtx.stroke();
+        }
+      }
+      if (isBay) {
+        // Pressurized cryo manifold hatch ring
+        aCtx.strokeStyle = '#7dd3fc';
+        aCtx.lineWidth = 3;
+        aCtx.beginPath(); aCtx.arc(sz * 0.5, sz * 0.5, sz * 0.19, 0, Math.PI * 2); aCtx.stroke();
+      }
+    } else if (theme === 'stamping') {
+      // Sub-Level 3: Hydraulic Press Lanes — heavy oil-darkened forged anvil steel slabs & amber slag expansion seams
+      aCtx.fillStyle = isBay ? '#302925' : '#262322';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(128);
+      bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(isBay ? 150 : 174);
+      rCtx.fillRect(0, 0, sz, sz);
+
+      // Heavy forged steel plate grid (2x2 anvil blocks)
+      aCtx.strokeStyle = '#12100f';
+      aCtx.lineWidth = 5;
+      aCtx.strokeRect(4, 4, sz - 8, sz - 8);
+      aCtx.beginPath();
+      aCtx.moveTo(sz * 0.5, 0); aCtx.lineTo(sz * 0.5, sz);
+      aCtx.moveTo(0, sz * 0.5); aCtx.lineTo(sz, sz * 0.5);
+      aCtx.stroke();
+      bCtx.strokeStyle = gray(60);
+      bCtx.lineWidth = 5;
+      bCtx.beginPath();
+      bCtx.moveTo(sz * 0.5, 0); bCtx.lineTo(sz * 0.5, sz);
+      bCtx.moveTo(0, sz * 0.5); bCtx.lineTo(sz, sz * 0.5);
+      bCtx.stroke();
+
+      // Die-press impact scoring & dark hydraulic oil sheen
+      for (var si = 0; si < 24; si++) {
+        var sx = rng() * sz, sy = rng() * sz;
+        aCtx.fillStyle = si % 2 === 0 ? 'rgba(180,83,9,0.16)' : 'rgba(12,10,9,0.34)';
+        aCtx.fillRect(sx, sy, 14 + rng() * 24, 3 + rng() * 5);
+      }
+
+      if (isBay) {
+        // High-contrast yellow/black die-press landing border
+        aCtx.strokeStyle = '#eab308';
+        aCtx.lineWidth = 8;
+        aCtx.strokeRect(18, 18, sz - 36, sz - 36);
+        aCtx.strokeStyle = '#111111';
+        aCtx.setLineDash([14, 14]);
+        aCtx.strokeRect(18, 18, sz - 36, sz - 36);
+        aCtx.setLineDash([]);
+      }
+      if (eCtx) {
+        eCtx.fillStyle = '#000000';
+        eCtx.fillRect(0, 0, sz, sz);
+        eCtx.strokeStyle = '#f97316';
+        eCtx.lineWidth = isBay ? 3 : 2;
+        eCtx.beginPath();
+        eCtx.moveTo(sz * 0.5, 6); eCtx.lineTo(sz * 0.5, sz - 6);
+        eCtx.moveTo(6, sz * 0.5); eCtx.lineTo(sz - 6, sz * 0.5);
+        eCtx.stroke();
+      }
+    } else if (theme === 'reactor') {
+      // Sub-Level 4: High-Voltage Busbars — obsidian-ceramic catwalk plates + violet-cyan copper busbars
+      aCtx.fillStyle = isBay ? '#1b1b2f' : '#161626';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(128);
+      bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(isBay ? 136 : 162);
+      rCtx.fillRect(0, 0, sz, sz);
+
+      // Insulated ceramic tile bevels
+      aCtx.strokeStyle = '#2d2d4a';
+      aCtx.lineWidth = 3;
+      aCtx.strokeRect(8, 8, sz - 16, sz - 16);
+
+      // Copper busbar rails
+      aCtx.fillStyle = '#b45309';
+      aCtx.fillRect(sz * 0.16, 0, 8, sz);
+      aCtx.fillRect(sz * 0.84 - 8, 0, 8, sz);
+      bCtx.fillStyle = gray(190);
+      bCtx.fillRect(sz * 0.16, 0, 8, sz);
+      bCtx.fillRect(sz * 0.84 - 8, 0, 8, sz);
+      rCtx.fillStyle = gray(95);
+      rCtx.fillRect(sz * 0.16, 0, 8, sz);
+      rCtx.fillRect(sz * 0.84 - 8, 0, 8, sz);
+
+      // Glowing electric-indigo busbar traces
+      aCtx.strokeStyle = '#818cf8';
+      aCtx.lineWidth = isBay ? 4 : 2.5;
+      aCtx.beginPath();
+      aCtx.moveTo(sz * 0.5, 0); aCtx.lineTo(sz * 0.5, sz);
+      if (isBay) {
+        aCtx.moveTo(0, sz * 0.5); aCtx.lineTo(sz, sz * 0.5);
+      }
+      aCtx.stroke();
+
+      if (eCtx) {
+        eCtx.fillStyle = '#000000';
+        eCtx.fillRect(0, 0, sz, sz);
+        eCtx.strokeStyle = '#818cf8';
+        eCtx.lineWidth = isBay ? 4 : 2.5;
+        eCtx.beginPath();
+        eCtx.moveTo(sz * 0.5, 0); eCtx.lineTo(sz * 0.5, sz);
+        if (isBay) {
+          eCtx.moveTo(0, sz * 0.5); eCtx.lineTo(sz, sz * 0.5);
+        }
+        eCtx.stroke();
+        if (isBay) {
+          eCtx.fillStyle = '#38bdf8';
+          eCtx.beginPath(); eCtx.arc(sz * 0.5, sz * 0.5, 14, 0, Math.PI * 2); eCtx.fill();
+        }
+      }
+    } else if (theme === 'core') {
+      // Sub-Level 5: The Black-Arc Core — monolithic obsidian-gunmetal hexagonal foundry decking + crimson-gold channels
+      aCtx.fillStyle = isBay ? '#1f161a' : '#171316';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(126);
+      bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(isBay ? 130 : 158);
+      rCtx.fillRect(0, 0, sz, sz);
+
+      // Forged bronze-gold geometric Directorate trim
+      aCtx.strokeStyle = 'rgba(217,119,6,0.45)';
+      aCtx.lineWidth = 3;
+      aCtx.strokeRect(10, 10, sz - 20, sz - 20);
+      bCtx.strokeStyle = gray(84);
+      bCtx.lineWidth = 4;
+      bCtx.strokeRect(10, 10, sz - 20, sz - 20);
+
+      // Diagonal Titan-Foundry armor plating lines
+      aCtx.strokeStyle = 'rgba(239,68,68,0.58)';
+      aCtx.lineWidth = isBay ? 3.5 : 2;
+      aCtx.beginPath();
+      aCtx.moveTo(16, 16); aCtx.lineTo(sz * 0.36, sz * 0.36);
+      aCtx.moveTo(sz - 16, 16); aCtx.lineTo(sz * 0.64, sz * 0.36);
+      aCtx.moveTo(16, sz - 16); aCtx.lineTo(sz * 0.36, sz * 0.64);
+      aCtx.moveTo(sz - 16, sz - 16); aCtx.lineTo(sz * 0.64, sz * 0.64);
+      aCtx.stroke();
+
+      if (eCtx) {
+        eCtx.fillStyle = '#000000';
+        eCtx.fillRect(0, 0, sz, sz);
+        eCtx.strokeStyle = '#ef4444';
+        eCtx.lineWidth = isBay ? 4 : 2.5;
+        eCtx.beginPath();
+        eCtx.moveTo(16, 16); eCtx.lineTo(sz * 0.36, sz * 0.36);
+        eCtx.moveTo(sz - 16, 16); eCtx.lineTo(sz * 0.64, sz * 0.36);
+        eCtx.moveTo(16, sz - 16); eCtx.lineTo(sz * 0.36, sz * 0.64);
+        eCtx.moveTo(sz - 16, sz - 16); eCtx.lineTo(sz * 0.64, sz * 0.64);
+        eCtx.stroke();
+        if (isBay) {
+          eCtx.strokeStyle = '#f59e0b';
+          eCtx.lineWidth = 4;
+          eCtx.beginPath(); eCtx.arc(sz * 0.5, sz * 0.5, sz * 0.22, 0, Math.PI * 2); eCtx.stroke();
+        }
+      }
+    }
+  }
+
+  function paintAct2WallPBR(aCtx, bCtx, rCtx, theme, seed) {
+    var sz = TEXTURE_SIZE;
+    var rng = makeRng(seed + 4217);
+    if (theme === 'freight') {
+      // Riveted subterranean tunnel liner + signal band
+      aCtx.fillStyle = '#332d29';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(128); bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(205); rCtx.fillRect(0, 0, sz, sz);
+      for (var rx = 0; rx < sz; rx += 64) {
+        aCtx.fillStyle = 'rgba(18,16,15,0.55)';
+        aCtx.fillRect(rx, 0, 8, sz);
+        bCtx.fillStyle = gray(68); bCtx.fillRect(rx, 0, 8, sz);
+      }
+      aCtx.fillStyle = 'rgba(217,119,6,0.72)';
+      aCtx.fillRect(0, sz * 0.56, sz, 16);
+    } else if (theme === 'coolant') {
+      // Insulated cryo-pipe bulkhead with frosted blue pressure bands
+      aCtx.fillStyle = '#1e3a52';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(132); bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(142); rCtx.fillRect(0, 0, sz, sz);
+      aCtx.fillStyle = 'rgba(186,230,253,0.22)';
+      aCtx.fillRect(0, sz * 0.2, sz, 24);
+      aCtx.fillStyle = 'rgba(56,189,248,0.72)';
+      aCtx.fillRect(0, sz * 0.62, sz, 14);
+    } else if (theme === 'stamping') {
+      // Reinforced hydraulic press columns + hazard trim
+      aCtx.fillStyle = '#2d2622';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(124); bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(172); rCtx.fillRect(0, 0, sz, sz);
+      for (var sx = 0; sx < sz; sx += 32) {
+        aCtx.fillStyle = ((sx / 32) % 2 === 0) ? 'rgba(234,179,8,0.76)' : 'rgba(20,18,16,0.85)';
+        aCtx.fillRect(sx, sz * 0.68, 32, 18);
+      }
+    } else if (theme === 'reactor') {
+      // High-voltage Faraday cage bulkhead + copper & indigo insulator strips
+      aCtx.fillStyle = '#1c1d33';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(134); bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(148); rCtx.fillRect(0, 0, sz, sz);
+      aCtx.fillStyle = '#b45309';
+      aCtx.fillRect(0, sz * 0.34, sz, 10);
+      aCtx.fillStyle = 'rgba(129,140,248,0.78)';
+      aCtx.fillRect(0, sz * 0.54, sz, 12);
+    } else {
+      // Black-Arc Core citadel monolith + bronze trim + crimson conduit
+      aCtx.fillStyle = '#1b1418';
+      aCtx.fillRect(0, 0, sz, sz);
+      bCtx.fillStyle = gray(130); bCtx.fillRect(0, 0, sz, sz);
+      rCtx.fillStyle = gray(146); rCtx.fillRect(0, 0, sz, sz);
+      aCtx.fillStyle = 'rgba(217,119,6,0.55)';
+      aCtx.fillRect(0, sz * 0.28, sz, 8);
+      aCtx.fillStyle = 'rgba(239,68,68,0.80)';
+      aCtx.fillRect(0, sz * 0.56, sz, 14);
+    }
+    // Subtle weathering speckles
+    for (var wi = 0; wi < 28; wi++) {
+      aCtx.fillStyle = wi % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.16)';
+      aCtx.fillRect(rng() * sz, rng() * sz, 6 + rng() * 14, 4 + rng() * 10);
+    }
+  }
+
   function createPBRTileMaterial(theme, tileType) {
     var THREE = global.THREE;
     var resolvedTheme = resolveTheme(theme);
@@ -25207,6 +25547,17 @@ body.gamepad-active .action-cluster {
       if (emissiveC) {
         matOpts.emissive = new THREE.Color(resolvedTheme === 'foundry_floor' ? 0xff5a14 : (resolvedTheme === 'dyno_vault' ? 0x38bdf8 : 0x10b981));
         matOpts.emissiveIntensity = 0.78;
+      }
+    } else if (effectiveKey === 'bay_floor' && isAct2Theme(resolvedTheme)) {
+      emissiveC = (resolvedTheme !== 'freight') ? createCanvas2D(TEXTURE_SIZE) : null;
+      paintAct2FloorPBR(albedoC.ctx, bumpC.ctx, roughC.ctx, emissiveC ? emissiveC.ctx : null, resolvedTheme, seed, true);
+      matOpts.metalness = (resolvedTheme === 'stamping' || resolvedTheme === 'core') ? 0.44 : (resolvedTheme === 'coolant' || resolvedTheme === 'reactor' ? 0.34 : 0.28);
+      matOpts.bumpScale = 0.038;
+      matOpts.envMapIntensity = 0.74;
+      if (emissiveC) {
+        var act2BayCol = resolvedTheme === 'coolant' ? 0x38bdf8 : (resolvedTheme === 'stamping' ? 0xf97316 : (resolvedTheme === 'reactor' ? 0x818cf8 : 0xef4444));
+        matOpts.emissive = new THREE.Color(act2BayCol);
+        matOpts.emissiveIntensity = resolvedTheme === 'core' ? 0.88 : 0.76;
       }
     } else if (effectiveKey === 'bay_floor') {
       paintEpoxyBayFloor(albedoC.ctx, bumpC.ctx, roughC.ctx, resolvedTheme, seed);
@@ -25292,6 +25643,8 @@ body.gamepad-active .action-cluster {
     } else if (effectiveKey === 'wall' || effectiveKey === 'wall_top') {
       if (isAct1Theme(resolvedTheme)) {
         paintAct1WallPBR(albedoC.ctx, bumpC.ctx, roughC.ctx, resolvedTheme, seed);
+      } else if (isAct2Theme(resolvedTheme)) {
+        paintAct2WallPBR(albedoC.ctx, bumpC.ctx, roughC.ctx, resolvedTheme, seed);
       } else {
         paintCorrugatedWall(albedoC.ctx, bumpC.ctx, roughC.ctx, resolvedTheme, seed);
       }
@@ -25307,6 +25660,17 @@ body.gamepad-active .action-cluster {
       if (emissiveC) {
         matOpts.emissive = new THREE.Color(resolvedTheme === 'foundry_floor' ? 0xff5a14 : 0x38bdf8);
         matOpts.emissiveIntensity = resolvedTheme === 'foundry_floor' ? 0.72 : 0.55;
+      }
+    } else if (isAct2Theme(resolvedTheme)) {
+      emissiveC = (resolvedTheme !== 'freight') ? createCanvas2D(TEXTURE_SIZE) : null;
+      paintAct2FloorPBR(albedoC.ctx, bumpC.ctx, roughC.ctx, emissiveC ? emissiveC.ctx : null, resolvedTheme, seed, false);
+      matOpts.metalness = resolvedTheme === 'stamping' ? 0.34 : (resolvedTheme === 'core' ? 0.32 : (resolvedTheme === 'reactor' ? 0.26 : 0.18));
+      matOpts.bumpScale = 0.040;
+      matOpts.envMapIntensity = 0.70;
+      if (emissiveC) {
+        var act2FlrCol = resolvedTheme === 'coolant' ? 0x38bdf8 : (resolvedTheme === 'stamping' ? 0xf97316 : (resolvedTheme === 'reactor' ? 0x818cf8 : 0xef4444));
+        matOpts.emissive = new THREE.Color(act2FlrCol);
+        matOpts.emissiveIntensity = resolvedTheme === 'core' ? 0.68 : 0.54;
       }
     } else {
       paintConcreteBase(albedoC.ctx, bumpC.ctx, roughC.ctx, resolvedTheme, seed);
@@ -46988,7 +47352,7 @@ body.gamepad-active .action-cluster {
     }
     state.zoneNodes = [];
     state.zoneNodeSpawnTimer = 2.4;
-    state.zoneBuffs = { overchargeTimer: 0, slipstreamTimer: 0 };
+    state.zoneBuffs = { overchargeTimer: 0, slipstreamTimer: 0, overvoltTimer: 0, coreSiphonTimer: 0 };
     for (k in three.telegraphMeshes) {
       if (three.telegraphMeshes[k]) {
         disposeObject3D(three.telegraphMeshes[k]);
@@ -48999,6 +49363,24 @@ body.gamepad-active .action-cluster {
         spawnAct1ZoneNode('acid_pool', crate.x, crate.y, 2.3, 6.5);
         addFloatText(crate.x, crate.y - 0.3, 'ACID SPILL!', '#34d399', true);
       }
+    } else if (state.currentZoneId === 'freight_tunnels') {
+      spawnParticles(crate.x, crate.y, 0xfbbf24, 20, 4.4, 0.42);
+      addScreenShake(0.14);
+      addFloatText(crate.x, crate.y - 0.3, 'RAIL FLARE!', '#fbbf24', true);
+      for (var fi = 0; fi < state.enemies.length; fi++) {
+        var fe = state.enemies[fi];
+        if (!fe || fe.dead) continue;
+        if (Math.hypot(fe.x - crate.x, fe.y - crate.y) <= 3.1) {
+          var fDmg = Math.max(18, Math.round((fe.maxHp || 110) * (fe.isBoss ? 0.045 : 0.24)));
+          damageEnemy(fe, fDmg, true, 0, crate.x, crate.y, null, { isDot: false });
+          fe.slowTimer = Math.max(fe.slowTimer || 0, 2.2);
+        }
+      }
+    } else if (state.currentZoneId === 'coolant_works') {
+      if (typeof spawnAct1ZoneNode === 'function') {
+        spawnAct1ZoneNode('cryo_patch', crate.x, crate.y, 2.4, 5.5);
+        addFloatText(crate.x, crate.y - 0.3, 'CRYO SPILL!', '#38bdf8', true);
+      }
     }
 
     if (crate.isBreakableProp) {
@@ -49194,7 +49576,8 @@ body.gamepad-active .action-cluster {
     var stepDef = prof.steps[stepIdx];
     p._lastComboWeapon = toolKey;
 
-    var haste = Math.max(0.65, Math.min(2.6, (p.stats.attackSpeedMult || 1) * ((state.zoneBuffs && state.zoneBuffs.overchargeTimer > 0) ? 1.35 : 1.0)));
+    var zHasteMult = (state.zoneBuffs && state.zoneBuffs.overvoltTimer > 0) ? 1.40 : ((state.zoneBuffs && state.zoneBuffs.overchargeTimer > 0) ? 1.35 : ((state.zoneBuffs && state.zoneBuffs.coreSiphonTimer > 0) ? 1.30 : 1.0));
+    var haste = Math.max(0.65, Math.min(2.7, (p.stats.attackSpeedMult || 1) * zHasteMult));
     var windup = Math.max(0.02, stepDef.windup / haste);
     var recovery = Math.max(0.085, stepDef.recovery / haste);
     var totalDur = windup + recovery;
@@ -49817,7 +50200,7 @@ body.gamepad-active .action-cluster {
     }
 
     var flaskSlowMult = (p.flaskDrinkTimer > 0) ? 0.52 : 1.0;
-    var zSpeedMult = (state.zoneBuffs && state.zoneBuffs.slipstreamTimer > 0) ? 1.45 : ((state.zoneBuffs && state.zoneBuffs.overchargeTimer > 0) ? 1.25 : 1.0);
+    var zSpeedMult = (state.zoneBuffs && state.zoneBuffs.slipstreamTimer > 0) ? 1.45 : ((state.zoneBuffs && (state.zoneBuffs.overchargeTimer > 0 || state.zoneBuffs.coreSiphonTimer > 0)) ? 1.25 : ((state.zoneBuffs && state.zoneBuffs.overvoltTimer > 0) ? 1.20 : 1.0));
     var speed = (p.stats.moveSpeed || 4.4) * (p.slowTimer > 0 ? 0.62 : 1.0) * flaskSlowMult * zSpeedMult;
     if (p.dashTimer > 0) {
       p.dashTimer -= dt;
@@ -50500,6 +50883,11 @@ body.gamepad-active .action-cluster {
     var col = kind === 'slag_vent' ? 0xff5a14
       : kind === 'dyno_pad' ? 0x38bdf8
       : kind === 'acid_pool' ? 0x00f5a0
+      : kind === 'steam_surge' ? 0xe2e8f0
+      : (kind === 'cryo_geyser' || kind === 'cryo_patch') ? 0x38bdf8
+      : kind === 'press_slam' ? 0xeab308
+      : kind === 'overvolt_pad' ? 0x818cf8
+      : kind === 'black_arc_node' ? 0xef4444
       : 0xf97316;
     var grp = new THREE.Group();
     grp.position.set(wx, 0.085, wy);
@@ -50561,11 +50949,19 @@ body.gamepad-active .action-cluster {
     if (state.mode !== 'zone' || !state.player || !state.map) return;
     var p = state.player;
     var zid = state.currentZoneId;
-    if (!state.zoneBuffs) state.zoneBuffs = { overchargeTimer: 0, slipstreamTimer: 0 };
+    if (!state.zoneBuffs) state.zoneBuffs = { overchargeTimer: 0, slipstreamTimer: 0, overvoltTimer: 0, coreSiphonTimer: 0 };
     if (state.zoneBuffs.overchargeTimer > 0) state.zoneBuffs.overchargeTimer = Math.max(0, state.zoneBuffs.overchargeTimer - dt);
     if (state.zoneBuffs.slipstreamTimer > 0) {
       state.zoneBuffs.slipstreamTimer = Math.max(0, state.zoneBuffs.slipstreamTimer - dt);
       if (Math.random() < dt * 16) spawnParticles(p.x, p.y, 0xf97316, 1, 1.4, 0.22);
+    }
+    if (state.zoneBuffs.overvoltTimer > 0) {
+      state.zoneBuffs.overvoltTimer = Math.max(0, state.zoneBuffs.overvoltTimer - dt);
+      if (Math.random() < dt * 14) spawnParticles(p.x, p.y, 0x818cf8, 1, 1.5, 0.22);
+    }
+    if (state.zoneBuffs.coreSiphonTimer > 0) {
+      state.zoneBuffs.coreSiphonTimer = Math.max(0, state.zoneBuffs.coreSiphonTimer - dt);
+      if (Math.random() < dt * 14) spawnParticles(p.x, p.y, 0xef4444, 1, 1.5, 0.22);
     }
 
     // Periodic Act I zone-specific spawns while enemies/boss are active
@@ -50587,6 +50983,26 @@ body.gamepad-active .action-cluster {
           state.zoneNodeSpawnTimer = 6.2;
           var pgPos = pickWalkableNearPlayer(2.2, 5.6);
           if (pgPos) spawnAct1ZoneNode('slipstream_pad', pgPos.x, pgPos.y, 1.75, 5.5);
+        } else if (zid === 'freight_tunnels') {
+          state.zoneNodeSpawnTimer = 5.4;
+          var ftPos = pickWalkableNearPlayer(2.0, 5.4);
+          if (ftPos) spawnAct1ZoneNode('steam_surge', ftPos.x, ftPos.y, 2.0, 2.2);
+        } else if (zid === 'coolant_works') {
+          state.zoneNodeSpawnTimer = 5.6;
+          var cwPos = pickWalkableNearPlayer(2.0, 5.4);
+          if (cwPos) spawnAct1ZoneNode('cryo_geyser', cwPos.x, cwPos.y, 2.0, 2.3);
+        } else if (zid === 'stamping_mill') {
+          state.zoneNodeSpawnTimer = 5.2;
+          var smPos = pickWalkableNearPlayer(1.8, 5.2);
+          if (smPos) spawnAct1ZoneNode('press_slam', smPos.x, smPos.y, 2.15, 2.4);
+        } else if (zid === 'reactor_conduit') {
+          state.zoneNodeSpawnTimer = 6.6;
+          var rcPos = pickWalkableNearPlayer(2.2, 5.2);
+          if (rcPos) spawnAct1ZoneNode('overvolt_pad', rcPos.x, rcPos.y, 1.75, 5.6);
+        } else if (zid === 'directorate_core') {
+          state.zoneNodeSpawnTimer = 6.4;
+          var dcPos = pickWalkableNearPlayer(2.2, 5.4);
+          if (dcPos) spawnAct1ZoneNode('black_arc_node', dcPos.x, dcPos.y, 1.85, 5.5);
         } else {
           state.zoneNodeSpawnTimer = 6.0;
         }
@@ -50656,6 +51072,151 @@ body.gamepad-active .action-cluster {
               var acidDmg = Math.max(8, Math.round((ae.maxHp || 80) * (ae.isBoss ? 0.025 : 0.12)));
               damageEnemy(ae, acidDmg, false, 0, n.x, n.y, null, { isDot: true });
             }
+          }
+        }
+      } else if (n.kind === 'steam_surge') {
+        var stTel = 1.5;
+        if (!n.erupted) {
+          var sProg = Math.min(1, n.age / stTel);
+          n.discMat.opacity = 0.14 + sProg * 0.40;
+          n.rimMat.opacity = 0.55 + Math.sin(n.age * 16) * 0.35;
+          if (n.age >= stTel) {
+            n.erupted = true;
+            spawnParticles(n.x, n.y, 0xe2e8f0, 24, 5.0, 0.5);
+            spawnParticles(n.x, n.y, 0xfbbf24, 10, 3.6, 0.35);
+            addScreenShake(0.18);
+            for (var si = 0; si < state.enemies.length; si++) {
+              var se = state.enemies[si];
+              if (!se || se.dead) continue;
+              if (Math.hypot(se.x - n.x, se.y - n.y) <= n.r + 0.4) {
+                var sDmg = Math.max(22, Math.round((se.maxHp || 120) * (se.isBoss ? 0.055 : 0.28)));
+                damageEnemy(se, sDmg, true, 0, n.x, n.y, null, { isDot: false });
+              }
+            }
+            if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
+              hurtPlayer(Math.max(10, Math.round((p.maxHp || 140) * 0.075)));
+              addFloatText(p.x, p.y - 0.35, 'STEAM SURGE!', '#e2e8f0', false);
+            }
+          }
+        } else {
+          n.discMat.opacity = Math.max(0, 0.42 * (1 - (n.age - stTel) / Math.max(0.1, n.dur - stTel)));
+          n.rimMat.opacity = n.discMat.opacity;
+        }
+      } else if (n.kind === 'cryo_geyser') {
+        var cgTel = 1.6;
+        if (!n.erupted) {
+          var cProg = Math.min(1, n.age / cgTel);
+          n.discMat.opacity = 0.16 + cProg * 0.42;
+          n.rimMat.opacity = 0.55 + Math.sin(n.age * 15) * 0.35;
+          if (n.age >= cgTel) {
+            n.erupted = true;
+            spawnParticles(n.x, n.y, 0x38bdf8, 24, 4.6, 0.52);
+            spawnParticles(n.x, n.y, 0xe0f2fe, 12, 3.4, 0.36);
+            addScreenShake(0.15);
+            for (var ci = 0; ci < state.enemies.length; ci++) {
+              var ce = state.enemies[ci];
+              if (!ce || ce.dead) continue;
+              if (Math.hypot(ce.x - n.x, ce.y - n.y) <= n.r + 0.4) {
+                var cDmg = Math.max(20, Math.round((ce.maxHp || 130) * (ce.isBoss ? 0.05 : 0.25)));
+                damageEnemy(ce, cDmg, true, 0, n.x, n.y, null, { isDot: false });
+                ce.slowTimer = Math.max(ce.slowTimer || 0, 3.0);
+              }
+            }
+            if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
+              hurtPlayer(Math.max(10, Math.round((p.maxHp || 150) * 0.07)));
+              p.slowTimer = Math.max(p.slowTimer || 0, 1.4);
+              addFloatText(p.x, p.y - 0.35, 'CRYO BLAST!', '#38bdf8', false);
+            }
+          }
+        } else {
+          n.discMat.opacity = Math.max(0, 0.42 * (1 - (n.age - cgTel) / Math.max(0.1, n.dur - cgTel)));
+          n.rimMat.opacity = n.discMat.opacity;
+        }
+      } else if (n.kind === 'cryo_patch') {
+        n.discMat.opacity = 0.30 * (1 - lifeFrac * 0.65);
+        n.tickTimer -= dt;
+        if (n.tickTimer <= 0) {
+          n.tickTimer = 0.55;
+          if (Math.random() < 0.7) spawnParticles(n.x + (Math.random() - 0.5) * n.r, n.y + (Math.random() - 0.5) * n.r, 0x7dd3fc, 3, 1.2, 0.3);
+          for (var cpi = 0; cpi < state.enemies.length; cpi++) {
+            var cpe = state.enemies[cpi];
+            if (!cpe || cpe.dead) continue;
+            if (Math.hypot(cpe.x - n.x, cpe.y - n.y) <= n.r + 0.25) {
+              var cpDmg = Math.max(9, Math.round((cpe.maxHp || 110) * (cpe.isBoss ? 0.022 : 0.10)));
+              damageEnemy(cpe, cpDmg, false, 0, n.x, n.y, null, { isDot: true });
+              cpe.slowTimer = Math.max(cpe.slowTimer || 0, 1.8);
+            }
+          }
+        }
+      } else if (n.kind === 'press_slam') {
+        var psTel = 1.7;
+        if (!n.erupted) {
+          var pProg = Math.min(1, n.age / psTel);
+          n.discMat.opacity = 0.16 + pProg * 0.48;
+          n.rimMat.opacity = 0.60 + Math.sin(n.age * 18) * 0.35;
+          if (n.age >= psTel) {
+            n.erupted = true;
+            spawnParticles(n.x, n.y, 0xeab308, 26, 5.4, 0.5);
+            spawnParticles(n.x, n.y, 0xf97316, 14, 4.2, 0.38);
+            addScreenShake(0.28);
+            for (var pi = 0; pi < state.enemies.length; pi++) {
+              var pe = state.enemies[pi];
+              if (!pe || pe.dead) continue;
+              if (Math.hypot(pe.x - n.x, pe.y - n.y) <= n.r + 0.45) {
+                var pDmg = Math.max(28, Math.round((pe.maxHp || 150) * (pe.isBoss ? 0.07 : 0.34)));
+                damageEnemy(pe, pDmg, true, 0, n.x, n.y, null, { isDot: false });
+                if (pe.isBoss) addFloatText(pe.x, pe.y - 0.5, 'PRESS CRUSH!', '#facc15', true);
+              }
+            }
+            if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
+              hurtPlayer(Math.max(12, Math.round((p.maxHp || 160) * 0.09)));
+              addFloatText(p.x, p.y - 0.35, 'DIE-PRESS SLAM!', '#facc15', false);
+            }
+          }
+        } else {
+          n.discMat.opacity = Math.max(0, 0.48 * (1 - (n.age - psTel) / Math.max(0.1, n.dur - psTel)));
+          n.rimMat.opacity = n.discMat.opacity;
+        }
+      } else if (n.kind === 'overvolt_pad') {
+        n.discMat.opacity = 0.24 + Math.sin(n.age * 7) * 0.12;
+        if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
+          state.zoneBuffs.overvoltTimer = 4.5;
+          spawnParticles(p.x, p.y, 0x818cf8, 20, 4.6, 0.42);
+          addFloatText(p.x, p.y - 0.35, 'CHAIN OVERVOLT! +40% HASTE', '#a5b4fc', true);
+          for (var oi = 0; oi < state.enemies.length; oi++) {
+            var oe = state.enemies[oi];
+            if (!oe || oe.dead) continue;
+            if (Math.hypot(oe.x - p.x, oe.y - p.y) <= 4.2) {
+              var oDmg = Math.max(20, Math.round((oe.maxHp || 150) * (oe.isBoss ? 0.04 : 0.20)));
+              damageEnemy(oe, oDmg, true, 0, p.x, p.y, null, { isDot: false });
+            }
+          }
+          n.age = n.dur;
+        }
+      } else if (n.kind === 'black_arc_node') {
+        n.discMat.opacity = 0.22 + (n.age / Math.max(0.1, n.dur)) * 0.32 + Math.sin(n.age * 8) * 0.08;
+        if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
+          state.zoneBuffs.coreSiphonTimer = 5.0;
+          var healAmt = Math.max(12, Math.round((p.maxHp || 180) * 0.08));
+          p.hp = Math.min(p.maxHp || p.hp, (p.hp || 0) + healAmt);
+          spawnParticles(p.x, p.y, 0xef4444, 22, 4.8, 0.45);
+          spawnParticles(p.x, p.y, 0xf59e0b, 12, 3.6, 0.35);
+          addFloatText(p.x, p.y - 0.35, 'CORE SIPHON! +30% HASTE', '#f87171', true);
+          for (var bi = 0; bi < state.enemies.length; bi++) {
+            var be = state.enemies[bi];
+            if (!be || be.dead) continue;
+            if (Math.hypot(be.x - p.x, be.y - p.y) <= 4.6) {
+              var bDmg = Math.max(24, Math.round((be.maxHp || 180) * (be.isBoss ? 0.045 : 0.22)));
+              damageEnemy(be, bDmg, true, 0, p.x, p.y, null, { isDot: false });
+            }
+          }
+          n.age = n.dur;
+        } else if (!n.erupted && n.age >= n.dur - 0.15) {
+          n.erupted = true;
+          spawnParticles(n.x, n.y, 0xef4444, 18, 4.2, 0.4);
+          if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r + 0.8) {
+            hurtPlayer(Math.max(12, Math.round((p.maxHp || 180) * 0.08)));
+            addFloatText(p.x, p.y - 0.35, 'BLACK-ARC SURGE!', '#ef4444', false);
           }
         }
       }
@@ -53779,7 +54340,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.6.0 — Act I Zone &amp; Boss Depth Overhaul</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.6.1 — Act II Zone &amp; Boss Depth Overhaul</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Distinct Act II Narrative Tile Sets (Zones 6–10)</strong>: Rebuilt all 5 Iron Underground PBR tile sets—ballast &amp; steel-rail Freight Tunnels, frost-rimed cyan Coolant Works, forged anvil-steel &amp; hazard-striped Stamping Mill, copper-busbar indigo Reactor Conduit, and obsidian-crimson Directorate Black-Arc Core.</li>' +
+          '<li><strong>Signature Underground Mechanics (Zones 6–10)</strong>: Added scalding Rail-Line Steam Surges &amp; Rail Flares (Freight Tunnels), freezing Cryo-Sump Geysers &amp; Liquid Nitrogen Spills (Coolant Works), 1,000-ton Hydraulic Die-Press Slams that crush baited bosses (Stamping Mill), +40% haste Chain Overvolt Pads (Reactor Conduit), and Core Siphon Conduit Nodes with HP recovery &amp; feedback pulses (Black-Arc Core).</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.6.0 — Act I Zone &amp; Boss Depth Overhaul</span><span class="badge">ACT I</span></h4>' +
         '<ul>' +
           '<li><strong>Distinct Act I Narrative Tile Sets</strong>: Rebuilt all 5 Act I PBR tile sets so every zone looks unmistakably unique—warm clay/rust Salvage Yard, ember-veined black basalt Foundry Floor, glowing cyan-grid Dyno Vault, neon-splattered ceramic white Paint Booth, and red/white curbed night-asphalt Proving Grounds.</li>' +
           '<li><strong>Signature Zone Mechanics (Zones 1–5)</strong>: Added volatile shrapnel oil drums (Salvage Yard), telegraphed Molten Slag Vents (Foundry Floor), +35% speed/haste Overcharge Pads (Dyno Vault), corrosive Emerald Acid Pools on drum breaks (Paint Booth), and +45% Turbo Slipstream Boost Pads (Proving Grounds).</li>' +
