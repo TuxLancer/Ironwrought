@@ -6275,6 +6275,79 @@ button.skill-node.maxed:disabled {
   background: rgba(245, 158, 11, 0.28);
 }
 
+
+/* === IRONWROUGHT v4.5.0 BLUETOOTH CONTROLLER (XBOX LAYOUT) === */
+body.gamepad-active #joy-zone,
+body.gamepad-active .action-cluster {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease;
+}
+.gp-focus {
+  outline: 2.5px solid #f59e0b !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28), 0 0 18px rgba(245, 158, 11, 0.45) !important;
+}
+.controls-card-controller {
+  grid-column: 1 / -1;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  background: linear-gradient(180deg, rgba(20, 27, 38, 0.94), rgba(12, 17, 25, 0.96)) !important;
+}
+.gp-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.gp-card-header h4 {
+  margin: 0 !important;
+}
+.gp-status-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.78);
+  color: #94a3b8;
+}
+.gp-status-pill.connected {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(20, 83, 45, 0.42);
+  color: #86efac;
+}
+.gp-bindings-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+@media (max-width: 640px) {
+  .gp-bindings-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.gp-dad-credit {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  background: rgba(245, 158, 11, 0.11);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gp-dad-credit strong {
+  color: #fbbf24;
+  letter-spacing: 0.03em;
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0e13">
@@ -6299,9 +6372,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.4.2</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.0</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.4.2</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.0</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -45656,6 +45729,7 @@ button.skill-node.maxed:disabled {
     floatTexts: [],
     keys: {},
     joy: { active: false, id: null, dx: 0, dy: 0 },
+    gamepad: { active: false, connected: false, name: '', lx: 0, ly: 0, rx: 0, ry: 0, attackHeld: false },
     attackHeld: false,
     camera: { x: 0, y: 0, shake: 0, kickX: 0, kickY: 0 },
     time: 0,
@@ -47625,6 +47699,9 @@ button.skill-node.maxed:disabled {
 
   function addScreenShake(amount, kickX, kickY) {
     state.camera.shake = Math.min(0.85, Math.max(state.camera.shake, amount));
+    if (amount >= 0.22 && window.IronBayGamepad && typeof window.IronBayGamepad.rumble === 'function') {
+      window.IronBayGamepad.rumble(Math.round(90 + amount * 180), Math.min(0.85, amount), Math.min(0.6, amount * 0.7));
+    }
     if (kickX || kickY) {
       state.camera.kickX = Math.max(-0.55, Math.min(0.55, (state.camera.kickX || 0) + (kickX || 0)));
       state.camera.kickY = Math.max(-0.55, Math.min(0.55, (state.camera.kickY || 0) + (kickY || 0)));
@@ -49090,6 +49167,15 @@ button.skill-node.maxed:disabled {
     if (state.keys['KeyA'] || state.keys['ArrowLeft']) screenX -= 1;
     if (state.keys['KeyD'] || state.keys['ArrowRight']) screenX += 1;
     if (state.joy.active) { screenX = state.joy.dx; screenY = state.joy.dy; }
+    else if (state.gamepad && state.gamepad.active && (Math.abs(state.gamepad.lx) > 0.01 || Math.abs(state.gamepad.ly) > 0.01)) {
+      screenX = state.gamepad.lx;
+      screenY = state.gamepad.ly;
+    }
+    if (state.gamepad && state.gamepad.active && (Math.abs(state.gamepad.rx) > 0.01 || Math.abs(state.gamepad.ry) > 0.01) && p && p.stunTimer <= 0) {
+      var aimX = (state.gamepad.ry + state.gamepad.rx) * 0.7071;
+      var aimY = (state.gamepad.ry - state.gamepad.rx) * 0.7071;
+      if (Math.hypot(aimX, aimY) > 0.1) p.facing = Math.atan2(aimY, aimX);
+    }
 
     var inputLen = Math.hypot(screenX, screenY);
     var ix = 0, iy = 0;
@@ -49232,7 +49318,7 @@ button.skill-node.maxed:disabled {
         performPrimaryAttack();
       }
     }
-    if ((state.attackHeld || state.keys['Space']) && p.attackPhase === 'idle' && p.attackCd <= 0 && p.dashTimer <= 0 && p.stunTimer <= 0) {
+    if ((state.attackHeld || state.keys['Space'] || (state.gamepad && state.gamepad.attackHeld)) && p.attackPhase === 'idle' && p.attackCd <= 0 && p.dashTimer <= 0 && p.stunTimer <= 0) {
       performPrimaryAttack();
     }
 
@@ -52562,6 +52648,36 @@ button.skill-node.maxed:disabled {
         '<div class="ctrl-row"><span>Quest Reminder</span><span class="ctrl-key">Tap Quest Pill</span></div>' +
         '<div class="ctrl-row"><span>Inventory &amp; Zones</span><span class="ctrl-key">Top-Right HUD</span></div>' +
       '</div>' +
+      '<div class="controls-card controls-card-controller">' +
+        '<div class="gp-card-header">' +
+          '<h4>🎮 Bluetooth Controller (Xbox Layout)</h4>' +
+          '<span class="gp-status-pill' + (state.gamepad && state.gamepad.connected ? ' connected' : '') + '">' +
+            (state.gamepad && state.gamepad.connected ? ('● Connected: ' + String(state.gamepad.name || 'Xbox Controller').replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];})) : '○ Pair Bluetooth &amp; Press Any Button') +
+          '</span>' +
+        '</div>' +
+        '<div class="gp-bindings-cols">' +
+          '<div>' +
+            '<div class="ctrl-row"><span>Move Mechanic</span><span class="ctrl-key">LS (Left Stick)</span></div>' +
+            '<div class="ctrl-row"><span>Manual Aim / Facing</span><span class="ctrl-key">RS (Right Stick)</span></div>' +
+            '<div class="ctrl-row"><span>Primary Attack (Hold)</span><span class="ctrl-key">A / RT</span></div>' +
+            '<div class="ctrl-row"><span>Weapon Skill</span><span class="ctrl-key">X / LT</span></div>' +
+            '<div class="ctrl-row"><span>Evade Dash / Back / Skip</span><span class="ctrl-key">B</span></div>' +
+            '<div class="ctrl-row"><span>Drink Repair Flask</span><span class="ctrl-key">Y / D-Pad ↓</span></div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="ctrl-row"><span>Swap Equipped Weapons</span><span class="ctrl-key">LB / RB</span></div>' +
+            '<div class="ctrl-row"><span>Interact / Confirm / Next</span><span class="ctrl-key">A / D-Pad ↑</span></div>' +
+            '<div class="ctrl-row"><span>Inventory &amp; Gear</span><span class="ctrl-key">View (⧉) / D-Pad ←</span></div>' +
+            '<div class="ctrl-row"><span>Zone Dispatch Map</span><span class="ctrl-key">D-Pad →</span></div>' +
+            '<div class="ctrl-row"><span>Pause Menu</span><span class="ctrl-key">Menu (☰)</span></div>' +
+            '<div class="ctrl-row"><span>Menu &amp; Modal Focus</span><span class="ctrl-key">D-Pad / LS + A</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="gp-dad-credit">' +
+          '<span>💡 Bluetooth Controller Support — Idea credited to <strong>Dad</strong></span>' +
+          '<span>Touch HUD auto-hides while using controller</span>' +
+        '</div>' +
+      '</div>' +
     '</div>';
   }
 
@@ -52670,7 +52786,15 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.4.2 — Studio Jukebox &amp; Voice Casting Update</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.0 — Bluetooth Controller Support (Xbox Layout)</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Full Bluetooth Controller Support</strong>: Native HTML5 Gamepad API support with Xbox default button prompts (LS move, RS aim, A/RT attack, X/LT skill, B dash/back/skip, Y flask, LB/RB weapon swap, D-Pad shortcuts &amp; menu focus, Menu pause, View bag). Idea credited to Dad!</li>' +
+          '<li><strong>Smart Mobile Auto-Hide &amp; Haptic Rumble</strong>: On-screen touch controls automatically fade out while playing with a controller and return the instant you tap the screen, plus dual-rumble feedback on heavy hits and boss slams.</li>' +
+          '<li><strong>Updated Controls Modal</strong>: Added a live-status Xbox Controller layout card and credit to Dad inside the Controls menu.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.4.2 — Studio Jukebox &amp; Voice Casting Update</span><span class="badge">AUDIO</span></h4>' +
         '<ul>' +
           '<li><strong>4-Track Studio Main Menu Music Player</strong>: Trimmed the Main Menu soundtrack cycler from 22 legacy synth tracks down to the 4 studio MP3 tracks (Garage Hub — Iron Bay Blues, Combat — Redline Riff, Boss Fight — Heavy Metal Forge, Act III Finale — Spire Storm) with smooth 450ms crossfades.</li>' +
           '<li><strong>Chief Hank &amp; Mechanic Hero Voice Re-Cast Ready</strong>: Built a dedicated male-voice re-exporter for Chief Hank (45 lines) and Mechanic Hero (1 line) with natural non-robotic delivery.</li>' +
@@ -54303,7 +54427,309 @@ button.skill-node.maxed:disabled {
     window.addEventListener('keyup', function (e) { state.keys[e.code] = false; });
   }
 
+
+  // =========================================================================
+  // BLUETOOTH CONTROLLER / HTML5 GAMEPAD API (v4.5.0 — XBOX DEFAULT PROMPTS)
+  // =========================================================================
+  var gpPrevBtns = [];
+  var gpNavLastMs = 0;
+  var gpFocusedEl = null;
+
+  function gpClearFocus() {
+    if (gpFocusedEl) {
+      gpFocusedEl.classList.remove('gp-focus');
+      gpFocusedEl = null;
+    }
+  }
+
+  function gpGetFocusableList() {
+    var root = null;
+    if (state.modalOpen && dom.modalOverlay && dom.modalOverlay.classList.contains('open')) {
+      root = dom.modalBox || dom.modalOverlay;
+    } else if (state.mode === 'menu' && dom.mainMenu) {
+      root = dom.mainMenu;
+    }
+    if (!root) return [];
+    var nodes = root.querySelectorAll('button:not(:disabled), .menu-btn, .save-slot-btn, .zone-card, .act-card, .chron-card, .item-card');
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.offsetParent === null) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.width > 4 && rect.height > 4) out.push(el);
+    }
+    return out;
+  }
+
+  function gpMoveFocus(delta) {
+    var list = gpGetFocusableList();
+    if (!list.length) { gpClearFocus(); return; }
+    var idx = gpFocusedEl ? list.indexOf(gpFocusedEl) : -1;
+    var nextIdx = (idx === -1) ? (delta > 0 ? 0 : list.length - 1) : (idx + delta + list.length) % list.length;
+    gpClearFocus();
+    gpFocusedEl = list[nextIdx];
+    gpFocusedEl.classList.add('gp-focus');
+    try { gpFocusedEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    if (Audio && Audio.playSfx) Audio.playSfx('ui');
+  }
+
+  function gpActivateFocus() {
+    var list = gpGetFocusableList();
+    if (!list.length) return false;
+    if (!gpFocusedEl || list.indexOf(gpFocusedEl) === -1) {
+      gpFocusedEl = list[0];
+      gpFocusedEl.classList.add('gp-focus');
+    }
+    gpFocusedEl.click();
+    return true;
+  }
+
+  function gpCycleModalTab(dir) {
+    if (!state.modalOpen) return false;
+    var tabOrder = ['pause', 'controls', 'chronicle'];
+    var cur = tabOrder.indexOf(state.modalOpen);
+    if (cur === -1) return false;
+    var nextTab = tabOrder[(cur + dir + tabOrder.length) % tabOrder.length];
+    if (Audio && Audio.playSfx) Audio.playSfx('ui');
+    openModal(nextTab);
+    gpClearFocus();
+    return true;
+  }
+
+  function gpGetActivePad() {
+    if (!navigator || typeof navigator.getGamepads !== 'function') return null;
+    var pads = navigator.getGamepads();
+    if (!pads) return null;
+    for (var i = 0; i < pads.length; i++) {
+      if (pads[i] && pads[i].connected) return pads[i];
+    }
+    return null;
+  }
+
+  function gpApplyDeadzone(x, y, dz) {
+    var mag = Math.hypot(x || 0, y || 0);
+    if (mag < dz) return { x: 0, y: 0 };
+    var scaled = Math.min(1, (mag - dz) / (1 - dz));
+    return { x: (x / mag) * scaled, y: (y / mag) * scaled };
+  }
+
+  function gpBtnDown(pad, idx) {
+    var b = pad.buttons && pad.buttons[idx];
+    if (!b) return false;
+    return !!(b.pressed || (typeof b.value === 'number' && b.value > 0.45));
+  }
+
+  function gpRumble(durationMs, strong, weak) {
+    try {
+      if (!state.gamepad || !state.gamepad.active) return;
+      var pad = gpGetActivePad();
+      if (pad && pad.vibrationActuator && typeof pad.vibrationActuator.playEffect === 'function') {
+        pad.vibrationActuator.playEffect('dual-rumble', {
+          startDelay: 0,
+          duration: Math.max(40, Math.min(400, durationMs || 120)),
+          weakMagnitude: Math.max(0, Math.min(1, weak || 0.3)),
+          strongMagnitude: Math.max(0, Math.min(1, strong || 0.5))
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function pollGamepad() {
+    var pad = gpGetActivePad();
+    if (!pad) {
+      if (state.gamepad.connected) {
+        state.gamepad.connected = false;
+        state.gamepad.active = false;
+        state.gamepad.name = '';
+        state.gamepad.lx = 0; state.gamepad.ly = 0;
+        state.gamepad.rx = 0; state.gamepad.ry = 0;
+        state.gamepad.attackHeld = false;
+        document.body.classList.remove('gamepad-active');
+        gpClearFocus();
+      }
+      return;
+    }
+
+    if (!state.gamepad.connected) {
+      state.gamepad.connected = true;
+      state.gamepad.name = pad.id || 'Xbox Wireless Controller';
+    }
+
+    var ls = gpApplyDeadzone(pad.axes[0], pad.axes[1], 0.18);
+    var rs = gpApplyDeadzone(pad.axes[2], pad.axes[3], 0.26);
+    state.gamepad.lx = ls.x;
+    state.gamepad.ly = ls.y;
+    state.gamepad.rx = rs.x;
+    state.gamepad.ry = rs.y;
+
+    var curBtns = [];
+    var anyPressed = (ls.x !== 0 || ls.y !== 0 || rs.x !== 0 || rs.y !== 0);
+    var btnCount = pad.buttons ? pad.buttons.length : 0;
+    for (var bi = 0; bi < btnCount; bi++) {
+      var down = gpBtnDown(pad, bi);
+      curBtns[bi] = down;
+      if (down) anyPressed = true;
+    }
+
+    function justPressed(idx) {
+      return !!curBtns[idx] && !gpPrevBtns[idx];
+    }
+
+    if (anyPressed) {
+      if (!state.gamepad.active) {
+        state.gamepad.active = true;
+        document.body.classList.add('gamepad-active');
+        if (Audio && typeof Audio.unlock === 'function') Audio.unlock();
+      }
+    }
+
+    var nowMs = getNowMs();
+
+    // 1. Cutscene overlay controls: A = Advance, B / Menu = Skip (stops VO & SFX)
+    if (state.storyOpen) {
+      state.gamepad.attackHeld = false;
+      if (justPressed(0) || justPressed(7)) {
+        advanceStorySlide();
+      } else if (justPressed(1) || justPressed(9)) {
+        if (Audio && Audio.playSfx) Audio.playSfx('ui');
+        closeStoryOverlay();
+      }
+      gpPrevBtns = curBtns;
+      return;
+    }
+
+    // 2. Main Menu & Modals: D-Pad / LS navigate, A confirms, B closes, LB/RB switch tabs
+    if (state.mode === 'menu' || state.modalOpen) {
+      state.gamepad.attackHeld = false;
+      var navDir = 0;
+      if (curBtns[12] || curBtns[14] || ls.y < -0.55 || ls.x < -0.65) navDir = -1;
+      else if (curBtns[13] || curBtns[15] || ls.y > 0.55 || ls.x > 0.65) navDir = 1;
+      if (navDir !== 0 && (nowMs - gpNavLastMs) > 185) {
+        gpNavLastMs = nowMs;
+        gpMoveFocus(navDir);
+      }
+      if (justPressed(0)) {
+        gpActivateFocus();
+      } else if (justPressed(1) && state.modalOpen) {
+        if (Audio && Audio.playSfx) Audio.playSfx('ui');
+        closeModal();
+        gpClearFocus();
+      } else if (justPressed(9) && state.modalOpen) {
+        if (Audio && Audio.playSfx) Audio.playSfx('ui');
+        closeModal();
+        gpClearFocus();
+      } else if (justPressed(8) && state.modalOpen === 'bag') {
+        closeModal();
+        gpClearFocus();
+      } else if (justPressed(4)) {
+        gpCycleModalTab(-1);
+      } else if (justPressed(5)) {
+        gpCycleModalTab(1);
+      }
+      gpPrevBtns = curBtns;
+      return;
+    }
+
+    gpClearFocus();
+
+    // 3. Active Gameplay (Garage Hub & Combat Zones)
+    // Start / Menu (9) -> Pause Menu
+    if (justPressed(9)) {
+      if (Audio && Audio.playSfx) Audio.playSfx('ui');
+      openModal('pause');
+      gpPrevBtns = curBtns;
+      return;
+    }
+    // View / Back (8) or D-Pad Left (14) -> Inventory & Gear
+    if (justPressed(8) || justPressed(14)) {
+      openModal('bag');
+      gpPrevBtns = curBtns;
+      return;
+    }
+    // D-Pad Right (15) -> Zone Dispatch Map
+    if (justPressed(15)) {
+      openModal('zones');
+      gpPrevBtns = curBtns;
+      return;
+    }
+    // D-Pad Up (12) -> Interact
+    if (justPressed(12)) {
+      triggerInteract();
+    }
+    // A (0) or RT (7) -> Interact in Garage near station, otherwise Primary Attack (holdable)
+    var atkDown = !!curBtns[0] || !!curBtns[7];
+    if (justPressed(0) && (state.mode === 'garage' || state.nearbyStation)) {
+      var didInteract = triggerInteract();
+      if (!didInteract && state.mode !== 'garage') {
+        performPrimaryAttack();
+      }
+    } else if ((justPressed(0) || justPressed(7)) && state.mode !== 'garage') {
+      performPrimaryAttack();
+    }
+    state.gamepad.attackHeld = (state.mode !== 'garage') && atkDown;
+
+    // B (1) -> Evade Dash
+    if (justPressed(1)) {
+      performDash();
+      gpRumble(75, 0.25, 0.4);
+    }
+    // X (2) or LT (6) -> Weapon Skill
+    if (justPressed(2) || justPressed(6)) {
+      performSpecialSkill();
+    }
+    // Y (3) or D-Pad Down (13) -> Repair Flask
+    if (justPressed(3) || justPressed(13)) {
+      useHealthFlask();
+    }
+    // LB (4) or RB (5) -> Swap Equipped Weapons
+    if (justPressed(4) || justPressed(5)) {
+      swapWeapon();
+    }
+
+    gpPrevBtns = curBtns;
+  }
+
+  window.addEventListener('gamepadconnected', function (e) {
+    var gp = e && e.gamepad;
+    var name = (gp && gp.id) ? gp.id.replace(/\s*\([^)]*\)/g, '').trim() : 'Xbox Controller';
+    state.gamepad.connected = true;
+    state.gamepad.name = name || 'Xbox Controller';
+    showToast('🎮 Controller connected: ' + state.gamepad.name + ' (Xbox Layout)', '#22c55e');
+    if (state.modalOpen === 'controls') renderActiveModal();
+  });
+
+  window.addEventListener('gamepaddisconnected', function () {
+    state.gamepad.connected = false;
+    state.gamepad.active = false;
+    state.gamepad.name = '';
+    state.gamepad.lx = 0; state.gamepad.ly = 0;
+    state.gamepad.rx = 0; state.gamepad.ry = 0;
+    state.gamepad.attackHeld = false;
+    document.body.classList.remove('gamepad-active');
+    gpClearFocus();
+    showToast('🎮 Controller disconnected — Touch & Keyboard active', '#f59e0b');
+    if (state.modalOpen === 'controls') renderActiveModal();
+  });
+
+  // Restore touch controls instantly if user taps the screen
+  window.addEventListener('touchstart', function () {
+    if (state.gamepad && state.gamepad.active) {
+      state.gamepad.active = false;
+      document.body.classList.remove('gamepad-active');
+      gpClearFocus();
+    }
+  }, { passive: true });
+
+  window.IronBayGamepad = {
+    getState: function () { return Object.assign({}, state.gamepad); },
+    poll: pollGamepad,
+    rumble: gpRumble,
+    defaultLayout: 'xbox',
+    credit: 'Dad'
+  };
+
   function loop(ts) {
+    pollGamepad();
     if (!state.lastTs) state.lastTs = ts;
     var dt = Math.max(0, Math.min(0.05, (ts - state.lastTs) / 1000));
     state.lastTs = ts;
