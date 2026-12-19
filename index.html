@@ -6790,7 +6790,7 @@ body.gamepad-active .action-cluster {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.8.0</div>
+    <div id="menu-version" class="menu-version-tag">v4.8.1</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -27399,7 +27399,7 @@ body.gamepad-active .action-cluster {
     dirLight.target.position.set(cx, 0, cz);
     dirLight.castShadow = true;
 
-    var shadowMapSize = isMobile ? 512 : 1024;
+    var shadowMapSize = 1024;
     var frustumExtent = 15.5;
     if (dirLight.shadow) {
       if (dirLight.shadow.mapSize) {
@@ -27407,19 +27407,19 @@ body.gamepad-active .action-cluster {
         dirLight.shadow.mapSize.height = shadowMapSize;
       }
       if (dirLight.shadow.camera) {
-        dirLight.shadow.camera.near = 2;
-        dirLight.shadow.camera.far = 48;
+        dirLight.shadow.camera.near = 6;
+        dirLight.shadow.camera.far = 44;
         dirLight.shadow.camera.left = -frustumExtent;
         dirLight.shadow.camera.right = frustumExtent;
         dirLight.shadow.camera.top = frustumExtent;
         dirLight.shadow.camera.bottom = -frustumExtent;
       }
-      dirLight.shadow.bias = -0.00035;
+      dirLight.shadow.bias = isMobile ? -0.0012 : -0.0006;
       if ('normalBias' in dirLight.shadow) {
-        dirLight.shadow.normalBias = 0.028;
+        dirLight.shadow.normalBias = isMobile ? 0.068 : 0.048;
       }
       if ('radius' in dirLight.shadow) {
-        dirLight.shadow.radius = isMobile ? 2.5 : 3.0;
+        dirLight.shadow.radius = isMobile ? 1.5 : 2.5;
       }
     }
 
@@ -43789,7 +43789,8 @@ body.gamepad-active .action-cluster {
     dirLight.shadow.camera.right = shadowExtent;
     dirLight.shadow.camera.top = shadowExtent;
     dirLight.shadow.camera.bottom = -shadowExtent;
-    dirLight.shadow.bias = -0.0008;
+    dirLight.shadow.bias = -0.0012;
+    if ('normalBias' in dirLight.shadow) dirLight.shadow.normalBias = 0.068;
 
     mapGroup.add(dirLight);
     mapGroup.add(dirLight.target);
