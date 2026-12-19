@@ -6348,6 +6348,57 @@ body.gamepad-active .action-cluster {
   color: #fbbf24;
   letter-spacing: 0.03em;
 }
+
+/* === IRONWROUGHT v4.5.1 CONTROLLER PROMPT SWITCHER === */
+.gp-layout-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+.gp-layout-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+}
+.gp-layout-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gp-layout-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(30, 41, 59, 0.88);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 30px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.gp-layout-btn:hover {
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fef3c7;
+}
+.gp-layout-btn.active {
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.92), rgba(146, 64, 14, 0.96));
+  border-color: #fbbf24;
+  color: #fffbeb;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.32);
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0e13">
@@ -6372,9 +6423,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.0</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.0</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.1</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -45729,7 +45780,7 @@ body.gamepad-active .action-cluster {
     floatTexts: [],
     keys: {},
     joy: { active: false, id: null, dx: 0, dy: 0 },
-    gamepad: { active: false, connected: false, name: '', lx: 0, ly: 0, rx: 0, ry: 0, attackHeld: false },
+    gamepad: { active: false, connected: false, name: '', rawId: '', detectedLayout: 'xbox', layoutPref: 'auto', layout: 'xbox', lx: 0, ly: 0, rx: 0, ry: 0, attackHeld: false },
     attackHeld: false,
     camera: { x: 0, y: 0, shake: 0, kickX: 0, kickY: 0 },
     time: 0,
@@ -52648,36 +52699,56 @@ body.gamepad-active .action-cluster {
         '<div class="ctrl-row"><span>Quest Reminder</span><span class="ctrl-key">Tap Quest Pill</span></div>' +
         '<div class="ctrl-row"><span>Inventory &amp; Zones</span><span class="ctrl-key">Top-Right HUD</span></div>' +
       '</div>' +
-      '<div class="controls-card controls-card-controller">' +
-        '<div class="gp-card-header">' +
-          '<h4>🎮 Bluetooth Controller (Xbox Layout)</h4>' +
-          '<span class="gp-status-pill' + (state.gamepad && state.gamepad.connected ? ' connected' : '') + '">' +
-            (state.gamepad && state.gamepad.connected ? ('● Connected: ' + String(state.gamepad.name || 'Xbox Controller').replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];})) : '○ Pair Bluetooth &amp; Press Any Button') +
-          '</span>' +
-        '</div>' +
-        '<div class="gp-bindings-cols">' +
-          '<div>' +
-            '<div class="ctrl-row"><span>Move Mechanic</span><span class="ctrl-key">LS (Left Stick)</span></div>' +
-            '<div class="ctrl-row"><span>Manual Aim / Facing</span><span class="ctrl-key">RS (Right Stick)</span></div>' +
-            '<div class="ctrl-row"><span>Primary Attack (Hold)</span><span class="ctrl-key">A / RT</span></div>' +
-            '<div class="ctrl-row"><span>Weapon Skill</span><span class="ctrl-key">X / LT</span></div>' +
-            '<div class="ctrl-row"><span>Evade Dash / Back / Skip</span><span class="ctrl-key">B</span></div>' +
-            '<div class="ctrl-row"><span>Drink Repair Flask</span><span class="ctrl-key">Y / D-Pad ↓</span></div>' +
+      (function () {
+        var gpSpec = (window.IronBayGamepad && window.IronBayGamepad.getLayout) ? window.IronBayGamepad.getLayout() : {
+          label: 'Xbox Layout', shortName: 'Xbox', ls: 'LS (Left Stick)', rs: 'RS (Right Stick)',
+          atk: 'A / RT', skill: 'X / LT', dash: 'B', flask: 'Y / D-Pad ↓', swap: 'LB / RB',
+          interact: 'A / D-Pad ↑', inv: 'View (⧉) / D-Pad ←', zones: 'D-Pad →', pause: 'Menu (☰)', menuNav: 'D-Pad / LS + A'
+        };
+        var gpPref = (state.gamepad && state.gamepad.layoutPref) || 'auto';
+        var gpDetShort = (state.gamepad && state.gamepad.detectedLayout && window.IronBayGamepad && window.IronBayGamepad.layouts[state.gamepad.detectedLayout])
+          ? window.IronBayGamepad.layouts[state.gamepad.detectedLayout].shortName : 'Xbox';
+        var safeName = String((state.gamepad && state.gamepad.name) || 'Bluetooth Controller').replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+        return '<div class="controls-card controls-card-controller">' +
+          '<div class="gp-card-header">' +
+            '<h4>🎮 Bluetooth Controller (' + gpSpec.label + ')</h4>' +
+            '<span class="gp-status-pill' + (state.gamepad && state.gamepad.connected ? ' connected' : '') + '">' +
+              (state.gamepad && state.gamepad.connected ? ('● Connected: ' + safeName) : '○ Pair Bluetooth &amp; Press Any Button') +
+            '</span>' +
           '</div>' +
-          '<div>' +
-            '<div class="ctrl-row"><span>Swap Equipped Weapons</span><span class="ctrl-key">LB / RB</span></div>' +
-            '<div class="ctrl-row"><span>Interact / Confirm / Next</span><span class="ctrl-key">A / D-Pad ↑</span></div>' +
-            '<div class="ctrl-row"><span>Inventory &amp; Gear</span><span class="ctrl-key">View (⧉) / D-Pad ←</span></div>' +
-            '<div class="ctrl-row"><span>Zone Dispatch Map</span><span class="ctrl-key">D-Pad →</span></div>' +
-            '<div class="ctrl-row"><span>Pause Menu</span><span class="ctrl-key">Menu (☰)</span></div>' +
-            '<div class="ctrl-row"><span>Menu &amp; Modal Focus</span><span class="ctrl-key">D-Pad / LS + A</span></div>' +
+          '<div class="gp-layout-bar">' +
+            '<span class="gp-layout-label">Prompt Style</span>' +
+            '<div class="gp-layout-pills">' +
+              '<button type="button" class="gp-layout-btn' + (gpPref === 'auto' ? ' active' : '') + '" data-gp-layout="auto" onclick="window.IronBayGamepad && window.IronBayGamepad.setLayoutPref(\'auto\')">Auto (' + gpDetShort + ')</button>' +
+              '<button type="button" class="gp-layout-btn' + (gpPref === 'xbox' ? ' active' : '') + '" data-gp-layout="xbox" onclick="window.IronBayGamepad && window.IronBayGamepad.setLayoutPref(\'xbox\')">Xbox</button>' +
+              '<button type="button" class="gp-layout-btn' + (gpPref === 'ps' ? ' active' : '') + '" data-gp-layout="ps" onclick="window.IronBayGamepad && window.IronBayGamepad.setLayoutPref(\'ps\')">PlayStation</button>' +
+              '<button type="button" class="gp-layout-btn' + (gpPref === 'switch' ? ' active' : '') + '" data-gp-layout="switch" onclick="window.IronBayGamepad && window.IronBayGamepad.setLayoutPref(\'switch\')">Switch</button>' +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        '<div class="gp-dad-credit">' +
-          '<span>💡 Bluetooth Controller Support — Idea credited to <strong>Dad</strong></span>' +
-          '<span>Touch HUD auto-hides while using controller</span>' +
-        '</div>' +
-      '</div>' +
+          '<div class="gp-bindings-cols">' +
+            '<div>' +
+              '<div class="ctrl-row"><span>Move Mechanic</span><span class="ctrl-key">' + gpSpec.ls + '</span></div>' +
+              '<div class="ctrl-row"><span>Manual Aim / Facing</span><span class="ctrl-key">' + gpSpec.rs + '</span></div>' +
+              '<div class="ctrl-row"><span>Primary Attack (Hold)</span><span class="ctrl-key">' + gpSpec.atk + '</span></div>' +
+              '<div class="ctrl-row"><span>Weapon Skill</span><span class="ctrl-key">' + gpSpec.skill + '</span></div>' +
+              '<div class="ctrl-row"><span>Evade Dash / Back / Skip</span><span class="ctrl-key">' + gpSpec.dash + '</span></div>' +
+              '<div class="ctrl-row"><span>Drink Repair Flask</span><span class="ctrl-key">' + gpSpec.flask + '</span></div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="ctrl-row"><span>Swap Equipped Weapons</span><span class="ctrl-key">' + gpSpec.swap + '</span></div>' +
+              '<div class="ctrl-row"><span>Interact / Confirm / Next</span><span class="ctrl-key">' + gpSpec.interact + '</span></div>' +
+              '<div class="ctrl-row"><span>Inventory &amp; Gear</span><span class="ctrl-key">' + gpSpec.inv + '</span></div>' +
+              '<div class="ctrl-row"><span>Zone Dispatch Map</span><span class="ctrl-key">' + gpSpec.zones + '</span></div>' +
+              '<div class="ctrl-row"><span>Pause Menu</span><span class="ctrl-key">' + gpSpec.pause + '</span></div>' +
+              '<div class="ctrl-row"><span>Menu &amp; Modal Focus</span><span class="ctrl-key">' + gpSpec.menuNav + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="gp-dad-credit">' +
+            '<span>💡 Bluetooth Controller Support — Idea credited to <strong>Dad</strong></span>' +
+            '<span>Touch HUD auto-hides while using controller</span>' +
+          '</div>' +
+        '</div>';
+      })() +
     '</div>';
   }
 
@@ -52786,7 +52857,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.0 — Bluetooth Controller Support (Xbox Layout)</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.1 — Controller Auto-Detection &amp; Prompt Switcher</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Automatic Controller Detection</strong>: Detects PlayStation (PS4/PS5 DualShock &amp; DualSense), Nintendo Switch Pro / Joy-Con, and Xbox controllers automatically from Bluetooth IDs and updates button prompts on the fly.</li>' +
+          '<li><strong>Manual Prompt Style Switcher</strong>: Added an <strong>Auto / Xbox / PlayStation / Switch</strong> selector inside the Controls modal (saved to localStorage) so generic Bluetooth controllers or personal preferences can switch button glyphs in one tap.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.0 — Bluetooth Controller Support (Xbox Layout)</span><span class="badge">GAMEPAD</span></h4>' +
         '<ul>' +
           '<li><strong>Full Bluetooth Controller Support</strong>: Native HTML5 Gamepad API support with Xbox default button prompts (LS move, RS aim, A/RT attack, X/LT skill, B dash/back/skip, Y flask, LB/RB weapon swap, D-Pad shortcuts &amp; menu focus, Menu pause, View bag). Idea credited to Dad!</li>' +
           '<li><strong>Smart Mobile Auto-Hide &amp; Haptic Rumble</strong>: On-screen touch controls automatically fade out while playing with a controller and return the instant you tap the screen, plus dual-rumble feedback on heavy hits and boss slams.</li>' +
@@ -54429,8 +54507,116 @@ body.gamepad-active .action-cluster {
 
 
   // =========================================================================
-  // BLUETOOTH CONTROLLER / HTML5 GAMEPAD API (v4.5.0 — XBOX DEFAULT PROMPTS)
+  // BLUETOOTH CONTROLLER / HTML5 GAMEPAD API (v4.5.1 — AUTO / XBOX / PS / SWITCH)
   // =========================================================================
+  var GP_STORAGE_KEY = 'ironwrought_gp_layout';
+  var GP_LAYOUTS = {
+    xbox: {
+      id: 'xbox',
+      shortName: 'Xbox',
+      label: 'Xbox Layout',
+      ls: 'LS (Left Stick)',
+      rs: 'RS (Right Stick)',
+      atk: 'A / RT',
+      skill: 'X / LT',
+      dash: 'B',
+      flask: 'Y / D-Pad ↓',
+      swap: 'LB / RB',
+      interact: 'A / D-Pad ↑',
+      inv: 'View (⧉) / D-Pad ←',
+      zones: 'D-Pad →',
+      pause: 'Menu (☰)',
+      menuNav: 'D-Pad / LS + A'
+    },
+    ps: {
+      id: 'ps',
+      shortName: 'PlayStation',
+      label: 'PlayStation Layout',
+      ls: 'L3 (Left Stick)',
+      rs: 'R3 (Right Stick)',
+      atk: '✕ / R2',
+      skill: '□ / L2',
+      dash: '○',
+      flask: '△ / D-Pad ↓',
+      swap: 'L1 / R1',
+      interact: '✕ / D-Pad ↑',
+      inv: 'Create / D-Pad ←',
+      zones: 'D-Pad →',
+      pause: 'Options (☰)',
+      menuNav: 'D-Pad / LS + ✕'
+    },
+    switch: {
+      id: 'switch',
+      shortName: 'Switch',
+      label: 'Switch Layout',
+      ls: 'L Stick',
+      rs: 'R Stick',
+      atk: 'B / ZR',
+      skill: 'Y / ZL',
+      dash: 'A',
+      flask: 'X / D-Pad ↓',
+      swap: 'L / R',
+      interact: 'B / D-Pad ↑',
+      inv: '− (Minus) / D-Pad ←',
+      zones: 'D-Pad →',
+      pause: '+ (Plus)',
+      menuNav: 'D-Pad / L Stick + B'
+    }
+  };
+
+  function gpDetectFamily(idStr) {
+    var s = String(idStr || '').toLowerCase();
+    // Check Xbox / XInput first so "Xbox Wireless Controller" never matches generic "Wireless Controller"
+    if (/xbox|xinput|045e|360 controller/.test(s)) return 'xbox';
+    if (/dualsense|dualshock|playstation|sony|054c|wireless controller|ps4|ps5/.test(s)) return 'ps';
+    if (/nintendo|pro controller|joy-?con|switch|057e/.test(s)) return 'switch';
+    return 'xbox';
+  }
+
+  function gpCleanName(idStr) {
+    var cleaned = String(idStr || '').replace(/\s*\([^)]*\)/g, '').trim();
+    return cleaned || 'Bluetooth Controller';
+  }
+
+  function gpLoadLayoutPref() {
+    try {
+      var saved = localStorage.getItem(GP_STORAGE_KEY);
+      if (saved === 'auto' || saved === 'xbox' || saved === 'ps' || saved === 'switch') return saved;
+    } catch (e) {}
+    return 'auto';
+  }
+
+  function gpSyncLayout() {
+    if (!state.gamepad) return 'xbox';
+    var pref = state.gamepad.layoutPref || 'auto';
+    var eff = (pref === 'auto') ? (state.gamepad.detectedLayout || 'xbox') : pref;
+    if (!GP_LAYOUTS[eff]) eff = 'xbox';
+    state.gamepad.layout = eff;
+    return eff;
+  }
+
+  function gpGetLayoutSpec() {
+    return GP_LAYOUTS[gpSyncLayout()] || GP_LAYOUTS.xbox;
+  }
+
+  function gpSetLayoutPref(pref, silent) {
+    if (pref !== 'auto' && pref !== 'xbox' && pref !== 'ps' && pref !== 'switch') pref = 'auto';
+    state.gamepad.layoutPref = pref;
+    try { localStorage.setItem(GP_STORAGE_KEY, pref); } catch (e) {}
+    var spec = gpGetLayoutSpec();
+    if (!silent) {
+      var msg = (pref === 'auto')
+        ? ('🎮 Controller prompts: Auto (' + spec.label + ')')
+        : ('🎮 Controller prompts: ' + spec.label);
+      showToast(msg, '#38bdf8');
+    }
+    if (state.modalOpen === 'controls') openModal('controls');
+    return spec;
+  }
+
+  state.gamepad.layoutPref = gpLoadLayoutPref();
+  gpSyncLayout();
+
   var gpPrevBtns = [];
   var gpNavLastMs = 0;
   var gpFocusedEl = null;
@@ -54541,6 +54727,7 @@ body.gamepad-active .action-cluster {
         state.gamepad.connected = false;
         state.gamepad.active = false;
         state.gamepad.name = '';
+        state.gamepad.rawId = '';
         state.gamepad.lx = 0; state.gamepad.ly = 0;
         state.gamepad.rx = 0; state.gamepad.ry = 0;
         state.gamepad.attackHeld = false;
@@ -54550,9 +54737,14 @@ body.gamepad-active .action-cluster {
       return;
     }
 
-    if (!state.gamepad.connected) {
+    var rawId = pad.id || '';
+    if (!state.gamepad.connected || state.gamepad.rawId !== rawId) {
       state.gamepad.connected = true;
-      state.gamepad.name = pad.id || 'Xbox Wireless Controller';
+      state.gamepad.rawId = rawId;
+      state.gamepad.name = gpCleanName(rawId);
+      state.gamepad.detectedLayout = gpDetectFamily(rawId);
+      gpSyncLayout();
+      if (state.modalOpen === 'controls') openModal('controls');
     }
 
     var ls = gpApplyDeadzone(pad.axes[0], pad.axes[1], 0.18);
@@ -54691,24 +54883,28 @@ body.gamepad-active .action-cluster {
 
   window.addEventListener('gamepadconnected', function (e) {
     var gp = e && e.gamepad;
-    var name = (gp && gp.id) ? gp.id.replace(/\s*\([^)]*\)/g, '').trim() : 'Xbox Controller';
+    var rawId = (gp && gp.id) ? gp.id : '';
     state.gamepad.connected = true;
-    state.gamepad.name = name || 'Xbox Controller';
-    showToast('🎮 Controller connected: ' + state.gamepad.name + ' (Xbox Layout)', '#22c55e');
-    if (state.modalOpen === 'controls') renderActiveModal();
+    state.gamepad.rawId = rawId;
+    state.gamepad.name = gpCleanName(rawId);
+    state.gamepad.detectedLayout = gpDetectFamily(rawId);
+    var spec = gpGetLayoutSpec();
+    showToast('🎮 Controller connected: ' + state.gamepad.name + ' (' + spec.label + ')', '#22c55e');
+    if (state.modalOpen === 'controls') openModal('controls');
   });
 
   window.addEventListener('gamepaddisconnected', function () {
     state.gamepad.connected = false;
     state.gamepad.active = false;
     state.gamepad.name = '';
+    state.gamepad.rawId = '';
     state.gamepad.lx = 0; state.gamepad.ly = 0;
     state.gamepad.rx = 0; state.gamepad.ry = 0;
     state.gamepad.attackHeld = false;
     document.body.classList.remove('gamepad-active');
     gpClearFocus();
     showToast('🎮 Controller disconnected — Touch & Keyboard active', '#f59e0b');
-    if (state.modalOpen === 'controls') renderActiveModal();
+    if (state.modalOpen === 'controls') openModal('controls');
   });
 
   // Restore touch controls instantly if user taps the screen
@@ -54724,6 +54920,10 @@ body.gamepad-active .action-cluster {
     getState: function () { return Object.assign({}, state.gamepad); },
     poll: pollGamepad,
     rumble: gpRumble,
+    detectFamily: gpDetectFamily,
+    setLayoutPref: gpSetLayoutPref,
+    getLayout: gpGetLayoutSpec,
+    layouts: GP_LAYOUTS,
     defaultLayout: 'xbox',
     credit: 'Dad'
   };
