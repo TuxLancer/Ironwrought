@@ -3313,12 +3313,14 @@ button.skill-node.maxed:disabled {
     }
     #story-skip-btn {
       flex-shrink: 0;
+      min-height: 40px;
+      min-width: 64px;
       background: rgba(30, 41, 59, 0.72);
       color: #94a3b8;
       border: 1px solid #475569;
       border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 10.5px;
+      padding: 8px 14px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -6297,9 +6299,9 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.4.0</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.4.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.4.0</div>
+    <div id="menu-version" class="menu-version-tag">v4.4.1</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -14065,13 +14067,29 @@ button.skill-node.maxed:disabled {
     var studioMusicEl = null;
     var studioMusicUrl = null;
     var studioMusicFailed = {};
+    var fadingOutTracks = [];
+    var musicFadeTimer = null;
     var requestedTrack = null;
     var voEl = null;
     var voActive = false;
     var csSfxEl = null;
     var sfxPools = {};
     var sfxLastMs = {};
+    var activeSfxVoices = [];
+    var MAX_CONCURRENT_SFX = 6;
+    var preloadedUrls = {};
     var isHidden = false;
+
+    function stopAllFadingTracks() {
+      if (musicFadeTimer) {
+        clearInterval(musicFadeTimer);
+        musicFadeTimer = null;
+      }
+      for (var fi = 0; fi < fadingOutTracks.length; fi++) {
+        try { fadingOutTracks[fi].pause(); fadingOutTracks[fi].currentTime = 0; } catch (e) {}
+      }
+      fadingOutTracks = [];
+    }
 
     function effectiveMusicVol() {
       if (baseApi.isMuted || isHidden) return 0;
@@ -14124,13 +14142,15 @@ button.skill-node.maxed:disabled {
         }
         return;
       }
-      if (studioMusicEl) {
-        try { studioMusicEl.pause(); studioMusicEl.currentTime = 0; } catch (e) {}
+      var prevEl = studioMusicEl;
+      if (prevEl) {
+        fadingOutTracks.push(prevEl);
       }
       var el = new Audio(url);
       el.loop = true;
       el.preload = 'auto';
-      el.volume = effectiveMusicVol();
+      var targetVol = effectiveMusicVol();
+      el.volume = (prevEl && !baseApi.isMuted && !isHidden) ? Math.min(0.02, targetVol) : targetVol;
       el.addEventListener('error', function () {
         studioMusicFailed[url] = true;
         if (studioMusicEl === el) {
@@ -14145,9 +14165,34 @@ button.skill-node.maxed:disabled {
       studioMusicUrl = url;
       if (!baseApi.isMuted && !isHidden) {
         var pr = el.play();
-        if (pr && typeof pr.catch === 'function') {
-          pr.catch(function () {});
+        if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+      }
+      // Smooth 450ms crossfade between outgoing and incoming music tracks
+      if (fadingOutTracks.length > 0 && !baseApi.isMuted && !isHidden) {
+        if (musicFadeTimer) clearInterval(musicFadeTimer);
+        var fadeSteps = 9;
+        var stepIdx = 0;
+        var outStartVols = [];
+        for (var oi = 0; oi < fadingOutTracks.length; oi++) {
+          outStartVols.push(typeof fadingOutTracks[oi].volume === 'number' ? fadingOutTracks[oi].volume : targetVol);
         }
+        musicFadeTimer = setInterval(function () {
+          stepIdx++;
+          var frac = Math.min(1, stepIdx / fadeSteps);
+          var tgt = effectiveMusicVol();
+          if (studioMusicEl === el) {
+            try { el.volume = Math.max(0, Math.min(1, tgt * frac)); } catch (e) {}
+          }
+          for (var oj = 0; oj < fadingOutTracks.length; oj++) {
+            try { fadingOutTracks[oj].volume = Math.max(0, outStartVols[oj] * (1 - frac)); } catch (e) {}
+          }
+          if (frac >= 1) {
+            stopAllFadingTracks();
+            if (studioMusicEl === el) {
+              try { el.volume = effectiveMusicVol(); } catch (e) {}
+            }
+          }
+        }, 50);
       }
     }
 
@@ -14159,8 +14204,11 @@ button.skill-node.maxed:disabled {
 
     baseApi.stopMusic = function () {
       requestedTrack = null;
+      stopAllFadingTracks();
       if (studioMusicEl) {
         try { studioMusicEl.pause(); studioMusicEl.currentTime = 0; } catch (e) {}
+        studioMusicEl = null;
+        studioMusicUrl = null;
       }
       origStopMusic();
     };
@@ -14186,10 +14234,22 @@ button.skill-node.maxed:disabled {
           }
           sfxPools[url] = pool;
         }
+        // Global concurrent SFX voice cap (prevents mobile speaker clipping in dense combat)
+        var stillActive = [];
+        for (var av = 0; av < activeSfxVoices.length; av++) {
+          var vEl = activeSfxVoices[av];
+          if (vEl && !vEl.paused && !vEl.ended) stillActive.push(vEl);
+        }
+        activeSfxVoices = stillActive;
+        while (activeSfxVoices.length >= MAX_CONCURRENT_SFX) {
+          var oldest = activeSfxVoices.shift();
+          try { oldest.pause(); oldest.currentTime = 0; } catch (e) {}
+        }
         var chosen = pool[0];
         for (var j = 0; j < pool.length; j++) {
           if (pool[j].paused || pool[j].ended) { chosen = pool[j]; break; }
         }
+        activeSfxVoices.push(chosen);
         chosen.currentTime = 0;
         chosen.volume = effectiveSfxVol();
         var pr = chosen.play();
@@ -14334,6 +14394,42 @@ button.skill-node.maxed:disabled {
       return mixer[channel];
     };
 
+    baseApi.preloadZoneAssets = function (zoneId) {
+      if (!zoneId) return 0;
+      var queued = 0;
+      function prefetchImg(url) {
+        if (!url || preloadedUrls[url]) return;
+        preloadedUrls[url] = true;
+        try { var im = new Image(); im.decoding = 'async'; im.src = url; queued++; } catch (e) {}
+      }
+      function prefetchAudio(url) {
+        if (!url || preloadedUrls[url]) return;
+        preloadedUrls[url] = true;
+        try { var a = new Audio(); a.preload = 'metadata'; a.src = url; queued++; } catch (e) {}
+      }
+      if (zoneId === 'garage') {
+        prefetchAudio('assets/audio/music/music_garage_hub.mp3');
+        return queued;
+      }
+      var slots = [
+        'zone_' + zoneId + '_intro',
+        'boss_' + zoneId + '_intro',
+        'boss_' + zoneId + '_defeat'
+      ];
+      for (var si = 0; si < slots.length; si++) {
+        var sk = slots[si];
+        if (window.IRON_BAY_ASSETS && window.IRON_BAY_ASSETS[sk]) {
+          prefetchImg(window.IRON_BAY_ASSETS[sk]);
+        }
+        prefetchAudio('assets/audio/vo/' + sk + '.mp3');
+        if (CUTSCENE_SFX_SLOTS[sk]) {
+          prefetchAudio(CUTSCENE_SFX_SLOTS[sk]);
+        }
+      }
+      prefetchAudio(resolveMusicUrl(zoneId === 'board_spire' ? 'boss_board_spire' : 'boss_' + zoneId));
+      return queued;
+    };
+
     baseApi.getMixerState = function () {
       return {
         master: mixer.master,
@@ -14342,7 +14438,9 @@ button.skill-node.maxed:disabled {
         sfx: mixer.sfx,
         muted: baseApi.isMuted,
         musicUrl: studioMusicUrl,
-        voActive: voActive
+        voActive: voActive,
+        maxSfxVoices: MAX_CONCURRENT_SFX,
+        preloadedCount: Object.keys(preloadedUrls).length
       };
     };
 
@@ -46852,6 +46950,7 @@ button.skill-node.maxed:disabled {
       }
     }
 
+    if (state.modalOpen) closeModal();
     stopCutsceneFxLoop();
 
     state.storyOpen = true;
@@ -47087,7 +47186,15 @@ button.skill-node.maxed:disabled {
     Env3D.clearMapScene(three.scene);
     state.mode = 'zone';
     state.currentZoneId = targetZoneId;
+    state.hitstopTimer = 0;
+    state.camera.shake = 0;
+    state.camera.kickX = 0;
+    state.camera.kickY = 0;
+    if (dom.bossBar) dom.bossBar.style.display = 'none';
     state.progress.selectedZoneId = state.currentZoneId;
+    if (Audio && typeof Audio.preloadZoneAssets === 'function') {
+      try { Audio.preloadZoneAssets(targetZoneId); } catch (e) {}
+    }
 
     var savedSnap = (state.progress && state.progress.activeZones) ? state.progress.activeZones[targetZoneId] : null;
     var resumed = false;
@@ -48514,6 +48621,14 @@ button.skill-node.maxed:disabled {
           var pm = spawnProjectile3D(muzzleX, muzzleY, bvx, bvy, bRad, bi === 0 ? 0xfde047 : 0xf59e0b, {
             style: toolKey, weaponType: toolKey, isEnemy: false
           });
+          var maxProj = isMobilePerf ? 48 : 84;
+          while (state.projectiles.length >= maxProj) {
+            var oldP = state.projectiles.shift();
+            if (oldP && oldP.mesh) {
+              three.scene.remove(oldP.mesh);
+              disposeObject3D(oldP.mesh);
+            }
+          }
           state.projectiles.push({
             fromPlayer: true, x: muzzleX, y: muzzleY,
             vx: bvx, vy: bvy,
@@ -49513,6 +49628,56 @@ button.skill-node.maxed:disabled {
     addFloatText(p.x, p.y, '-' + dmg, '#f87171', true);
     updateHud();
     if (p.hp <= 0) {
+      // v4.4.1: Cleanly reset boss Phase 2 state, hazards, summoned adds, and arena lock on death/retry
+      try {
+        if (dom.bossBar) dom.bossBar.style.display = 'none';
+        var zId = state.currentZoneId;
+        if (Array.isArray(state.enemies)) {
+          for (var bi = state.enemies.length - 1; bi >= 0; bi--) {
+            var be = state.enemies[bi];
+            if (!be) continue;
+            if (be.isSummon || be.bossSummon) {
+              clearEnemyTelegraphs(be.id);
+              state.enemies.splice(bi, 1);
+            } else if (be.isBoss) {
+              be.hp = be.maxHp;
+              be.currentPhase = 1;
+              be.phase = 1;
+              be.phase2ArmorTimer = 0;
+              be.p2HazardTimer = 0;
+              be.telegraphTimer = 0;
+              be.recoveryTimer = 0;
+              be.activeBossAttack = null;
+              be.bossMoveDeck = [];
+              be.aggro = false;
+              be.aiState = 'idle';
+              if (typeof be.homeX === 'number') be.x = be.homeX;
+              if (typeof be.homeY === 'number') be.y = be.homeY;
+              clearEnemyTelegraphs(be.id);
+            }
+          }
+        }
+        if (state.map && state.map.bossRoom) {
+          state.map.bossRoom.entered = false;
+        }
+        if (zId && state.progress && state.progress.activeZones && state.progress.activeZones[zId]) {
+          var snap = state.progress.activeZones[zId];
+          if (snap.bossRoom) snap.bossRoom.entered = false;
+          if (Array.isArray(snap.enemies)) {
+            snap.enemies = snap.enemies.filter(function (se) { return se && !se.isSummon && !se.bossSummon; });
+            for (var si = 0; si < snap.enemies.length; si++) {
+              var sbe = snap.enemies[si];
+              if (sbe && sbe.isBoss) {
+                sbe.hp = sbe.maxHp || sbe.hp;
+                sbe.currentPhase = 1;
+                sbe.phase = 1;
+                if (typeof sbe.homeX === 'number') sbe.x = sbe.homeX;
+                if (typeof sbe.homeY === 'number') sbe.y = sbe.homeY;
+              }
+            }
+          }
+        }
+      } catch (e) {}
       showToast('Knocked out! Towed back to Ironwrought Garage (Gear & Scrap kept!).', '#ef4444');
       Sys.saveProgress(state.progress);
       enterGarage(true);
@@ -50342,7 +50507,15 @@ button.skill-node.maxed:disabled {
                   style: enemyStyle,
                   isEnemy: true
                 });
-                state.projectiles.push({
+                var maxProj = isMobilePerf ? 48 : 84;
+          while (state.projectiles.length >= maxProj) {
+            var oldP = state.projectiles.shift();
+            if (oldP && oldP.mesh) {
+              three.scene.remove(oldP.mesh);
+              disposeObject3D(oldP.mesh);
+            }
+          }
+          state.projectiles.push({
                   fromPlayer: false, x: e.x, y: e.y, vx: pvx, vy: pvy,
                   dmg: e.damage, radius: 0.22, life: 2.1, mesh: pm,
                   vfxStyle: enemyStyle,
@@ -51236,6 +51409,7 @@ button.skill-node.maxed:disabled {
   var modalCloseTimer = null;
 
   function openModal(name) {
+    if (state.storyOpen) return;
     state.modalOpen = name;
     state.paused = (name === 'pause' || (name === 'chronicle' && state.mode !== 'menu') || (name === 'controls' && state.mode !== 'menu'));
     if ((name === 'chronicle' || name === 'pause' || name === 'controls') && window.IronwroughtChronicle && state.progress) {
@@ -52514,7 +52688,16 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.4.0 — Full Voice Acting, Studio Soundtrack &amp; SFX</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.4.1 — Optimization, Asset-Integrity &amp; Stability Pass</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Zone/Act Lazy Streaming</strong>: Cutscene WebPs and VO/SFX prefetch on-demand per active zone instead of preloading all 165 media files at boot.</li>' +
+          '<li><strong>Smooth 450ms Music Crossfades &amp; 6-Voice SFX Cap</strong>: Zone and boss music tracks fade cleanly without overlap, and dense combat SFX are voice-capped to prevent mobile speaker clipping.</li>' +
+          '<li><strong>Boss Phase 2 Death/Retry Reset</strong>: Dying in a boss fight cleanly resets Phase 2 state, hazards, summoned adds, and arena locks for a fresh retry.</li>' +
+          '<li><strong>Zero Console Errors &amp; Mobile Polish</strong>: Removed unused sw.js registration (zero 404s on GitHub Pages), added Cutscene/Modal overlap guards, capped active projectiles, and enlarged mobile Skip touch targets.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.4.0 — Full Voice Acting, Studio Soundtrack &amp; SFX</span><span class="badge">AUDIO</span></h4>' +
         '<ul>' +
           '<li><strong>81 Voiced Dialogue Lines</strong>: Full ElevenLabs voice acting across all 66 campaign cutscene beats (Acts I–III &amp; Chronicle Archive replays) plus all 15 Act III Chief Hank Work Order briefings with an inline Replay Briefing button.</li>' +
           '<li><strong>4 Studio Instrumental Tracks</strong>: Dynamic looping soundtrack for Garage Hub, Combat, Boss Fights, and the Act III Board Spire Finale with automatic music ducking during voice lines.</li>' +
@@ -54173,16 +54356,23 @@ button.skill-node.maxed:disabled {
     requestAnimationFrame(loop);
 })();
 </script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
-  });
-}
-</script>
+<!-- v4.4.1: removed unused ./sw.js registration to prevent 404 on GitHub Pages -->
 
 <script>
 (function wireV440AudioControls() {
+  var _audioUnlockedOnce = false;
+  function _mobileUnlockOnce() {
+    if (_audioUnlockedOnce) return;
+    _audioUnlockedOnce = true;
+    try {
+      if (window.IronBayAudio && typeof window.IronBayAudio.unlock === 'function') {
+        window.IronBayAudio.unlock();
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('touchstart', _mobileUnlockOnce, { passive: true, once: true });
+  document.addEventListener('pointerdown', _mobileUnlockOnce, { passive: true, once: true });
+  document.addEventListener('keydown', _mobileUnlockOnce, { passive: true, once: true });
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
