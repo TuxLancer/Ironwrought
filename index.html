@@ -6399,6 +6399,92 @@ body.gamepad-active .action-cluster {
   color: #fffbeb;
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.32);
 }
+
+/* === IRONWROUGHT v4.5.2 LOW-HEALTH WARNING VIGNETTE & SMART FLASK GLOW === */
+#low-hp-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 54%, rgba(185, 28, 28, 0.24) 80%, rgba(220, 38, 38, 0.56) 100%);
+  box-shadow: inset 0 0 65px rgba(220, 38, 38, 0.45);
+  transition: opacity 0.28s ease;
+}
+#low-hp-vignette.active {
+  opacity: 1;
+  animation: lowHpVignettePulse 1.5s ease-in-out infinite;
+}
+#low-hp-vignette.active.critical {
+  animation: lowHpVignettePulse 0.9s ease-in-out infinite;
+  box-shadow: inset 0 0 90px rgba(239, 68, 68, 0.62);
+}
+@keyframes lowHpVignettePulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+#btn-flask.low-hp-prompt {
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35), 0 0 22px rgba(34, 197, 94, 0.85), inset 0 0 14px rgba(134, 239, 172, 0.55) !important;
+  animation: flaskUrgentGlow 0.95s ease-in-out infinite !important;
+}
+#btn-flask.low-hp-prompt #flask-label {
+  background: rgba(21, 128, 61, 0.96) !important;
+  border-color: #86efac !important;
+  color: #f0fdf4 !important;
+}
+@keyframes flaskUrgentGlow {
+  0%, 100% { transform: scale(1); filter: brightness(1.05); }
+  50% { transform: scale(1.09); filter: brightness(1.26); }
+}
+#low-hp-flask-banner {
+  display: none;
+  margin-top: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #4ade80;
+  background: linear-gradient(180deg, rgba(20, 83, 45, 0.92), rgba(15, 23, 42, 0.94));
+  color: #dcfce7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.55);
+  animation: flaskBannerPulse 1.05s ease-in-out infinite;
+}
+#low-hp-flask-banner.visible {
+  display: inline-flex;
+}
+#low-hp-flask-banner .lhf-key {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(74, 222, 128, 0.22);
+  border: 1px solid rgba(134, 239, 172, 0.65);
+  color: #fef08a;
+  font-size: 10.5px;
+}
+@keyframes flaskBannerPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(34, 197, 94, 0.42); transform: scale(1); }
+  50% { box-shadow: 0 0 22px rgba(74, 222, 128, 0.85); transform: scale(1.03); }
+}
+@media (max-width: 640px) {
+  #low-hp-flask-banner {
+    margin-top: 4px;
+    padding: 3px 8px;
+    font-size: 9.5px;
+    white-space: nowrap;
+    gap: 5px;
+  }
+  #low-hp-flask-banner .lhf-key {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+}
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0e13">
@@ -6423,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.1</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.2</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.1</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.2</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -6446,6 +6532,7 @@ body.gamepad-active .action-cluster {
       <div id="boss-attack-callout"></div>
     </div>
 
+    <div id="low-hp-vignette" aria-hidden="true"></div>
     <div class="hud-top">
       <div class="hud-left">
         <div class="hud-panel">
@@ -6484,6 +6571,8 @@ body.gamepad-active .action-cluster {
           <span class="qt-title" id="hud-quest-title">Work Order</span>
           <span class="qt-count" id="hud-quest-count">0/5</span>
         </div>
+      
+        <button type="button" id="low-hp-flask-banner" onclick="if(typeof useHealthFlask==='function')useHealthFlask()"><span>🧪 LOW HP — USE FLASK</span><span class="lhf-key" id="low-hp-flask-key">F</span></button>
       </div>
 
       <div class="hud-right">
@@ -51254,6 +51343,75 @@ body.gamepad-active .action-cluster {
     dom.flaskLabel.textContent = fl.charges + '/' + fl.maxCharges;
     dom.btnFlask.classList.toggle('empty', fl.charges <= 0);
 
+    // v4.5.2 Low-Health Warning Vignette (<= 20% HP) & Smart Flask Glow
+    var lowHpActive = (state.mode === 'zone' && !state.storyOpen && !state.modalOpen && p.hp > 0 && hpPct <= 20);
+    var lowHpCritical = (lowHpActive && hpPct <= 10);
+    var lowHpFlaskPrompt = (lowHpActive && fl.charges > 0);
+    if (!dom.lowHpVignette) dom.lowHpVignette = document.getElementById('low-hp-vignette');
+    if (!dom.lowHpFlaskBanner) { dom.lowHpFlaskBanner = document.getElementById('low-hp-flask-banner'); if (dom.lowHpFlaskBanner) dom.lowHpFlaskBanner.addEventListener('click', function () { useHealthFlask(); }); }
+    if (!dom.lowHpFlaskKey) dom.lowHpFlaskKey = document.getElementById('low-hp-flask-key');
+
+    if (dom.lowHpVignette) {
+      dom.lowHpVignette.classList.toggle('active', lowHpActive);
+      dom.lowHpVignette.classList.toggle('critical', lowHpCritical);
+    }
+    if (dom.btnFlask) {
+      dom.btnFlask.classList.toggle('low-hp-prompt', lowHpFlaskPrompt);
+    }
+    if (dom.lowHpFlaskBanner) {
+      dom.lowHpFlaskBanner.classList.toggle('visible', lowHpFlaskPrompt);
+      if (lowHpFlaskPrompt && dom.lowHpFlaskKey) {
+        var gpLayout = (state.gamepad && state.gamepad.active) ? (state.gamepad.layout || 'xbox') : null;
+        var promptKey = gpLayout === 'ps' ? '△' : (gpLayout === 'switch' ? 'X' : (gpLayout === 'xbox' ? 'Y' : 'F'));
+        dom.lowHpFlaskKey.textContent = promptKey + ' • ' + fl.charges + '/' + fl.maxCharges;
+      }
+    }
+    if (lowHpActive && !state._lowHpWarned) {
+      var nowWarnMs = getNowMs();
+      if (!state._lowHpLastChimeMs || (nowWarnMs - state._lowHpLastChimeMs) > 8000) {
+        state._lowHpLastChimeMs = nowWarnMs;
+        try {
+          if (Audio && !Audio.muted && Audio.ctx && Audio.ctx.state === 'running') {
+            var ac = Audio.ctx;
+            var t0 = ac.currentTime;
+            var osc = ac.createOscillator();
+            var gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(115, t0);
+            osc.frequency.exponentialRampToValueAtTime(72, t0 + 0.16);
+            var vol = Math.min(0.18, 0.14 * (Audio.masterVol != null ? Audio.masterVol : 1) * (Audio.sfxVol != null ? Audio.sfxVol : 1));
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t0 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.24);
+          }
+        } catch (e) {}
+      }
+      state._lowHpWarned = true;
+    } else if (!lowHpActive && hpPct > 25) {
+      state._lowHpWarned = false;
+    }
+    window.IronBayLowHp = {
+      active: lowHpActive,
+      critical: lowHpCritical,
+      flaskPrompt: lowHpFlaskPrompt,
+      hpPct: Math.round(hpPct * 10) / 10,
+      charges: fl.charges,
+      setTestVitals: function (pct, charges) {
+        if (!state.player) return null;
+        state.player.hp = Math.max(1, Math.round(state.player.maxHp * (pct / 100)));
+        if (typeof charges === 'number' && state.progress && state.progress.flask) {
+          state.progress.flask.charges = charges;
+        }
+        updateHud();
+        return window.IronBayLowHp;
+      },
+      refresh: function () { updateHud(); }
+    };
+
     // Character Level & XP Bar
     var lv = state.progress.level || 1;
     var xp = state.progress.xp || 0;
@@ -52857,7 +53015,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.1 — Controller Auto-Detection &amp; Prompt Switcher</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.2 — Low-Health Warning Vignette &amp; Smart Flask Glow</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Low-Health Edge Vignette</strong>: A soft pulsing red screen-border warning activates whenever your HP drops to 20% or below in combat (intensifying below 10%) and fades out immediately once you heal or return to the Garage.</li>' +
+          '<li><strong>Smart Repair Flask Glow</strong>: Your Repair Flask button and a new HUD prompt pill glow with a pulsing highlight whenever you are at or below 20% HP <em>and</em> still have flask charges left—adapting dynamically to Desktop (<code>F</code>), Xbox (<code>Y</code>), PlayStation (<code>△</code>), and Switch (<code>X</code>).</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.1 — Controller Auto-Detection &amp; Prompt Switcher</span><span class="badge">GAMEPAD</span></h4>' +
         '<ul>' +
           '<li><strong>Automatic Controller Detection</strong>: Detects PlayStation (PS4/PS5 DualShock &amp; DualSense), Nintendo Switch Pro / Joy-Con, and Xbox controllers automatically from Bluetooth IDs and updates button prompts on the fly.</li>' +
           '<li><strong>Manual Prompt Style Switcher</strong>: Added an <strong>Auto / Xbox / PlayStation / Switch</strong> selector inside the Controls modal (saved to localStorage) so generic Bluetooth controllers or personal preferences can switch button glyphs in one tap.</li>' +
