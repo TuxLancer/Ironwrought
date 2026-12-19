@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.4</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.5</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.4</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.5</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -25550,12 +25550,13 @@ body.gamepad-active .action-cluster {
 
       for (var li = 0; li < liftPositions.length; li++) {
         var lp = liftPositions[li];
-        var bayPt = new THREE.PointLight(li === 1 ? 0xff9b33 : 0x7ee6f2, li === 1 ? 1.98 : 1.55, 11.5, 1.5);
+        // v4.5.5: Warm gritty yellow/amber overhead sodium shop lamps (eliminates cool cyan glare)
+        var bayPt = new THREE.PointLight(li === 1 ? 0xffb347 : 0xfbbf24, li === 1 ? 1.60 : 1.38, 11.2, 1.6);
         bayPt.position.set(lp[0], 3.8, lp[1]);
         atmoGroup.add(bayPt);
         lights.push(bayPt);
 
-        var bayShaft = createLightShaftMesh(0x8be8f2, 0.056, 0.35, 2.35, 5.2);
+        var bayShaft = createLightShaftMesh(0xffc44d, 0.062, 0.35, 2.35, 5.2);
         bayShaft.position.set(lp[0], 5.4, lp[1]);
         atmoGroup.add(bayShaft);
         shafts.push(bayShaft);
@@ -37901,20 +37902,20 @@ body.gamepad-active .action-cluster {
       wallSide = new THREE.MeshStandardMaterial({ map: tex.WALL_SIDE, roughness: 0.38, metalness: 0.72 });
       wallTop = new THREE.MeshStandardMaterial({ map: tex.WALL_TOP, roughness: 0.60, metalness: 0.55 });
     } else {
-      // 'garage' — v2.0 gritty concrete, glossy wet oil puddles, weathered B&W checker runner
+      // 'garage' — v4.5.5 matte weathered shop concrete + subtle satin oil stains (zero harsh floor glare)
       floor = {
-        0: new THREE.MeshStandardMaterial({ map: tex[0], roughness: 0.86, metalness: 0.10 }),
-        1: new THREE.MeshStandardMaterial({ map: tex[1], roughness: 0.38, metalness: 0.26 }),
-        2: new THREE.MeshStandardMaterial({ map: tex[2], roughness: 0.70, metalness: 0.14 }),
-        3: new THREE.MeshStandardMaterial({ map: tex[3], roughness: 0.11, metalness: 0.52, envMapIntensity: 1.55 }),
+        0: new THREE.MeshStandardMaterial({ map: tex[0], roughness: 0.90, metalness: 0.06, envMapIntensity: 0.32 }),
+        1: new THREE.MeshStandardMaterial({ map: tex[1], roughness: 0.84, metalness: 0.08, envMapIntensity: 0.35 }),
+        2: new THREE.MeshStandardMaterial({ map: tex[2], roughness: 0.85, metalness: 0.08, envMapIntensity: 0.35 }),
+        3: new THREE.MeshStandardMaterial({ map: tex[3], roughness: 0.44, metalness: 0.16, envMapIntensity: 0.45 }),
         4: new THREE.MeshStandardMaterial({
-          map: tex[4], roughness: 0.44, metalness: 0.48,
-          emissive: new THREE.Color('#92400e'), emissiveIntensity: 0.52
+          map: tex[4], roughness: 0.72, metalness: 0.22, envMapIntensity: 0.40,
+          emissive: new THREE.Color('#92400e'), emissiveIntensity: 0.42
         }),
-        5: new THREE.MeshStandardMaterial({ map: tex[5], roughness: 0.50, metalness: 0.72 }),
-        6: new THREE.MeshStandardMaterial({ map: tex[6], roughness: 0.54, metalness: 0.62 }),
-        7: new THREE.MeshStandardMaterial({ map: tex[7], roughness: 0.42, metalness: 0.16 }),
-        8: new THREE.MeshStandardMaterial({ map: tex[8], roughness: 0.78, metalness: 0.12 })
+        5: new THREE.MeshStandardMaterial({ map: tex[5], roughness: 0.76, metalness: 0.34, envMapIntensity: 0.42 }),
+        6: new THREE.MeshStandardMaterial({ map: tex[6], roughness: 0.78, metalness: 0.28, envMapIntensity: 0.40 }),
+        7: new THREE.MeshStandardMaterial({ map: tex[7], roughness: 0.84, metalness: 0.08, envMapIntensity: 0.34 }),
+        8: new THREE.MeshStandardMaterial({ map: tex[8], roughness: 0.88, metalness: 0.06, envMapIntensity: 0.32 })
       };
       wallSide = new THREE.MeshStandardMaterial({ map: tex.WALL_SIDE, roughness: 0.62, metalness: 0.45 });
       wallTop = new THREE.MeshStandardMaterial({ map: tex.WALL_TOP, roughness: 0.85, metalness: 0.25 });
@@ -37925,6 +37926,23 @@ body.gamepad-active .action-cluster {
       for (var tk = 0; tk <= 8; tk++) {
         var pbrFloor = tryPBR(tk);
         if (pbrFloor) floor[tk] = pbrFloor;
+      }
+      // v4.5.5: Enforce matte low-glare floor reflection caps on Garage tiles so overhead lamps never blow out concrete
+      if (key === 'garage') {
+        for (var gtk = 0; gtk <= 8; gtk++) {
+          var gm = floor[gtk];
+          if (!gm) continue;
+          if (gtk === 3) {
+            gm.roughness = Math.max(typeof gm.roughness === 'number' ? gm.roughness : 0, 0.44);
+            gm.metalness = Math.min(typeof gm.metalness === 'number' ? gm.metalness : 0.16, 0.16);
+            gm.envMapIntensity = Math.min(typeof gm.envMapIntensity === 'number' ? gm.envMapIntensity : 0.45, 0.45);
+          } else {
+            gm.roughness = Math.max(typeof gm.roughness === 'number' ? gm.roughness : 0, 0.84);
+            gm.metalness = Math.min(typeof gm.metalness === 'number' ? gm.metalness : 0.08, 0.10);
+            gm.envMapIntensity = Math.min(typeof gm.envMapIntensity === 'number' ? gm.envMapIntensity : 0.35, 0.35);
+          }
+          gm.needsUpdate = true;
+        }
       }
       var pbrWallSide = tryPBR('WALL_SIDE', 'wall_side') || tryPBR('wall');
       if (pbrWallSide) wallSide = pbrWallSide;
@@ -39196,7 +39214,7 @@ body.gamepad-active .action-cluster {
     var flY = legH + 0.26 + pegH + 0.14;
     addBox(g, w * 0.84, 0.05, 0.12, mats.darkSteel, 0, flY + 0.03, pegZ + 0.10);
     var flTubeMat = new THREE.MeshStandardMaterial({
-      color: 0xe0f7ff, emissive: 0x7dd3fc, emissiveIntensity: 2.25, roughness: 0.12
+      color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.85, roughness: 0.18
     });
     var flTube = addCyl(g, 0.022, 0.022, w * 0.78, 8, flTubeMat, 0, flY - 0.01, pegZ + 0.12);
     flTube.rotation.z = Math.PI * 0.5;
@@ -41570,18 +41588,21 @@ body.gamepad-active .action-cluster {
     addCyl(g, 0.015, 0.015, 0.65, 6, mats.midSteel, -0.78, 0.40, 0);
     addCyl(g, 0.015, 0.015, 0.65, 6, mats.midSteel, 0.78, 0.40, 0);
 
-    // Twin glowing emissive fluorescent tubes (cast reflections onto glossy car roofs & floor)
+    // Twin glowing warm yellow/amber overhead shop tubes (v4.5.5 gritty industrial sodium glow)
     var tubeMat = mats.fluorescentTube.clone();
+    if (tubeMat.color) tubeMat.color.setHex(0xfef3c7);
+    if (tubeMat.emissive) tubeMat.emissive.setHex(0xf59e0b);
+    tubeMat.emissiveIntensity = 1.95;
     [-0.10, 0.10].forEach(function (tz) {
       var tube = addCyl(g, 0.026, 0.026, 1.82, 8, tubeMat, 0, -0.02, tz);
       tube.rotation.z = Math.PI * 0.5;
     });
 
-    // Subtle downward emissive diffuser glow panel facing -Y
+    // Subtle warm amber downward emissive diffuser glow panel facing -Y
     var glowMat = new THREE.MeshBasicMaterial({
-      color: 0xf0f9ff,
+      color: 0xfde68a,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.68,
       depthWrite: false
     });
     var glowPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.80, 0.30), glowMat);
@@ -42414,10 +42435,10 @@ body.gamepad-active .action-cluster {
     var puddleMat = new THREE.MeshStandardMaterial({
       map: puddleTex,
       transparent: true,
-      opacity: 0.92,
-      roughness: 0.08,
-      metalness: 0.58,
-      envMapIntensity: 1.6,
+      opacity: 0.78,
+      roughness: 0.42,
+      metalness: 0.18,
+      envMapIntensity: 0.48,
       depthWrite: false
     });
     var puddleCoords = [
@@ -42477,7 +42498,7 @@ body.gamepad-active .action-cluster {
       [1.08, 1.95, 10.2, Math.PI * 0.5]
     ];
     var cyanTubeMat = new THREE.MeshStandardMaterial({
-      color: 0xe0f7ff, emissive: 0x7dd3fc, emissiveIntensity: 2.35, roughness: 0.12
+      color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.95, roughness: 0.18
     });
     for (var fi = 0; fi < wallFluors.length; fi++) {
       var wf = new THREE.Group();
@@ -53063,7 +53084,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.4 — Onboarding Banner Icon &amp; Copy Polish</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.5 — Matte Gritty Garage Floor &amp; Amber Shop Lamps</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Reduced Garage Floor Glare</strong>: Raised Garage concrete/bay floor tile roughness to weathered matte shop concrete and softened oil puddles to a subtle dark satin sheen so overhead lights no longer create blown-out bright spots.</li>' +
+          '<li><strong>Warm Yellow/Amber Overhead Lamps</strong>: Shifted the Garage overhead bay fixtures, volumetric downcast light shafts, and wall/bench shop tubes from cool cyan-white to a warm yellow/amber sodium-vapor glow matching the game&#39;s dark industrial look.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.4 — Onboarding Banner Icon &amp; Copy Polish</span><span class="badge">UX</span></h4>' +
         '<ul>' +
           '<li><strong>Garage HUD Icon Match</strong>: Replaced the emoji in the Zone 1 <em>"Return to the Garage at any time to Gear Up"</em> banner with the exact forged Garage SVG icon from the HUD button.</li>' +
           '<li><strong>Concise Hank Prompt</strong>: Shortened Chief Hank&#39;s Garage intro popup to <em>"Speak to Hank to accept your first Work Order"</em>.</li>' +
