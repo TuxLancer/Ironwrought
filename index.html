@@ -2437,8 +2437,14 @@
 
 .skill-tree-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .skill-tree-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 620px) {
@@ -2460,6 +2466,115 @@
 .skill-branch-torque { border-top: 3px solid #ef4444; }
 .skill-branch-cage { border-top: 3px solid #22c55e; }
 .skill-branch-tech { border-top: 3px solid #38bdf8; }
+.skill-branch-elem { border-top: 3px solid #f97316; }
+
+.skill-ks-wrap {
+  margin-top: 2px;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.06);
+  border: 1px dashed rgba(251, 191, 36, 0.35);
+}
+.skill-ks-hdr {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fbbf24;
+  text-align: center;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+.skill-ks-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.skill-ks-or {
+  text-align: center;
+  font-size: 9px;
+  font-weight: 900;
+  color: #94a3b8;
+  letter-spacing: 0.12em;
+}
+.skill-node.ks-excluded {
+  opacity: 0.42;
+  filter: grayscale(0.7);
+}
+.wb-temper-pips {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 6px;
+  font-size: 10px;
+  color: #fbbf24;
+  vertical-align: middle;
+}
+.wb-temper-pips .off { color: #475569; }
+.wb-synergy-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 8px;
+}
+.wb-synergy-lbl {
+  font-size: 11px;
+  color: #fde68a;
+  font-weight: 700;
+}
+.wb-synergy-sub {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+.wb-pillars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 520px) {
+  .wb-pillars { grid-template-columns: 1fr; }
+}
+.wb-pillar-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wb-pillar-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.wb-mode-pills {
+  display: flex;
+  gap: 4px;
+}
+.wb-mode-pill {
+  flex: 1;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #94a3b8;
+  cursor: pointer;
+}
+.wb-mode-pill.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
 
 .skill-branch-title {
   text-align: center;
@@ -6511,7 +6626,7 @@ body.gamepad-active .action-cluster {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.7.1</div>
+    <div id="menu-version" class="menu-version-tag">v4.7.2</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -16471,10 +16586,13 @@ body.gamepad-active .action-cluster {
     for (var i = 0; i < indices.length; i++) idxSet[indices[i]] = true;
     var kept = [];
     var scrapGained = 0;
+    var snMap = (progress && progress.skillNodes) || {};
+    var salvBonus = 1 + clamp(Math.floor(snMap.tech_xp || 0), 0, 3) * 0.10 + clamp(Math.floor(snMap.tech_ks_salvager || 0), 0, 1) * 0.20;
     for (var j = 0; j < progress.inventory.length; j++) {
       var it = progress.inventory[j];
       if (idxSet[j] && it) {
-        scrapGained += Math.max(getItemSellValue(it), Math.round((it.salvageScrap || it.salvageValue || 12) * 0.75));
+        var baseVal = Math.max(getItemSellValue(it), Math.round((it.salvageScrap || it.salvageValue || 12) * 0.75));
+        scrapGained += Math.round(baseVal * salvBonus);
       } else if (it) {
         kept.push(it);
       }
@@ -16543,7 +16661,8 @@ body.gamepad-active .action-cluster {
 
   function xpForLevel(lv) {
     var n = Math.max(1, Math.floor(lv || 1));
-    return 250 + (n - 1) * 100;
+    // v4.7.2: Smooth ARPG XP curve (snappy early levels, Act I-III finishes ~Lv 26-28, Lv 30-40+ endgame)
+    return Math.round((260 * Math.pow(1.135, n - 1)) / 10) * 10;
   }
 
   function awardXp(progress, amount) {
@@ -16583,13 +16702,14 @@ body.gamepad-active .action-cluster {
   }
 
   var SKILL_BRANCHES = {
-    torque: { id: 'torque', name: 'Heavy Torque', subtitle: 'Offense', color: '#ef4444' },
-    cage:   { id: 'cage',   name: 'Roll Cage',    subtitle: 'Defense', color: '#3b82f6' },
-    tech:   { id: 'tech',   name: 'Master Tech',  subtitle: 'Utility & Loot', color: '#f59e0b' }
+    torque: { id: 'torque', name: 'Heavy Torque',  subtitle: 'Offense',         color: '#ef4444' },
+    cage:   { id: 'cage',   name: 'Roll Cage',     subtitle: 'Defense',         color: '#22c55e' },
+    tech:   { id: 'tech',   name: 'Master Tech',   subtitle: 'Utility & Loot',  color: '#38bdf8' },
+    elem:   { id: 'elem',   name: 'Thermal & Arc', subtitle: 'Elemental',       color: '#f97316' }
   };
 
   var SKILL_TREE = [
-    // Branch: Heavy Torque (Offense)
+    // Branch 1: Heavy Torque (Offense)
     {
       id: 'torque_grip',
       branch: 'torque',
@@ -16598,7 +16718,7 @@ body.gamepad-active .action-cluster {
       tier: 1,
       maxRank: 3,
       prereq: null,
-      description: '+10% Weapon DMG per rank'
+      description: '+8% Weapon DMG per rank'
     },
     {
       id: 'torque_crit',
@@ -16608,7 +16728,7 @@ body.gamepad-active .action-cluster {
       tier: 2,
       maxRank: 3,
       prereq: 'torque_grip',
-      description: '+5% Crit Chance per rank'
+      description: '+4% Crit Chance per rank'
     },
     {
       id: 'torque_cdmg',
@@ -16618,7 +16738,7 @@ body.gamepad-active .action-cluster {
       tier: 3,
       maxRank: 3,
       prereq: 'torque_crit',
-      description: '+25% Crit DMG per rank'
+      description: '+15% Crit DMG per rank'
     },
     {
       id: 'torque_cap',
@@ -16628,19 +16748,41 @@ body.gamepad-active .action-cluster {
       tier: 4,
       maxRank: 1,
       prereq: 'torque_cdmg',
-      description: '+20% Attack Speed & +25% Skill DMG'
+      description: '+14% Attack Speed & +18% Skill DMG'
+    },
+    {
+      id: 'torque_ks_overdrive',
+      branch: 'torque',
+      branchName: 'Heavy Torque',
+      name: 'Overdrive Spindle',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'torque_cap',
+      exclusiveGroup: 'ks_torque',
+      description: '+18% Attack Speed & +6% Crit Chance (+12% Dash CD)'
+    },
+    {
+      id: 'torque_ks_impact',
+      branch: 'torque',
+      branchName: 'Heavy Torque',
+      name: 'Heavy Impact',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'torque_cap',
+      exclusiveGroup: 'ks_torque',
+      description: '+28% Skill DMG & +20% Crit DMG (-8% Attack Speed)'
     },
 
-    // Branch: Roll Cage (Defense)
+    // Branch 2: Roll Cage (Defense)
     {
       id: 'cage_hp',
       branch: 'cage',
       branchName: 'Roll Cage',
-      name: 'Reinforced Coveralls',
+      name: 'Welded Frame',
       tier: 1,
       maxRank: 3,
       prereq: null,
-      description: '+16% Max HP per rank'
+      description: '+10% Max HP per rank'
     },
     {
       id: 'cage_armor',
@@ -16650,7 +16792,7 @@ body.gamepad-active .action-cluster {
       tier: 2,
       maxRank: 3,
       prereq: 'cage_hp',
-      description: '+14% Armor per rank'
+      description: '+9% Armor per rank'
     },
     {
       id: 'cage_flask',
@@ -16660,7 +16802,7 @@ body.gamepad-active .action-cluster {
       tier: 3,
       maxRank: 3,
       prereq: 'cage_armor',
-      description: '+22% Flask Heal per rank (+1 Flask Charge at rank 3)'
+      description: '+16% Flask Heal per rank (+1 Flask Charge at rank 3)'
     },
     {
       id: 'cage_cap',
@@ -16670,10 +16812,32 @@ body.gamepad-active .action-cluster {
       tier: 4,
       maxRank: 1,
       prereq: 'cage_flask',
-      description: 'Heal 8% Max HP on every enemy kill'
+      description: 'Heal 3.5% Max HP on enemy kill (1.5s cooldown)'
+    },
+    {
+      id: 'cage_ks_juggernaut',
+      branch: 'cage',
+      branchName: 'Roll Cage',
+      name: 'Iron Juggernaut',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'cage_cap',
+      exclusiveGroup: 'ks_cage',
+      description: '+22% Armor & +14% Max HP (-6% Move Speed)'
+    },
+    {
+      id: 'cage_ks_medic',
+      branch: 'cage',
+      branchName: 'Roll Cage',
+      name: 'Field Medic',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'cage_cap',
+      exclusiveGroup: 'ks_cage',
+      description: '+30% Flask Heal, +1 Flask Charge & +12 Life on Hit'
     },
 
-    // Branch: Master Tech (Utility & Loot)
+    // Branch 3: Master Tech (Utility & Loot)
     {
       id: 'tech_speed',
       branch: 'tech',
@@ -16682,7 +16846,7 @@ body.gamepad-active .action-cluster {
       tier: 1,
       maxRank: 3,
       prereq: null,
-      description: '+8% Move Speed & -10% Dash Cooldown per rank'
+      description: '+6% Move Speed & -8% Dash Cooldown per rank'
     },
     {
       id: 'tech_xp',
@@ -16692,7 +16856,7 @@ body.gamepad-active .action-cluster {
       tier: 2,
       maxRank: 3,
       prereq: 'tech_speed',
-      description: '+20% Scrap & XP Gain per rank'
+      description: '+12% Scrap Find & +10% Salvage Value per rank'
     },
     {
       id: 'tech_loot',
@@ -16702,7 +16866,7 @@ body.gamepad-active .action-cluster {
       tier: 3,
       maxRank: 3,
       prereq: 'tech_xp',
-      description: '+18% Item Rarity Bonus per rank'
+      description: '+8% Item Rarity Bonus per rank'
     },
     {
       id: 'tech_cap',
@@ -16712,7 +16876,93 @@ body.gamepad-active .action-cluster {
       tier: 4,
       maxRank: 1,
       prereq: 'tech_loot',
-      description: '+12% All Base Stats & +15% Boss Loot Luck'
+      description: '+8% All Base Stats & +12% Boss Loot Luck'
+    },
+    {
+      id: 'tech_ks_salvager',
+      branch: 'tech',
+      branchName: 'Master Tech',
+      name: 'Master Salvager',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'tech_cap',
+      exclusiveGroup: 'ks_tech',
+      description: '+25% Scrap Find, +20% Salvage Value & +10% Boss Loot Luck'
+    },
+    {
+      id: 'tech_ks_mobility',
+      branch: 'tech',
+      branchName: 'Master Tech',
+      name: 'Turbo Hydraulic',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'tech_cap',
+      exclusiveGroup: 'ks_tech',
+      description: '-22% Dash Cooldown & +10% Move Speed'
+    },
+
+    // Branch 4: Thermal & Arc (Elemental & Status)
+    {
+      id: 'elem_fire',
+      branch: 'elem',
+      branchName: 'Thermal & Arc',
+      name: 'Torch Calibration',
+      tier: 1,
+      maxRank: 3,
+      prereq: null,
+      description: '+10% Fire DMG & +10% Status Duration per rank'
+    },
+    {
+      id: 'elem_arc',
+      branch: 'elem',
+      branchName: 'Thermal & Arc',
+      name: 'High-Voltage Coil',
+      tier: 2,
+      maxRank: 3,
+      prereq: 'elem_fire',
+      description: '+10% Electric DMG & +4% Crit Chance per rank'
+    },
+    {
+      id: 'elem_overload',
+      branch: 'elem',
+      branchName: 'Thermal & Arc',
+      name: 'Thermal Surge',
+      tier: 3,
+      maxRank: 3,
+      prereq: 'elem_arc',
+      description: '+12% Fire & Electric DMG, +8% Skill DMG per rank'
+    },
+    {
+      id: 'elem_cap',
+      branch: 'elem',
+      branchName: 'Thermal & Arc',
+      name: 'Arc-Weld Reactor',
+      tier: 4,
+      maxRank: 1,
+      prereq: 'elem_overload',
+      description: '+18% Fire & Electric DMG & +25% Status Duration'
+    },
+    {
+      id: 'elem_ks_pyro',
+      branch: 'elem',
+      branchName: 'Thermal & Arc',
+      name: 'Meltdown Core',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'elem_cap',
+      exclusiveGroup: 'ks_elem',
+      description: '+32% Fire DMG & +25% Status Duration'
+    },
+    {
+      id: 'elem_ks_volt',
+      branch: 'elem',
+      branchName: 'Thermal & Arc',
+      name: 'Tesla Overclock',
+      tier: 5,
+      maxRank: 1,
+      prereq: 'elem_cap',
+      exclusiveGroup: 'ks_elem',
+      description: '+32% Electric DMG & +14% Attack Speed'
     }
   ];
 
@@ -16722,6 +16972,17 @@ body.gamepad-active .action-cluster {
   }
 
   var SKILL_RESPEC_COST = 40;
+
+  function isExcludedByKeystone(nodes, node) {
+    if (!nodes || !node || !node.exclusiveGroup) return false;
+    for (var i = 0; i < SKILL_TREE.length; i++) {
+      var other = SKILL_TREE[i];
+      if (other && other.id !== node.id && other.exclusiveGroup === node.exclusiveGroup) {
+        if ((nodes[other.id] || 0) > 0) return true;
+      }
+    }
+    return false;
+  }
 
   function canAllocateSkill(progress, nodeId) {
     if (!progress || !nodeId) return false;
@@ -16735,6 +16996,7 @@ body.gamepad-active .action-cluster {
       var prereqRank = nodes[node.prereq] || 0;
       if (prereqRank < 1) return false;
     }
+    if (isExcludedByKeystone(nodes, node)) return false;
     return true;
   }
 
@@ -16754,6 +17016,9 @@ body.gamepad-active .action-cluster {
     }
     if (node.prereq && (progress.skillNodes[node.prereq] || 0) < 1) {
       return { ok: false, reason: 'prereq_not_met', prereq: node.prereq };
+    }
+    if (isExcludedByKeystone(progress.skillNodes, node)) {
+      return { ok: false, reason: 'Another Keystone in this branch is already active. Respec to switch.' };
     }
 
     progress.skillNodes[nodeId] = currentRank + 1;
@@ -16945,7 +17210,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'freight_tunnels',
       targetCount: 1,
-      xpReward: 700,
+      xpReward: 560,
       scrapReward: 1800,
       bonusRarity: 'epic',
       bonusItemType: 'weapon',
@@ -16963,7 +17228,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'coolant_works',
       targetCount: 1,
-      xpReward: 850,
+      xpReward: 680,
       scrapReward: 2200,
       bonusRarity: 'epic',
       bonusItemType: 'gear',
@@ -16981,7 +17246,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'stamping_mill',
       targetCount: 1,
-      xpReward: 1050,
+      xpReward: 840,
       scrapReward: 2700,
       bonusRarity: 'legendary',
       bonusItemType: 'gear',
@@ -16999,7 +17264,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'reactor_conduit',
       targetCount: 1,
-      xpReward: 1250,
+      xpReward: 1000,
       scrapReward: 3300,
       bonusRarity: 'legendary',
       bonusItemType: 'weapon',
@@ -17017,7 +17282,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'directorate_core',
       targetCount: 1,
-      xpReward: 1600,
+      xpReward: 1280,
       scrapReward: 4500,
       bonusRarity: 'legendary',
       bonusItemType: 'any',
@@ -17035,7 +17300,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'overpass_viaduct',
       targetCount: 1,
-      xpReward: 1850,
+      xpReward: 1480,
       scrapReward: 5200,
       bonusRarity: 'epic',
       bonusItemType: 'any',
@@ -17053,7 +17318,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'vulcanizing_kiln',
       targetCount: 1,
-      xpReward: 2100,
+      xpReward: 1680,
       scrapReward: 6000,
       bonusRarity: 'epic',
       bonusItemType: 'any',
@@ -17071,7 +17336,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'iron_drydock',
       targetCount: 1,
-      xpReward: 2400,
+      xpReward: 1920,
       scrapReward: 6800,
       bonusRarity: 'legendary',
       bonusItemType: 'any',
@@ -17089,7 +17354,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'aero_wind_tunnel',
       targetCount: 1,
-      xpReward: 2750,
+      xpReward: 2200,
       scrapReward: 7800,
       bonusRarity: 'legendary',
       bonusItemType: 'any',
@@ -17107,7 +17372,7 @@ body.gamepad-active .action-cluster {
       objectiveType: 'boss',
       targetZone: 'board_spire',
       targetCount: 1,
-      xpReward: 3400,
+      xpReward: 2700,
       scrapReward: 9500,
       bonusRarity: 'legendary',
       bonusItemType: 'any',
@@ -17623,40 +17888,58 @@ body.gamepad-active .action-cluster {
       }
     }
 
-    // Aggregate Passive Skill Tree bonuses (v0.9.9)
+    // Aggregate Passive Skill Tree bonuses (v4.7.2: 4 Branches + Tier 5 Keystones)
     var sn = (p.skillNodes && typeof p.skillNodes === 'object') ? p.skillNodes : {};
     var rTorqueGrip = clamp(Math.floor(sn.torque_grip || 0), 0, 3);
     var rTorqueCrit = clamp(Math.floor(sn.torque_crit || 0), 0, 3);
     var rTorqueCdmg = clamp(Math.floor(sn.torque_cdmg || 0), 0, 3);
     var rTorqueCap  = clamp(Math.floor(sn.torque_cap  || 0), 0, 1);
+    var rKsOverdrv  = clamp(Math.floor(sn.torque_ks_overdrive || 0), 0, 1);
+    var rKsImpact   = clamp(Math.floor(sn.torque_ks_impact    || 0), 0, 1);
 
     var rCageHp     = clamp(Math.floor(sn.cage_hp     || 0), 0, 3);
     var rCageArmor  = clamp(Math.floor(sn.cage_armor  || 0), 0, 3);
     var rCageFlask  = clamp(Math.floor(sn.cage_flask  || 0), 0, 3);
     var rCageCap    = clamp(Math.floor(sn.cage_cap    || 0), 0, 1);
+    var rKsJugg     = clamp(Math.floor(sn.cage_ks_juggernaut || 0), 0, 1);
+    var rKsMedic    = clamp(Math.floor(sn.cage_ks_medic      || 0), 0, 1);
 
     var rTechSpeed  = clamp(Math.floor(sn.tech_speed  || 0), 0, 3);
     var rTechXp     = clamp(Math.floor(sn.tech_xp     || 0), 0, 3);
     var rTechLoot   = clamp(Math.floor(sn.tech_loot   || 0), 0, 3);
     var rTechCap    = clamp(Math.floor(sn.tech_cap    || 0), 0, 1);
+    var rKsSalvager = clamp(Math.floor(sn.tech_ks_salvager || 0), 0, 1);
+    var rKsMobility = clamp(Math.floor(sn.tech_ks_mobility || 0), 0, 1);
 
-    totals.damagePct += rTorqueGrip * 0.10 + rTechCap * 0.12;
-    totals.critChance += rTorqueCrit * 0.05;
-    totals.critDamage += rTorqueCdmg * 0.25;
-    totals.attackSpeedPct += rTorqueCap * 0.20 + rTechCap * 0.12;
-    totals.moveSpeedPct += rTechSpeed * 0.08 + rTechCap * 0.12;
-    totals.scrapFind += rTechXp * 0.20;
+    var rElemFire   = clamp(Math.floor(sn.elem_fire     || 0), 0, 3);
+    var rElemArc    = clamp(Math.floor(sn.elem_arc      || 0), 0, 3);
+    var rElemOver   = clamp(Math.floor(sn.elem_overload || 0), 0, 3);
+    var rElemCap    = clamp(Math.floor(sn.elem_cap      || 0), 0, 1);
+    var rKsPyro     = clamp(Math.floor(sn.elem_ks_pyro  || 0), 0, 1);
+    var rKsVolt     = clamp(Math.floor(sn.elem_ks_volt  || 0), 0, 1);
 
-    var hpPctBonus = rCageHp * 0.16 + rTechCap * 0.12;
-    var armorPctBonus = rCageArmor * 0.14 + rTechCap * 0.12;
-    var skillDmgMult = 1 + rTorqueCap * 0.25;
-    var flaskHealMult = 1 + rCageFlask * 0.22;
-    var bonusFlasks = rCageFlask >= 3 ? 1 : 0;
-    var killHealPct = rCageCap * 0.08;
-    var dashCdrMult = Math.max(0.4, 1 - rTechSpeed * 0.10);
-    var xpMult = 1 + rTechXp * 0.20;
-    var rarityBonus = rTechLoot * 0.18;
-    var bossLootLuck = rTechCap * 0.15;
+    totals.damagePct += rTorqueGrip * 0.08 + rTechCap * 0.08;
+    totals.critChance += rTorqueCrit * 0.04 + rElemArc * 0.04 + rKsOverdrv * 0.06;
+    totals.critDamage += rTorqueCdmg * 0.15 + rKsImpact * 0.20;
+    totals.attackSpeedPct += rTorqueCap * 0.14 + rTechCap * 0.08 + rKsOverdrv * 0.18 - rKsImpact * 0.08 + rKsVolt * 0.14;
+    totals.moveSpeedPct += rTechSpeed * 0.06 + rTechCap * 0.08 + rKsMobility * 0.10 - rKsJugg * 0.06;
+    totals.scrapFind += rTechXp * 0.12 + rKsSalvager * 0.25;
+    totals.lifeOnHit += rKsMedic * 12;
+    totals.fireDmgPct += rElemFire * 0.10 + rElemOver * 0.12 + rElemCap * 0.18 + rKsPyro * 0.32;
+    totals.elecDmgPct += rElemArc * 0.10 + rElemOver * 0.12 + rElemCap * 0.18 + rKsVolt * 0.32;
+    totals.statusDuration += rElemFire * 0.10 + rElemCap * 0.25 + rKsPyro * 0.25;
+
+    var hpPctBonus = rCageHp * 0.10 + rTechCap * 0.08 + rKsJugg * 0.14;
+    var armorPctBonus = rCageArmor * 0.09 + rTechCap * 0.08 + rKsJugg * 0.22;
+    var skillDmgMult = 1 + rTorqueCap * 0.18 + rElemOver * 0.08 + rKsImpact * 0.28;
+    var flaskHealMult = 1 + rCageFlask * 0.16 + rKsMedic * 0.30;
+    var bonusFlasks = (rCageFlask >= 3 ? 1 : 0) + rKsMedic;
+    var killHealPct = rCageCap * 0.035;
+    var dashCdrMult = clamp(1 - rTechSpeed * 0.08 - rKsMobility * 0.22 + rKsOverdrv * 0.12, 0.42, 1.25);
+    var xpMult = 1.0;
+    var salvageMult = 1 + rTechXp * 0.10 + rKsSalvager * 0.20;
+    var rarityBonus = rTechLoot * 0.08;
+    var bossLootLuck = rTechCap * 0.12 + rKsSalvager * 0.10;
 
     var finalMaxHp = Math.max(1, Math.round(totals.maxHp * (1 + hpPctBonus)));
     var damageMult = Math.round((1 + totals.damagePct) * 1000) / 1000;
@@ -17694,6 +17977,7 @@ body.gamepad-active .action-cluster {
       hpOnKill: Math.round(totals.hpOnKill),
       statusDurationMult: Math.round((1 + totals.statusDuration) * 1000) / 1000,
       xpMult: Math.round(xpMult * 1000) / 1000,
+      salvageMult: Math.round(salvageMult * 1000) / 1000,
       rarityBonus: Math.round(rarityBonus * 1000) / 1000,
       bossLootLuck: Math.round(bossLootLuck * 1000) / 1000,
       killHealPct: Math.round(killHealPct * 1000) / 1000,
@@ -49857,6 +50141,18 @@ body.gamepad-active .action-cluster {
     if (state.player.stats.hpOnKill > 0) {
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + state.player.stats.hpOnKill);
     }
+    // v4.7.2: Wire Hydraulic Chassis (3.5% Max HP on kill with 1.5s internal cooldown)
+    if (state.player.stats.killHealPct > 0) {
+      var nowKh = performance.now ? performance.now() : Date.now();
+      if (!state.player._lastKillHealMs || (nowKh - state.player._lastKillHealMs) >= 1500) {
+        state.player._lastKillHealMs = nowKh;
+        var khAmt = Math.max(1, Math.round(state.player.maxHp * state.player.stats.killHealPct));
+        if (state.player.hp < state.player.maxHp) {
+          state.player.hp = Math.min(state.player.maxHp, state.player.hp + khAmt);
+          addFloatText(state.player.x, state.player.y, '+' + khAmt + ' HP', '#4ade80', false);
+        }
+      }
+    }
 
     // Character XP award & Level-Up
     var baseXp = enemy.xpReward || (enemy.isBoss ? 120 : (enemy.isMiniBoss ? 55 : (enemy.isElite ? 24 : 10)));
@@ -54864,9 +55160,10 @@ body.gamepad-active .action-cluster {
 
   function normalizeSkillTreeBranches() {
     var branchDefs = [
-      { key: 'torque', title: '🔥 Heavy Torque', cls: 'skill-branch-torque', nodes: [] },
+      { key: 'torque', title: '🔧 Heavy Torque', cls: 'skill-branch-torque', nodes: [] },
       { key: 'cage', title: '🛡️ Roll Cage', cls: 'skill-branch-cage', nodes: [] },
-      { key: 'tech', title: '⚡ Master Tech', cls: 'skill-branch-tech', nodes: [] }
+      { key: 'tech', title: '⚙️ Master Tech', cls: 'skill-branch-tech', nodes: [] },
+      { key: 'elem', title: '🔥 Thermal & Arc', cls: 'skill-branch-elem', nodes: [] }
     ];
     if (!Sys || !Sys.SKILL_TREE) return null;
     var raw = Sys.SKILL_TREE;
@@ -54944,29 +55241,62 @@ body.gamepad-active .action-cluster {
 
     for (var b = 0; b < branches.length; b++) {
       var br = branches[b];
+      var coreNodes = [];
+      var ksNodes = [];
+      for (var ci = 0; ci < br.nodes.length; ci++) {
+        if (br.nodes[ci] && br.nodes[ci].exclusiveGroup) ksNodes.push(br.nodes[ci]);
+        else if (br.nodes[ci]) coreNodes.push(br.nodes[ci]);
+      }
       out += '<div class="skill-branch ' + br.cls + '">' +
         '<div class="skill-branch-title">' + br.title + '</div>';
-      for (var n = 0; n < br.nodes.length; n++) {
-        var node = br.nodes[n];
+      for (var n = 0; n < coreNodes.length; n++) {
+        var node = coreNodes[n];
         var rank = getSkillNodeRank(node.id);
         var maxR = node.maxRank || node.maxLevel || 3;
         var isMax = rank >= maxR;
-        var canAlloc = !isMax && (typeof Sys.canAllocateSkill === 'function' ? Sys.canAllocateSkill(state.progress, node.id) : (sp > 0 && (n === 0 || getSkillNodeRank(br.nodes[n - 1].id) > 0)));
+        var canAlloc = !isMax && (typeof Sys.canAllocateSkill === 'function' ? Sys.canAllocateSkill(state.progress, node.id) : (sp > 0 && (n === 0 || getSkillNodeRank(coreNodes[n - 1].id) > 0)));
         if (n > 0) {
-          var prevRank = getSkillNodeRank(br.nodes[n - 1].id);
+          var prevRank = getSkillNodeRank(coreNodes[n - 1].id);
           out += '<div class="skill-connector ' + (prevRank > 0 ? 'lit' : '') + '"></div>';
         }
         var stateCls = isMax ? 'maxed' : (canAlloc ? 'available' : (rank > 0 ? 'invested' : 'locked'));
         var tierNum = node.tier || (n + 1);
-        var isCap = tierNum >= 4 || n === br.nodes.length - 1;
+        var isCap = tierNum === 4;
         out += '<button class="skill-node ' + stateCls + (isCap ? ' capstone' : '') + '" data-skill-node="' + node.id + '" ' + (canAlloc ? '' : 'disabled') + '>' +
           '<div class="skill-node-top">' +
             '<span class="skill-node-name">' + (node.icon ? (node.icon + ' ') : '') + (node.name || node.title || node.id) + '</span>' +
-            '<span class="skill-node-rank">' + (isMax ? (maxR + '/' + maxR + ' ★ MAX') : (rank + '/' + maxR)) + '</span>' +
+            '<span class="skill-node-rank">' + (isMax ? (maxR + '/' + maxR + ' ★') : (rank + '/' + maxR)) + '</span>' +
           '</div>' +
           '<div class="skill-node-desc">' + (node.desc || node.description || '') + '</div>' +
-          '<div class="skill-node-tier">' + (isCap ? '★ CAPSTONE' : ('TIER ' + tierNum)) + (isMax ? ' • ★ MAXED' : (canAlloc ? ' • CLICK TO ALLOCATE' : (rank > 0 ? ' • INVESTED' : ' • LOCKED'))) + '</div>' +
+          '<div class="skill-node-tier">' + (isCap ? '★ TIER 4 CAPSTONE' : ('TIER ' + tierNum)) + (isMax ? ' • MAXED' : (canAlloc ? ' • ALLOCATE' : (rank > 0 ? ' • INVESTED' : ' • LOCKED'))) + '</div>' +
         '</button>';
+      }
+      if (ksNodes.length > 0) {
+        var capRank = coreNodes.length ? getSkillNodeRank(coreNodes[coreNodes.length - 1].id) : 0;
+        out += '<div class="skill-connector ' + (capRank > 0 ? 'lit' : '') + '"></div>';
+        out += '<div class="skill-ks-wrap"><div class="skill-ks-hdr">⚡ Tier 5 Keystone (Choose 1)</div><div class="skill-ks-pair">';
+        for (var ki = 0; ki < ksNodes.length; ki++) {
+          var kn = ksNodes[ki];
+          var kRank = getSkillNodeRank(kn.id);
+          var kMax = kn.maxRank || 1;
+          var kIsMax = kRank >= kMax;
+          var otherChosen = false;
+          for (var kj = 0; kj < ksNodes.length; kj++) {
+            if (kj !== ki && getSkillNodeRank(ksNodes[kj].id) > 0) otherChosen = true;
+          }
+          var kCanAlloc = !kIsMax && !otherChosen && (typeof Sys.canAllocateSkill === 'function' ? Sys.canAllocateSkill(state.progress, kn.id) : false);
+          var kCls = kIsMax ? 'maxed' : (otherChosen ? 'locked ks-excluded' : (kCanAlloc ? 'available' : 'locked'));
+          if (ki > 0) out += '<div class="skill-ks-or">— OR —</div>';
+          out += '<button class="skill-node capstone ' + kCls + '" data-skill-node="' + kn.id + '" ' + (kCanAlloc ? '' : 'disabled') + '>' +
+            '<div class="skill-node-top">' +
+              '<span class="skill-node-name">' + kn.name + '</span>' +
+              '<span class="skill-node-rank">' + (kIsMax ? '★ ACTIVE' : (otherChosen ? 'LOCKED' : '0/1')) + '</span>' +
+            '</div>' +
+            '<div class="skill-node-desc">' + (kn.description || '') + '</div>' +
+            '<div class="skill-node-tier">' + (kIsMax ? '★ CHOSEN KEYSTONE' : (otherChosen ? 'OTHER KEYSTONE ACTIVE' : (kCanAlloc ? 'CLICK TO CHOOSE' : 'REQUIRES TIER 4'))) + '</div>' +
+          '</button>';
+        }
+        out += '</div></div>';
       }
       out += '</div>';
     }
@@ -54983,8 +55313,8 @@ body.gamepad-active .action-cluster {
     var sp = state.progress.skillPoints || 0;
     var spBadge = sp > 0 ? ('<span class="sp-pulse-badge">' + sp + ' SP</span>') : '';
     var out = '<div class="arpg-tabs">' +
-      '<button class="arpg-tab ' + (state.wbTab === 'craft' ? 'active' : '') + '" data-wbtab="craft">' + svgIcon('wrench') + '<span>Craft Slotted Gear</span></button>' +
-      '<button class="arpg-tab ' + (state.wbTab === 'perks' ? 'active' : '') + '" data-wbtab="perks">' + svgIcon('bolt') + '<span>Shop Upgrades</span>' + spBadge + '</button>' +
+      '<button class="arpg-tab ' + (state.wbTab === 'craft' ? 'active' : '') + '" data-wbtab="craft">' + svgIcon('wrench') + '<span>Craft Gear</span></button>' +
+      '<button class="arpg-tab ' + (state.wbTab === 'perks' ? 'active' : '') + '" data-wbtab="perks">' + svgIcon('bolt') + '<span>Skill Tree</span>' + spBadge + '</button>' +
     '</div>';
 
     if (state.wbTab === 'perks') {
@@ -55003,7 +55333,7 @@ body.gamepad-active .action-cluster {
       });
     });
 
-    out += '<p class="modal-desc">Select any equipped gear piece or active weapon to add modifiers, temper rolls, or tune base stats. Modifier slots are strictly capped by rarity (Common 1 → Legendary 5).</p>';
+    out += '<p class="modal-desc">Tune base stats, add or reforge modifiers, and temper individual rolls. Mod caps scale with rarity (Common 1 → Legendary 5).</p>';
     out += '<div class="wb-slot-strip">';
     slots.forEach(function (s) {
       var it = s.item;
@@ -55037,6 +55367,9 @@ body.gamepad-active .action-cluster {
     var addCost = Sys.getWorkbenchActionCost(item, 'add_mod');
     var tuneCost = Sys.getWorkbenchActionCost(item, 'tune_base');
     var rerollCost = Sys.getWorkbenchActionCost(item, 'reroll_mods');
+    var reforgeMode = state.wbReforgeMode === 'offensive' ? 'offensive' : 'any';
+    var activeReforgeCost = reforgeMode === 'offensive' ? (rerollCost + 15) : rerollCost;
+    var synCost = rerollCost + 25;
 
     var subText = item.itemType === 'gear'
       ? (item.rarityName || item.rarity) + ' ' + (Sys.GEAR_SLOTS[item.slot] ? Sys.GEAR_SLOTS[item.slot].label : item.slot) + ' • Armor +' + (item.armor || 0) + ' (Tune +' + curTune + '/' + maxTune + ')'
@@ -55048,15 +55381,24 @@ body.gamepad-active .action-cluster {
     }
 
     var modsHtml = '';
+    var activeSynergyAff = null;
     if (item.affixes && item.affixes.length) {
       item.affixes.forEach(function (aff, idx) {
+        if (aff && aff.stat && String(aff.stat).indexOf('syn_') === 0) {
+          activeSynergyAff = aff;
+        }
         var tRank = aff.temperRank || 0;
         var tCost = Sys.getWorkbenchActionCost(item, 'temper_mod', idx);
         var canTemper = tRank < Sys.MAX_TEMPER_RANK && state.progress.scrap >= tCost;
+        var starHtml = '<span class="wb-temper-pips">';
+        for (var st = 0; st < Sys.MAX_TEMPER_RANK; st++) {
+          starHtml += '<span class="' + (st < tRank ? '' : 'off') + '">★</span>';
+        }
+        starHtml += '</span>';
         modsHtml += '<div class="wb-mod-row">' +
-          '<div class="affix-line">• ' + (aff.label || aff.stat) + '</div>' +
+          '<div class="affix-line">• ' + (aff.label || aff.stat) + starHtml + '</div>' +
           '<button class="btn-blue btn-sm" data-wbact="temper_mod" data-idx="' + idx + '" ' + (canTemper ? '' : 'disabled') + '>' +
-          (tRank >= Sys.MAX_TEMPER_RANK ? 'MAX ★' : ('★ TEMPER ⚙' + tCost)) + '</button>' +
+          (tRank >= Sys.MAX_TEMPER_RANK ? 'MAX ★' : ('+★ ⚙' + tCost)) + '</button>' +
         '</div>';
       });
     } else {
@@ -55067,25 +55409,47 @@ body.gamepad-active .action-cluster {
       ? '<div class="insp-leg">★ ' + item.legendaryEffect.name + ': ' + item.legendaryEffect.desc + '</div>'
       : '';
 
+    var synHtml = '';
+    if (item.itemType !== 'gear') {
+      var canSyn = state.progress.scrap >= synCost;
+      synHtml = '<div class="wb-synergy-box">' +
+        '<div>' +
+          '<div class="wb-synergy-lbl">⚡ Weapon Synergy Slot</div>' +
+          '<div class="wb-synergy-sub">' + (activeSynergyAff ? (activeSynergyAff.label || activeSynergyAff.stat) : 'Forge a Fire/Electric combat synergy onto this weapon') + '</div>' +
+        '</div>' +
+        '<button class="btn-amber btn-sm" data-wbact="reroll_synergy" ' + (canSyn ? '' : 'disabled') + '>🔥⚡ ' + (activeSynergyAff ? 'Reroll' : 'Forge') + ' ⚙' + synCost + '</button>' +
+      '</div>';
+    }
+
     var canAdd = curMods < maxMods && state.progress.scrap >= addCost;
     var canTune = curTune < maxTune && state.progress.scrap >= tuneCost;
-    var canReroll = curMods > 0 && state.progress.scrap >= rerollCost;
+    var canReforge = (curMods > 0 || reforgeMode === 'offensive') && state.progress.scrap >= activeReforgeCost;
+    var reforgeAct = reforgeMode === 'offensive' ? 'reroll_offensive' : 'reroll_mods';
 
     out += '<div class="wb-craft-card" style="border-color:' + col + '">' +
       '<div class="insp-head">' +
         '<div class="insp-icon" style="border-color:' + col + '"><img src="' + getIconDataUrl(item.iconKey, item.toolKey || item.slot) + '" alt="" /></div>' +
         '<div><div class="insp-title" style="color:' + col + '">' + item.name + (curTune > 0 ? (' +' + curTune) : '') + '</div><div class="insp-sub">' + subText + '</div></div>' +
       '</div>' +
-      '<div class="wb-mod-pips"><span style="font-size:11px;font-weight:800;color:#cbd5e1;">Modifiers (' + curMods + '/' + maxMods + ' ' + (item.rarityName || item.rarity) + ' Cap):</span>' + pipsHtml + '</div>' +
-      modsHtml + legHtml +
-      '<div class="wb-actions">' +
-        '<button class="btn-primary" data-wbact="add_mod" ' + (canAdd ? '' : 'disabled') + '>' +
-          (curMods >= maxMods ? 'AT RARITY CAP (' + curMods + '/' + maxMods + ')' : ('＋ ADD MODIFIER ⚙' + addCost)) + '</button>' +
-        '<button class="btn-amber" data-wbact="tune_base" ' + (canTune ? '' : 'disabled') + '>' +
-          (curTune >= maxTune ? 'BASE TUNED MAX' : ('🔧 TUNE ' + (item.itemType === 'gear' ? 'ARMOR' : 'DMG') + ' ⚙' + tuneCost)) + '</button>' +
-        '<button class="btn-slate btn-sm" data-wbact="reroll_mods" ' + (canReroll ? '' : 'disabled') + '>🎲 REFORGE ⚙' + rerollCost + '</button>' +
-        '<button class="btn-blue btn-sm" data-wbact="reroll_offensive" ' + (state.progress.scrap >= (rerollCost + 15) ? '' : 'disabled') + '>🎯 TARGET CRIT/ELEM ⚙' + (rerollCost + 15) + '</button>' +
-        (item.itemType !== 'gear' ? ('<button class="btn-amber btn-sm" data-wbact="reroll_synergy" ' + (state.progress.scrap >= (rerollCost + 25) ? '' : 'disabled') + '>🔥⚡ FORGE SYNERGY ⚙' + (rerollCost + 25) + '</button>') : '') +
+      '<div class="wb-mod-pips"><span style="font-size:11px;font-weight:800;color:#cbd5e1;">Modifiers (' + curMods + '/' + maxMods + ' ' + (item.rarityName || item.rarity) + ' Cap) • Temper +★ per row:</span>' + pipsHtml + '</div>' +
+      modsHtml + legHtml + synHtml +
+      '<div class="wb-pillars">' +
+        '<div class="wb-pillar-box">' +
+          '<div class="wb-pillar-title">1. Base Power (' + curTune + '/' + maxTune + ')</div>' +
+          '<button class="btn-amber" data-wbact="tune_base" ' + (canTune ? '' : 'disabled') + '>' +
+            (curTune >= maxTune ? '✓ BASE TUNED MAX' : ('🔧 TUNE ' + (item.itemType === 'gear' ? 'ARMOR' : 'DMG') + ' +1 ⚙' + tuneCost)) + '</button>' +
+        '</div>' +
+        '<div class="wb-pillar-box">' +
+          '<div class="wb-pillar-title">2. Modifiers (' + curMods + '/' + maxMods + ')</div>' +
+          (curMods < maxMods
+            ? ('<button class="btn-primary" data-wbact="add_mod" ' + (canAdd ? '' : 'disabled') + '>＋ ADD MODIFIER ⚙' + addCost + '</button>')
+            : '') +
+          '<div class="wb-mode-pills">' +
+            '<button class="wb-mode-pill ' + (reforgeMode === 'any' ? 'active' : '') + '" data-wb-reforge-mode="any">Any Mods</button>' +
+            '<button class="wb-mode-pill ' + (reforgeMode === 'offensive' ? 'active' : '') + '" data-wb-reforge-mode="offensive">Crit/Elem Focus</button>' +
+          '</div>' +
+          '<button class="btn-slate btn-sm" data-wbact="' + reforgeAct + '" ' + (canReforge ? '' : 'disabled') + '>🎲 REFORGE (' + (reforgeMode === 'offensive' ? 'Crit/Elem' : 'Any') + ') ⚙' + activeReforgeCost + '</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
     var dupIndices = Sys.findDuplicateBagIndices ? Sys.findDuplicateBagIndices(state.progress) : [];
@@ -55420,7 +55784,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.7.1 — New Weapons, Act Gear Implicits &amp; Boss/Elite Depth</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.7.2 — Expanded Skill Tree, Curved XP Pacing &amp; Streamlined Workbench</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>4-Branch Skill Tree + Tier 5 Keystones:</strong> Added the new <em>Thermal &amp; Arc</em> elemental branch (44 spendable points total) and mutually exclusive Tier 5 Keystones at the end of every branch (choose 1 of 2 build-defining passives; Respec to switch).</li>' +
+          '<li><strong>Rebalanced Passives &amp; Wired Kill-Heal:</strong> Tightened Max HP, Armor, Crit DMG, and Rarity passive curves, renamed Roll Cage T1 to <em>Welded Frame</em>, wired <em>Hydraulic Chassis</em> (3.5% Max HP on kill, 1.5s ICD), and converted <em>Scrap Magnet</em> to +Scrap Find &amp; +Salvage Value.</li>' +
+          '<li><strong>Curved ARPG XP Pacing:</strong> Replaced linear XP scaling with a smooth curved XP table and trimmed Act II–III quest XP by ~20% so a full campaign finishes around Level 26–28 with room to grow into Levels 30–40+.</li>' +
+          '<li><strong>Streamlined 3-Pillar Workbench:</strong> Consolidated crafting into <em>Base Power (Tune)</em>, <em>Modifiers (Smart Add + Any/Crit-Elem Reforge toggle)</em>, a dedicated <em>Weapon Synergy Slot</em>, compact Temper ★ pips, and renamed the second tab to <em>Skill Tree</em>.</li>' +
+        '</ul>' +
+        '<h4><span>v4.7.1 — New Weapons, Act Gear Implicits &amp; Boss/Elite Depth</span></h4>' +
         '<ul>' +
           '<li><strong>3 New Weapon Archetypes (8 Total)</strong>: Added the <strong>Arc-Plasma Cutter</strong> (piercing thermal bolts + Thermal Lance beam), <strong>Rapid Rivet Nailgun</strong> (high-RPM crit carbine + 5-bolt Rivet Barrage), and <strong>Hydraulic Pile-Driver</strong> (seismic shield-breaking crusher + Tectonic Ram stun), each with 2 live-wired Legendary powers.</li>' +
           '<li><strong>Act II &amp; Act III Gear Bases with PoE 2–Style Implicits</strong>: Added 12 new Tier 4 Underground &amp; Tier 5 Corridor/Executive gear bases across all 6 slots carrying built-in <code>[IMPLICIT]</code> stats (Crit, Move Speed, Attack Speed, Max HP, Elemental Damage, Life on Hit).</li>' +
@@ -56482,6 +56853,14 @@ body.gamepad-active .action-cluster {
           renderModalContent();
         }
       }
+      return;
+    }
+
+    var wbModeBtn = e.target.closest('[data-wb-reforge-mode]');
+    if (wbModeBtn) {
+      state.wbReforgeMode = wbModeBtn.getAttribute('data-wb-reforge-mode') || 'any';
+      Audio.playSfx('ui');
+      renderModalContent();
       return;
     }
 
