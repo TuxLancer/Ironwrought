@@ -6208,7 +6208,72 @@ button.skill-node.maxed:disabled {
   }
 }
 
-  </style>
+  
+/* === IRONWROUGHT v4.4.0 STUDIO AUDIO MIXER & VO CONTROLS === */
+.iw-mixer-card {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(24, 30, 42, 0.92), rgba(14, 18, 27, 0.96));
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  border-radius: 10px;
+}
+.iw-mixer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+  text-transform: uppercase;
+}
+.iw-mixer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+@media (max-width: 520px) {
+  .iw-mixer-grid { grid-template-columns: 1fr; }
+}
+.iw-mixer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.iw-mixer-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+.iw-mixer-slider {
+  width: 100%;
+  accent-color: #f59e0b;
+  height: 18px;
+  cursor: pointer;
+}
+.iw-vo-replay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.iw-vo-replay-btn:hover {
+  background: rgba(245, 158, 11, 0.28);
+}
+
+</style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b0e13">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -6232,10 +6297,10 @@ button.skill-node.maxed:disabled {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.1.1</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.4.0</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.3.0</div>
-    <div id="menu-audio-hint">Tap anywhere for Heavy Metal Soundtrack</div>
+    <div id="menu-version" class="menu-version-tag">v4.4.0</div>
+    <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
   <!-- IN-GAME HUD & ANDROID TOUCH CONTROLS -->
@@ -13923,7 +13988,368 @@ button.skill-node.maxed:disabled {
     enumerable: true
   });
 
+
   window.IronBayAudio = api;
+
+  // === IRONWROUGHT v4.4.0 STUDIO AUDIO ENGINE (81 VO + 4 MUSIC + 14 SFX) ===
+  (function initIronwroughtStudioAudio(baseApi) {
+    if (!baseApi) return;
+
+    var STORAGE_KEY = 'ironwrought_audio_mixer_v1';
+    var mixer = { master: 0.90, music: 0.65, voice: 1.00, sfx: 0.85 };
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        ['master', 'music', 'voice', 'sfx'].forEach(function (k) {
+          if (typeof parsed[k] === 'number' && !isNaN(parsed[k])) {
+            mixer[k] = Math.max(0, Math.min(1, parsed[k]));
+          }
+        });
+      }
+    } catch (e) {}
+
+    function saveMixer() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mixer)); } catch (e) {}
+    }
+
+    var STUDIO_SFX_MAP = {
+      wrench: 'assets/audio/sfx/sfx_wrench_slam.mp3',
+      hammer_slam: 'assets/audio/sfx/sfx_wrench_slam.mp3',
+      boss_slam: 'assets/audio/sfx/sfx_wrench_slam.mp3',
+      torch: 'assets/audio/sfx/sfx_molten_fire_burst.mp3',
+      arc_crackle: 'assets/audio/sfx/sfx_electric_arc_crackle.mp3',
+      cables: 'assets/audio/sfx/sfx_electric_arc_crackle.mp3',
+      metal_clang: 'assets/audio/sfx/sfx_shield_clang.mp3',
+      impact: 'assets/audio/sfx/sfx_shield_clang.mp3',
+      dash: 'assets/audio/sfx/sfx_dash_whoosh.mp3',
+      sink_refill: 'assets/audio/sfx/sfx_flask_refill.mp3',
+      pickup: 'assets/audio/sfx/sfx_loot_chime.mp3',
+      upgrade: 'assets/audio/sfx/sfx_loot_chime.mp3',
+      modal_shutter: 'assets/audio/sfx/sfx_blast_door_slide.mp3',
+      modal_close: 'assets/audio/sfx/sfx_blast_door_slide.mp3',
+      portal: 'assets/audio/sfx/sfx_blast_door_slide.mp3',
+      ui: 'assets/audio/sfx/sfx_ui_forged_click.mp3'
+    };
+
+    var CUTSCENE_SFX_SLOTS = {
+      act3_intro_01: 'assets/audio/sfx/act3_intro_01_sfx.mp3',
+      boss_overpass_viaduct_intro: 'assets/audio/sfx/boss_overpass_viaduct_intro_sfx.mp3',
+      zone_vulcanizing_kiln_intro: 'assets/audio/sfx/zone_vulcanizing_kiln_intro_sfx.mp3',
+      boss_iron_drydock_intro: 'assets/audio/sfx/boss_iron_drydock_intro_sfx.mp3',
+      boss_aero_wind_tunnel_intro: 'assets/audio/sfx/boss_aero_wind_tunnel_intro_sfx.mp3'
+    };
+
+    var WORK_ORDER_VO_IDS = {
+      q_act3_viaduct: true,
+      q_act3_kiln: true,
+      q_act3_drydock: true,
+      q_act3_wind_tunnel: true,
+      q_act3_spire: true
+    };
+
+    function resolveMusicUrl(trackName) {
+      var t = String(trackName || 'garage').toLowerCase();
+      if (t === 'menu' || t === 'garage' || t === 'garage_hub') {
+        return 'assets/audio/music/music_garage_hub.mp3';
+      }
+      if (t.indexOf('board_spire') !== -1 || t.indexOf('spire') !== -1 || t.indexOf('act3_finale') !== -1) {
+        return 'assets/audio/music/music_act3_spire_finale.mp3';
+      }
+      if (t.indexOf('boss') !== -1) {
+        return 'assets/audio/music/music_boss_fight.mp3';
+      }
+      return 'assets/audio/music/music_combat.mp3';
+    }
+
+    var studioMusicEl = null;
+    var studioMusicUrl = null;
+    var studioMusicFailed = {};
+    var requestedTrack = null;
+    var voEl = null;
+    var voActive = false;
+    var csSfxEl = null;
+    var sfxPools = {};
+    var sfxLastMs = {};
+    var isHidden = false;
+
+    function effectiveMusicVol() {
+      if (baseApi.isMuted || isHidden) return 0;
+      var duck = voActive ? 0.26 : 1.0;
+      return Math.max(0, Math.min(1, mixer.master * mixer.music * duck));
+    }
+
+    function effectiveVoVol() {
+      if (baseApi.isMuted || isHidden) return 0;
+      return Math.max(0, Math.min(1, mixer.master * mixer.voice));
+    }
+
+    function effectiveSfxVol() {
+      if (baseApi.isMuted || isHidden) return 0;
+      return Math.max(0, Math.min(1, mixer.master * mixer.sfx));
+    }
+
+    function applyStudioVolumes() {
+      if (studioMusicEl) {
+        try { studioMusicEl.volume = effectiveMusicVol(); } catch (e) {}
+      }
+      if (voEl) {
+        try { voEl.volume = effectiveVoVol(); } catch (e) {}
+      }
+      if (csSfxEl) {
+        try { csSfxEl.volume = Math.min(1, effectiveSfxVol() * 0.85); } catch (e) {}
+      }
+    }
+
+    var origPlayMusic = baseApi.playMusic;
+    var origStopMusic = baseApi.stopMusic;
+    var origPlaySfx = baseApi.playSfx;
+    var origToggleMute = baseApi.toggleMute;
+    var origSetHiddenPaused = baseApi.setHiddenPaused;
+    var origUnlock = baseApi.unlock;
+    var origSetVolume = baseApi.setVolume;
+
+    function startStudioMusic(trackName) {
+      var url = resolveMusicUrl(trackName);
+      if (studioMusicFailed[url]) {
+        return origPlayMusic(trackName);
+      }
+      // Stop procedural metal music so tracks never double-play
+      try { origStopMusic(); } catch (e) {}
+      if (studioMusicEl && studioMusicUrl === url) {
+        applyStudioVolumes();
+        if (studioMusicEl.paused && !baseApi.isMuted && !isHidden) {
+          var p0 = studioMusicEl.play();
+          if (p0 && typeof p0.catch === 'function') p0.catch(function () {});
+        }
+        return;
+      }
+      if (studioMusicEl) {
+        try { studioMusicEl.pause(); studioMusicEl.currentTime = 0; } catch (e) {}
+      }
+      var el = new Audio(url);
+      el.loop = true;
+      el.preload = 'auto';
+      el.volume = effectiveMusicVol();
+      el.addEventListener('error', function () {
+        studioMusicFailed[url] = true;
+        if (studioMusicEl === el) {
+          studioMusicEl = null;
+          studioMusicUrl = null;
+        }
+        if (requestedTrack && !baseApi.isMuted && !isHidden) {
+          origPlayMusic(requestedTrack);
+        }
+      });
+      studioMusicEl = el;
+      studioMusicUrl = url;
+      if (!baseApi.isMuted && !isHidden) {
+        var pr = el.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(function () {});
+        }
+      }
+    }
+
+    baseApi.playMusic = function (trackName) {
+      if (!trackName) return;
+      requestedTrack = trackName;
+      startStudioMusic(trackName);
+    };
+
+    baseApi.stopMusic = function () {
+      requestedTrack = null;
+      if (studioMusicEl) {
+        try { studioMusicEl.pause(); studioMusicEl.currentTime = 0; } catch (e) {}
+      }
+      origStopMusic();
+    };
+
+    baseApi.playSfx = function (name) {
+      if (baseApi.isMuted || isHidden) return false;
+      var url = STUDIO_SFX_MAP[name];
+      if (!url) {
+        return origPlaySfx(name);
+      }
+      var now = Date.now();
+      var minGap = (name === 'ui') ? 45 : 70;
+      if (sfxLastMs[name] && (now - sfxLastMs[name]) < minGap) return false;
+      sfxLastMs[name] = now;
+      try {
+        var pool = sfxPools[url];
+        if (!pool) {
+          pool = [];
+          for (var i = 0; i < 3; i++) {
+            var a = new Audio(url);
+            a.preload = 'auto';
+            pool.push(a);
+          }
+          sfxPools[url] = pool;
+        }
+        var chosen = pool[0];
+        for (var j = 0; j < pool.length; j++) {
+          if (pool[j].paused || pool[j].ended) { chosen = pool[j]; break; }
+        }
+        chosen.currentTime = 0;
+        chosen.volume = effectiveSfxVol();
+        var pr = chosen.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(function () { origPlaySfx(name); });
+        }
+        return true;
+      } catch (e) {
+        return origPlaySfx(name);
+      }
+    };
+
+    baseApi.playVo = function (voKey) {
+      if (!voKey) return false;
+      baseApi.stopVo();
+      if (baseApi.isMuted || isHidden) return false;
+      var safeKey = String(voKey).replace(/[^a-zA-Z0-9_\-]/g, '');
+      if (!safeKey) return false;
+      var url = 'assets/audio/vo/' + safeKey + '.mp3';
+      try {
+        var el = new Audio(url);
+        el.preload = 'auto';
+        el.volume = effectiveVoVol();
+        voEl = el;
+        voActive = true;
+        applyStudioVolumes();
+        var finish = function () {
+          if (voEl === el) {
+            voActive = false;
+            applyStudioVolumes();
+          }
+        };
+        el.addEventListener('ended', finish);
+        el.addEventListener('error', finish);
+        var pr = el.play();
+        if (pr && typeof pr.catch === 'function') {
+          pr.catch(finish);
+        }
+        return true;
+      } catch (e) {
+        voActive = false;
+        applyStudioVolumes();
+        return false;
+      }
+    };
+
+    baseApi.stopVo = function () {
+      if (voEl) {
+        try { voEl.pause(); voEl.currentTime = 0; } catch (e) {}
+        voEl = null;
+      }
+      if (csSfxEl) {
+        try { csSfxEl.pause(); csSfxEl.currentTime = 0; } catch (e) {}
+        csSfxEl = null;
+      }
+      voActive = false;
+      applyStudioVolumes();
+    };
+
+    baseApi.playCutsceneSfx = function (slotKey) {
+      if (baseApi.isMuted || isHidden || !slotKey) return false;
+      var url = CUTSCENE_SFX_SLOTS[slotKey];
+      if (!url) return false;
+      try {
+        if (csSfxEl) {
+          try { csSfxEl.pause(); csSfxEl.currentTime = 0; } catch (e) {}
+        }
+        var el = new Audio(url);
+        el.preload = 'auto';
+        el.volume = Math.min(1, effectiveSfxVol() * 0.85);
+        csSfxEl = el;
+        var pr = el.play();
+        if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    baseApi.hasWorkOrderVo = function (questId) {
+      return !!(questId && WORK_ORDER_VO_IDS[questId]);
+    };
+
+    baseApi.toggleMute = function () {
+      var m = origToggleMute();
+      applyStudioVolumes();
+      if (m) {
+        if (studioMusicEl) try { studioMusicEl.pause(); } catch (e) {}
+        if (voEl) try { voEl.pause(); } catch (e) {}
+        if (csSfxEl) try { csSfxEl.pause(); } catch (e) {}
+      } else if (!isHidden) {
+        if (studioMusicEl && requestedTrack) {
+          var p = studioMusicEl.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } else if (requestedTrack) {
+          startStudioMusic(requestedTrack);
+        }
+      }
+      return m;
+    };
+
+    baseApi.setHiddenPaused = function (hidden) {
+      isHidden = !!hidden;
+      origSetHiddenPaused(hidden);
+      applyStudioVolumes();
+      if (isHidden) {
+        if (studioMusicEl) try { studioMusicEl.pause(); } catch (e) {}
+        if (voEl) try { voEl.pause(); } catch (e) {}
+        if (csSfxEl) try { csSfxEl.pause(); } catch (e) {}
+      } else if (!baseApi.isMuted && studioMusicEl && requestedTrack) {
+        var p = studioMusicEl.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    };
+
+    baseApi.unlock = function () {
+      origUnlock();
+      if (!baseApi.isMuted && !isHidden && requestedTrack) {
+        startStudioMusic(requestedTrack);
+      }
+    };
+
+    baseApi.setVolume = function (v) {
+      var clamped = Math.max(0, Math.min(1, Number(v)));
+      if (!isNaN(clamped)) {
+        mixer.master = clamped;
+        saveMixer();
+        origSetVolume(clamped);
+        applyStudioVolumes();
+      }
+    };
+
+    baseApi.setChannelVolume = function (channel, v) {
+      var clamped = Math.max(0, Math.min(1, Number(v)));
+      if (isNaN(clamped)) return mixer[channel];
+      if (channel === 'master' || channel === 'music' || channel === 'voice' || channel === 'sfx') {
+        mixer[channel] = clamped;
+        saveMixer();
+        if (channel === 'master') origSetVolume(clamped);
+        applyStudioVolumes();
+      }
+      return mixer[channel];
+    };
+
+    baseApi.getMixerState = function () {
+      return {
+        master: mixer.master,
+        music: mixer.music,
+        voice: mixer.voice,
+        sfx: mixer.sfx,
+        muted: baseApi.isMuted,
+        musicUrl: studioMusicUrl,
+        voActive: voActive
+      };
+    };
+
+    // Apply saved master volume to Web Audio fallback
+    try { origSetVolume(mixer.master); } catch (e) {}
+  })(api);
+
 })();
 </script>
   <script>/**
@@ -46358,6 +46784,12 @@ button.skill-node.maxed:disabled {
         Audio.playSfx(cfg.sfx);
       }
     }
+    if (Audio && typeof Audio.playVo === 'function' && cfg.art) {
+      Audio.playVo(cfg.art);
+    }
+    if (Audio && typeof Audio.playCutsceneSfx === 'function' && cfg.art) {
+      Audio.playCutsceneSfx(cfg.art);
+    }
 
     if (dom.storySceneTitle) {
       dom.storySceneTitle.textContent = sceneTitle;
@@ -46464,6 +46896,7 @@ button.skill-node.maxed:disabled {
   function closeStoryOverlay() {
     if (!state.storyOpen) return;
     stopCutsceneFxLoop();
+    if (Audio && typeof Audio.stopVo === 'function') Audio.stopVo();
     state.storyOpen = false;
     state.storySlides = [];
     state.storyIndex = 0;
@@ -50852,6 +51285,8 @@ button.skill-node.maxed:disabled {
       dom.modalBox.classList.remove('modal-dealer');
       dom.modalBox.classList.remove('modal-chronicle');
     }
+    state.lastHankVoKey = null;
+    if (wasOpen && Audio && typeof Audio.stopVo === 'function') Audio.stopVo();
     if (wasOpen && Audio && typeof Audio.playSfx === 'function') Audio.playSfx('modal_close');
     if (wasOpen && dom.modalOverlay.classList.contains('open')) {
       dom.modalOverlay.classList.remove('open');
@@ -51303,6 +51738,7 @@ button.skill-node.maxed:disabled {
   function renderQuestNpcModalHtml() {
     var qs = getQuestUiState();
     var statusText = 'ALL ORDERS CLEARED';
+    var activeVoKey = null;
     var statusCls = '';
     var dialogue = 'Every bay is running smooth and every work order on my clipboard is stamped complete! Keep grinding the zones for legendary loot, kid.';
     var cardHtml = '';
@@ -51315,12 +51751,14 @@ button.skill-node.maxed:disabled {
         statusText = 'WORK ORDER COMPLETE!';
         statusCls = 'ready';
         dialogue = aq.dialogueComplete;
+        if (Audio && Audio.hasWorkOrderVo && Audio.hasWorkOrderVo(aq.id)) activeVoKey = aq.id + '_complete';
         actionsHtml = '<button class="btn-amber" data-quest-act="claim">🏆 Claim Quest Reward</button>' +
           '<button class="btn-slate" data-quest-act="close">💬 Talk Later</button>';
       } else {
         statusText = 'ACTIVE WORK ORDER';
         statusCls = '';
         dialogue = aq.dialogueProgress;
+        if (Audio && Audio.hasWorkOrderVo && Audio.hasWorkOrderVo(aq.id)) activeVoKey = aq.id + '_progress';
         actionsHtml = '<button class="btn-slate" data-quest-act="close">💬 Talk Later</button>';
       }
       var aqLore = getLore();
@@ -51348,6 +51786,7 @@ button.skill-node.maxed:disabled {
       statusText = 'NEW WORK ORDER AVAILABLE';
       statusCls = 'avail';
       dialogue = av.dialogueIntro || 'Got a fresh work order on the board. Think you can handle it?';
+      if (Audio && Audio.hasWorkOrderVo && Audio.hasWorkOrderVo(av.id)) activeVoKey = av.id + '_intro';
       var avLore = getLore();
       var avNote = (avLore && avLore.QUEST_LORE && avLore.QUEST_LORE[av.id] && avLore.QUEST_LORE[av.id].storyNote) || '';
       cardHtml = '<div class="work-order-card">' +
@@ -51411,7 +51850,12 @@ button.skill-node.maxed:disabled {
         bListHtml +
         '<div class="rpg-dialog-actions"><button class="btn-slate" data-quest-act="close">💬 Close</button></div>';
     } else {
-      bodyHtml = '<div class="hank-quote-panel">' + dialogue + '</div>' +
+      var voBtnHtml = activeVoKey ? ('<div><button type="button" class="iw-vo-replay-btn" data-vo-replay="' + activeVoKey + '">🔊 Replay Briefing</button></div>') : '';
+      if (activeVoKey && Audio && typeof Audio.playVo === 'function' && state.lastHankVoKey !== activeVoKey) {
+        state.lastHankVoKey = activeVoKey;
+        Audio.playVo(activeVoKey);
+      }
+      bodyHtml = '<div class="hank-quote-panel">' + dialogue + voBtnHtml + '</div>' +
         cardHtml +
         '<div class="rpg-dialog-actions">' + actionsHtml + '</div>';
     }
@@ -51821,6 +52265,18 @@ button.skill-node.maxed:disabled {
         '<span>⚙ ' + scrap + ' Scrap</span>' +
       '</span>' +
     '</div>' +
+    (function () {
+      var _mx = (Audio && Audio.getMixerState) ? Audio.getMixerState() : {master:0.9,music:0.65,voice:1,sfx:0.85};
+      return '<div class="iw-mixer-card">' +
+        '<div class="iw-mixer-head"><span>🔊 STUDIO AUDIO MIXER</span><span>' + (isMuted ? 'MUTED' : 'LIVE') + '</span></div>' +
+        '<div class="iw-mixer-grid">' +
+          '<label class="iw-mixer-row"><span class="iw-mixer-label"><span>Master</span><span data-mx-val="master">' + Math.round(_mx.master*100) + '%</span></span><input class="iw-mixer-slider" type="range" min="0" max="100" value="' + Math.round(_mx.master*100) + '" data-mx-ch="master"></label>' +
+          '<label class="iw-mixer-row"><span class="iw-mixer-label"><span>Music</span><span data-mx-val="music">' + Math.round(_mx.music*100) + '%</span></span><input class="iw-mixer-slider" type="range" min="0" max="100" value="' + Math.round(_mx.music*100) + '" data-mx-ch="music"></label>' +
+          '<label class="iw-mixer-row"><span class="iw-mixer-label"><span>Voice Acting</span><span data-mx-val="voice">' + Math.round(_mx.voice*100) + '%</span></span><input class="iw-mixer-slider" type="range" min="0" max="100" value="' + Math.round(_mx.voice*100) + '" data-mx-ch="voice"></label>' +
+          '<label class="iw-mixer-row"><span class="iw-mixer-label"><span>Sound FX</span><span data-mx-val="sfx">' + Math.round(_mx.sfx*100) + '%</span></span><input class="iw-mixer-slider" type="range" min="0" max="100" value="' + Math.round(_mx.sfx*100) + '" data-mx-ch="sfx"></label>' +
+        '</div>' +
+      '</div>';
+    })() +
     '<div class="pause-btn-stack">' +
       '<button class="btn-primary pause-action-btn" data-pause-action="resume">▶ Resume Game</button>' +
       '<button class="btn-amber pause-action-btn" data-pause-action="save_slots">💾 Save / Load Game</button>' +
@@ -52058,7 +52514,16 @@ button.skill-node.maxed:disabled {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.3.0 — Act III: The Redline Corridor &amp; Dual-Target Build</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.4.0 — Full Voice Acting, Studio Soundtrack &amp; SFX</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>81 Voiced Dialogue Lines</strong>: Full ElevenLabs voice acting across all 66 campaign cutscene beats (Acts I–III &amp; Chronicle Archive replays) plus all 15 Act III Chief Hank Work Order briefings with an inline Replay Briefing button.</li>' +
+          '<li><strong>4 Studio Instrumental Tracks</strong>: Dynamic looping soundtrack for Garage Hub, Combat, Boss Fights, and the Act III Board Spire Finale with automatic music ducking during voice lines.</li>' +
+          '<li><strong>14 Studio Sound Effects</strong>: Bespoke combat &amp; UI SFX (wrench-hammer slam, molten fire burst, electric arc crackle, shield clang, dash whoosh, flask refill, loot chime, blast door slide, forged UI click) plus 5 Act III cutscene cues.</li>' +
+          '<li><strong>Studio Audio Mixer</strong>: Independent Master, Music, Voice Acting, and Sound FX volume sliders inside the Pause Menu, saved automatically.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.3.0 — Act III: The Redline Corridor</span><span class="badge">ACT III</span></h4>' +
         '<ul>' +
           '<li><b>Act III Campaign (Zones 11–15):</b> Chase the Ironwrought Board up <em>The Overpass Viaduct</em>, <em>The Vulcanizing Kiln</em>, <em>The Iron Drydock</em>, <em>The Aero Wind-Tunnel</em>, and <em>The Board Spire</em> across 5 handcrafted 64×64 sectors, 5 new Work Orders, and 5 repeatable Hank Bounties.</li>' +
           '<li><b>5 New Souls-Like Bosses:</b> Face <em>The Tollgater — Semi-Rig Colossus</em>, <em>Vulcan Tread-Reaper</em>, <em>Gantry Dreadnought — Crane-Lord</em>, <em>Mach-Zero Turbine Seraph</em>, and <em>Chairman Vance — The Redline Sovereign</em>.</li>' +
@@ -53715,5 +54180,31 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<script>
+(function wireV440AudioControls() {
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var ch = t.getAttribute('data-mx-ch');
+    if (!ch) return;
+    var pct = Math.max(0, Math.min(100, parseInt(t.value, 10) || 0));
+    if (window.IronBayAudio && typeof window.IronBayAudio.setChannelVolume === 'function') {
+      window.IronBayAudio.setChannelVolume(ch, pct / 100);
+    }
+    var lbl = document.querySelector('[data-mx-val="' + ch + '"]');
+    if (lbl) lbl.textContent = pct + '%';
+  });
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-vo-replay]') : null;
+    if (!btn) return;
+    var key = btn.getAttribute('data-vo-replay');
+    if (key && window.IronBayAudio && typeof window.IronBayAudio.playVo === 'function') {
+      window.IronBayAudio.playVo(key);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
