@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.7</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.8</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.7</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.8</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -25983,8 +25983,8 @@ body.gamepad-active .action-cluster {
       var hasHalfFloat = isWebGL2
         ? !!(gl && gl.getExtension('EXT_color_buffer_float'))
         : !!(gl && gl.getExtension('OES_texture_half_float') && gl.getExtension('OES_texture_half_float_linear'));
-      // v4.5.7: Use safe 8-bit UnsignedByteType on mobile to cut bloom VRAM in half and prevent HalfFloat overflow/whiteouts
-      var useHdr = !isMobile && hasHalfFloat && (THREE.HalfFloatType !== undefined);
+      // v4.5.8: Keep HDR HalfFloat + ACES Filmic sRGB gamma on mobile (NaN/Inf shader clamps prevent whiteouts)
+      var useHdr = hasHalfFloat && (THREE.HalfFloatType !== undefined);
       var rtType = useHdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
 
       var rtOpts = {
@@ -53186,7 +53186,13 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.7 — WebGL Stability &amp; White-Screen Fix</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.8 — Mobile Lighting &amp; Gamma Hotfix</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Restored Mobile HDR &amp; ACES Gamma</strong>: Re-enabled the HDR HalfFloat + ACES Filmic tone-mapping and sRGB gamma pass on mobile devices (fixing the overly dark shadows from v4.5.7) while keeping all NaN/Infinity shader clamps, WebGL context-loss auto-recovery, and crash-proof game loop guards active.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.7 — WebGL Stability &amp; White-Screen Fix</span><span class="badge">STABILITY</span></h4>' +
         '<ul>' +
           '<li><strong>WebGL Context-Loss Recovery</strong>: Added automatic <code>webglcontextlost</code> / <code>webglcontextrestored</code> recovery that re-initializes PBR lighting, bloom targets, and GPU textures without needing to restart the game.</li>' +
           '<li><strong>Bloom Shader &amp; Mobile VRAM Hardening</strong>: Added NaN/Infinity pixel guards and HDR clamping across all bloom passes and switched mobile bloom buffers to 8-bit <code>UnsignedByteType</code> (halving bloom VRAM usage and preventing float16 whiteout blowouts).</li>' +
