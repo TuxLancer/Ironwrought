@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.5</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.7</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.5</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.7</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -25879,11 +25879,15 @@ body.gamepad-active .action-cluster {
     'varying vec2 vUv;',
     'void main() {',
     '  vec3 c = texture2D(tDiffuse, vUv).rgb;',
+    '  if (!(c.r >= 0.0 && c.r <= 65000.0)) c.r = 0.0;',
+    '  if (!(c.g >= 0.0 && c.g <= 65000.0)) c.g = 0.0;',
+    '  if (!(c.b >= 0.0 && c.b <= 65000.0)) c.b = 0.0;',
+    '  c = min(c, vec3(12.0));',
     '  float br = max(c.r, max(c.g, c.b));',
     '  float rq = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);',
     '  rq = (rq * rq) / max(4.0 * uKnee, 0.0001);',
     '  float contrib = max(rq, br - uThreshold) / max(br, 0.0001);',
-    '  gl_FragColor = vec4(c * max(contrib, 0.0), 1.0);',
+    '  gl_FragColor = vec4(min(c * max(contrib, 0.0), vec3(8.0)), 1.0);',
     '}'
   ].join('\n');
 
@@ -25897,7 +25901,10 @@ body.gamepad-active .action-cluster {
     '  sum += texture2D(tDiffuse, vUv - uDirection * 1.384615).rgb * 0.316216;',
     '  sum += texture2D(tDiffuse, vUv + uDirection * 3.230769).rgb * 0.070270;',
     '  sum += texture2D(tDiffuse, vUv - uDirection * 3.230769).rgb * 0.070270;',
-    '  gl_FragColor = vec4(sum, 1.0);',
+    '  if (!(sum.r >= 0.0 && sum.r <= 65000.0)) sum.r = 0.0;',
+    '  if (!(sum.g >= 0.0 && sum.g <= 65000.0)) sum.g = 0.0;',
+    '  if (!(sum.b >= 0.0 && sum.b <= 65000.0)) sum.b = 0.0;',
+    '  gl_FragColor = vec4(min(sum, vec3(8.0)), 1.0);',
     '}'
   ].join('\n');
 
@@ -25920,10 +25927,19 @@ body.gamepad-active .action-cluster {
     'void main() {',
     '  vec3 baseCol = texture2D(tScene, vUv).rgb;',
     '  vec3 bloomCol = texture2D(tBloom, vUv).rgb;',
+    '  if (!(baseCol.r >= 0.0 && baseCol.r <= 65000.0)) baseCol.r = 0.0;',
+    '  if (!(baseCol.g >= 0.0 && baseCol.g <= 65000.0)) baseCol.g = 0.0;',
+    '  if (!(baseCol.b >= 0.0 && baseCol.b <= 65000.0)) baseCol.b = 0.0;',
+    '  if (!(bloomCol.r >= 0.0 && bloomCol.r <= 65000.0)) bloomCol.r = 0.0;',
+    '  if (!(bloomCol.g >= 0.0 && bloomCol.g <= 65000.0)) bloomCol.g = 0.0;',
+    '  if (!(bloomCol.b >= 0.0 && bloomCol.b <= 65000.0)) bloomCol.b = 0.0;',
+    '  baseCol = min(baseCol, vec3(16.0));',
+    '  bloomCol = min(bloomCol, vec3(8.0));',
     '  vec3 col = baseCol + bloomCol * uBloomStrength;',
     '  if (uUseAces > 0.5) {',
-    '    col = acesFilmic(col * uExposure);',
-    '    col = pow(col, vec3(1.0 / 2.2));',
+    '    float safeExp = clamp(uExposure, 0.25, 2.5);',
+    '    col = acesFilmic(col * safeExp);',
+    '    col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));',
     '  } else {',
     '    col = clamp(col, 0.0, 1.0);',
     '  }',
@@ -25967,7 +25983,8 @@ body.gamepad-active .action-cluster {
       var hasHalfFloat = isWebGL2
         ? !!(gl && gl.getExtension('EXT_color_buffer_float'))
         : !!(gl && gl.getExtension('OES_texture_half_float') && gl.getExtension('OES_texture_half_float_linear'));
-      var useHdr = hasHalfFloat && (THREE.HalfFloatType !== undefined);
+      // v4.5.7: Use safe 8-bit UnsignedByteType on mobile to cut bloom VRAM in half and prevent HalfFloat overflow/whiteouts
+      var useHdr = !isMobile && hasHalfFloat && (THREE.HalfFloatType !== undefined);
       var rtType = useHdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
 
       var rtOpts = {
@@ -26077,7 +26094,10 @@ body.gamepad-active .action-cluster {
 
   function renderWithBloom(renderer, scene, camera) {
     if (!renderer || !scene || !camera) return;
+    var glCtx = renderer.getContext ? renderer.getContext() : null;
+    if (glCtx && typeof glCtx.isContextLost === 'function' && glCtx.isContextLost()) return;
     if (!_bloom || !_bloom.enabled) {
+      renderer.setRenderTarget(null);
       renderer.render(scene, camera);
       return;
     }
@@ -26134,20 +26154,27 @@ body.gamepad-active .action-cluster {
       // 4. Composite + Light ACES Filmic Tone Mapping to screen
       _bloom.compositeMat.uniforms.tScene.value = _bloom.sceneRT.texture;
       _bloom.compositeMat.uniforms.tBloom.value = _bloom.blurRTB.texture;
-      _bloom.compositeMat.uniforms.uExposure.value = renderer.toneMappingExposure || 1.08;
+      var safeExp = (typeof renderer.toneMappingExposure === 'number' && isFinite(renderer.toneMappingExposure))
+        ? Math.max(0.25, Math.min(2.5, renderer.toneMappingExposure))
+        : 1.08;
+      _bloom.compositeMat.uniforms.uExposure.value = safeExp;
       _bloom.quadMesh.material = _bloom.compositeMat;
       renderer.setRenderTarget(null);
       renderer.render(_bloom.postScene, _bloom.postCamera);
     } catch (e) {
       _bloom.enabled = false;
-      renderer.setRenderTarget(null);
+      try {
+        renderer.setRenderTarget(null);
+        renderer.toneMapping = prevTM;
+        renderer.outputEncoding = prevEnc;
+        renderer.render(scene, camera);
+      } catch (e2) {}
+      return;
+    } finally {
+      try { renderer.setRenderTarget(null); } catch (e3) {}
       renderer.toneMapping = prevTM;
       renderer.outputEncoding = prevEnc;
-      renderer.render(scene, camera);
-      return;
     }
-    renderer.toneMapping = prevTM;
-    renderer.outputEncoding = prevEnc;
   }
 
   // =========================================================================
@@ -45481,6 +45508,7 @@ body.gamepad-active .action-cluster {
             role: 'HIGH-ENERGY SIGNATURE DETECTED',
             title: (b0.title || 'BOSS ENCOUNTER') + ' — APPROACHING',
             art: arenaArt,
+            noVo: true,
             cam: 'kb-zoom-in',
             fx: 'raid',
             light: 'weld',
@@ -46064,6 +46092,58 @@ body.gamepad-active .action-cluster {
     three.playerMesh = Models3D.createMechanicRig();
     rigObj(three.playerMesh).visible = false;
     three.scene.add(rigObj(three.playerMesh));
+
+    // v4.5.7: WebGL Context-Loss & Automatic Recovery (prevents permanent white screen on mobile GPU resets)
+    if (dom.gameCanvas && !dom.gameCanvas.__iwContextGuardsBound) {
+      dom.gameCanvas.__iwContextGuardsBound = true;
+      dom.gameCanvas.addEventListener('webglcontextlost', function (ev) {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        state.webglContextLost = true;
+        if (typeof showToast === 'function') {
+          showToast('⚠️ Graphics interrupted — restoring renderer...', '#f59e0b', { duration: 4.0 });
+        }
+      }, false);
+      dom.gameCanvas.addEventListener('webglcontextrestored', function () {
+        state.webglContextLost = false;
+        try {
+          if (three.renderer) {
+            three.renderer.setRenderTarget(null);
+            if (window.IronBayLighting3D && window.IronBayLighting3D.initRendererPBR) {
+              window.IronBayLighting3D.initRendererPBR(three.renderer, three.scene);
+            }
+            if (window.IronBayLighting3D && window.IronBayLighting3D.initBloom) {
+              window.IronBayLighting3D.initBloom(three.renderer, vpW, vpH, { isMobile: isMobilePerf });
+            }
+            // Re-upload all scene textures & materials into the restored WebGL context
+            if (three.scene && typeof three.scene.traverse === 'function') {
+              three.scene.traverse(function (obj) {
+                var mats = obj && obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+                for (var mi = 0; mi < mats.length; mi++) {
+                  var mt = mats[mi];
+                  if (!mt) continue;
+                  mt.needsUpdate = true;
+                  var texKeys = ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap'];
+                  for (var ti = 0; ti < texKeys.length; ti++) {
+                    if (mt[texKeys[ti]]) mt[texKeys[ti]].needsUpdate = true;
+                  }
+                }
+              });
+            }
+            // Refresh studio environment map & viewport dimensions
+            if (state.map && window.IronBayLighting3D && window.IronBayLighting3D.getStudioEnvMap) {
+              var restoredEnv = window.IronBayLighting3D.getStudioEnvMap(three.renderer, state.map.theme || 'garage');
+              if (restoredEnv && three.scene) three.scene.environment = restoredEnv;
+            }
+            resizeViewport();
+            if (typeof showToast === 'function') {
+              showToast('✅ Graphics restored!', '#4ade80', { duration: 2.2 });
+            }
+          }
+        } catch (restoreErr) {
+          console.error('[IRONWROUGHT] WebGL context restore error:', restoreErr);
+        }
+      }, false);
+    }
 
     if (ASSETS.menu_banner_3d && dom.menuBannerImg) {
       dom.menuBannerImg.src = ASSETS.menu_banner_3d;
@@ -47120,11 +47200,17 @@ body.gamepad-active .action-cluster {
         Audio.playSfx(cfg.sfx);
       }
     }
-    if (Audio && typeof Audio.playVo === 'function' && cfg.art) {
-      Audio.playVo(cfg.art);
-    }
-    if (Audio && typeof Audio.playCutsceneSfx === 'function' && cfg.art) {
-      Audio.playCutsceneSfx(cfg.art);
+    // v4.5.6: Suppress mismatched zone-intro VO on boss approach stinger slides (or any slide with noVo: true)
+    var suppressSlideVo = !!(slide && (slide.noVo || slide.vo === false || (typeof slide.id === 'string' && slide.id.indexOf('boss_stinger_approach_') === 0)));
+    if (suppressSlideVo) {
+      if (Audio && typeof Audio.stopVo === 'function') Audio.stopVo();
+    } else {
+      if (Audio && typeof Audio.playVo === 'function' && cfg.art) {
+        Audio.playVo(cfg.art);
+      }
+      if (Audio && typeof Audio.playCutsceneSfx === 'function' && cfg.art) {
+        Audio.playCutsceneSfx(cfg.art);
+      }
     }
 
     if (dom.storySceneTitle) {
@@ -47279,6 +47365,13 @@ body.gamepad-active .action-cluster {
     state.env = three.mapHandles;
     createPlayerAt(state.map.spawn);
     if (healFull) state.player.hp = state.player.maxHp;
+    state.camera.shake = 0;
+    state.camera.kickX = 0;
+    state.camera.kickY = 0;
+    state.hitstopTimer = 0;
+    if (three.renderer && typeof three.renderer.setRenderTarget === 'function') {
+      try { three.renderer.setRenderTarget(null); } catch (e) {}
+    }
     snapCameraToPlayer();
 
     dom.btnReturnGarage.style.display = 'none';
@@ -47987,6 +48080,7 @@ body.gamepad-active .action-cluster {
                 role: 'HIGH-ENERGY SIGNATURE DETECTED',
                 title: (b0.title || 'BOSS ENCOUNTER') + ' — APPROACHING',
                 art: arenaArt,
+                noVo: true,
                 cam: 'kb-zoom-in',
                 fx: 'raid',
                 light: 'weld',
@@ -48507,7 +48601,7 @@ body.gamepad-active .action-cluster {
           openStorySlides(dSlides, epilogueSlides ? function () {
             openStorySlides(epilogueSlides);
           } : null);
-        }, 1350);
+        }, 2800);
       } else if (epilogueSlides) {
         if (shouldShowEpilogue) sf.epilogueSeen = true;
         if (shouldShowAct2Epilogue) sf.act2EpilogueSeen = true;
@@ -48519,7 +48613,7 @@ body.gamepad-active .action-cluster {
           state.bossDefeatDialogueTimer = null;
           if (state.mode !== 'zone' || state.currentZoneId !== epZoneId) return;
           openStorySlides(epilogueSlides);
-        }, 1350);
+        }, 2800);
       }
     } else if (enemy.isElite) {
       var eliteChance = typeof enemy.dropChance === 'number' ? enemy.dropChance : (Sys.getDropChance ? Sys.getDropChance('elite') : 0.75);
@@ -49515,18 +49609,26 @@ body.gamepad-active .action-cluster {
     updateLevelUpAuraState(dt);
     updateBossBar();
 
-    // Smooth camera follow + shake
+    // Smooth camera follow + shake (v4.5.7: NaN/Infinity guards prevent broken projection)
+    if (!isFinite(p.x) || !isFinite(p.y)) {
+      var sp = (state.map && state.map.spawn) ? state.map.spawn : { x: 9, y: 9 };
+      p.x = sp.x;
+      p.y = sp.y;
+    }
+    if (!isFinite(state.camera.x)) state.camera.x = p.x;
+    if (!isFinite(state.camera.y)) state.camera.y = p.y;
     state.camera.x = Sys.lerp(state.camera.x, p.x, Math.min(1, dt * 8));
     state.camera.y = Sys.lerp(state.camera.y, p.y, Math.min(1, dt * 8));
     var sxShake = 0, syShake = 0;
+    if (!isFinite(state.camera.shake)) state.camera.shake = 0;
     if (state.camera.shake > 0) {
-      var shakeAmp = state.camera.shake * (state.hitstopTimer > 0 ? 1.25 : 1.0);
+      var shakeAmp = Math.min(2.0, state.camera.shake * (state.hitstopTimer > 0 ? 1.25 : 1.0));
       sxShake = (Math.random() - 0.5) * shakeAmp;
       syShake = (Math.random() - 0.5) * shakeAmp;
       state.camera.shake = Math.max(0, state.camera.shake - dt * 2.15);
     }
-    var kx = state.camera.kickX || 0;
-    var ky = state.camera.kickY || 0;
+    var kx = isFinite(state.camera.kickX) ? state.camera.kickX : 0;
+    var ky = isFinite(state.camera.kickY) ? state.camera.kickY : 0;
     if (Math.abs(kx) > 0.002 || Math.abs(ky) > 0.002) {
       var kDecay = Math.exp(-13 * dt);
       state.camera.kickX = kx * kDecay;
@@ -51015,7 +51117,7 @@ body.gamepad-active .action-cluster {
   var _lastMinimapTs = 0;
   var _lastMinimapZone = '';
   function render() {
-    if (document.hidden) return;
+    if (document.hidden || state.webglContextLost) return;
     if (state.mode === 'menu' || !state.player) {
       hudCtx.clearRect(0, 0, vpW, vpH);
       return;
@@ -53084,7 +53186,22 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.5 — Matte Gritty Garage Floor &amp; Amber Shop Lamps</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.7 — WebGL Stability &amp; White-Screen Fix</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>WebGL Context-Loss Recovery</strong>: Added automatic <code>webglcontextlost</code> / <code>webglcontextrestored</code> recovery that re-initializes PBR lighting, bloom targets, and GPU textures without needing to restart the game.</li>' +
+          '<li><strong>Bloom Shader &amp; Mobile VRAM Hardening</strong>: Added NaN/Infinity pixel guards and HDR clamping across all bloom passes and switched mobile bloom buffers to 8-bit <code>UnsignedByteType</code> (halving bloom VRAM usage and preventing float16 whiteout blowouts).</li>' +
+          '<li><strong>Crash-Proof Game Loop</strong>: Hardened <code>requestAnimationFrame(loop)</code> with isolated error recovery and camera/player NaN guards so a transient combat or VFX hitch can never freeze or break rendering.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.6 — Boss Cutscene VO &amp; Victory Pacing</span><span class="badge">POLISH</span></h4>' +
+        '<ul>' +
+          '<li><strong>Boss Intro VO Fix</strong>: Removed the mismatched zone-intro voice-over from the opening &ldquo;Boss Chamber Approaching&rdquo; warning slide in both live boss encounters and Chronicle Archive replays while preserving the tense chamber drone and the boss&#39;s own voice-over on reveal.</li>' +
+          '<li><strong>Boss Defeat Cutscene Pause</strong>: Extended the delay after defeating a boss from 1.35s to 2.8s so the death explosion, loot burst, and victory toast breathe before the defeat cutscene opens.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.5 — Matte Gritty Garage Floor &amp; Amber Shop Lamps</span><span class="badge">VISUAL</span></h4>' +
         '<ul>' +
           '<li><strong>Reduced Garage Floor Glare</strong>: Raised Garage concrete/bay floor tile roughness to weathered matte shop concrete and softened oil puddles to a subtle dark satin sheen so overhead lights no longer create blown-out bright spots.</li>' +
           '<li><strong>Warm Yellow/Amber Overhead Lamps</strong>: Shifted the Garage overhead bay fixtures, volumetric downcast light shafts, and wall/bench shop tubes from cool cyan-white to a warm yellow/amber sodium-vapor glow matching the game&#39;s dark industrial look.</li>' +
@@ -55184,19 +55301,38 @@ body.gamepad-active .action-cluster {
     credit: 'Dad'
   };
 
+  var _lastLoopErrTs = 0;
   function loop(ts) {
-    pollGamepad();
+    // v4.5.7: Always schedule next frame first and isolate errors so the render loop can never permanently die
+    requestAnimationFrame(loop);
+    try { pollGamepad(); } catch (gpErr) {}
     if (!state.lastTs) state.lastTs = ts;
     var dt = Math.max(0, Math.min(0.05, (ts - state.lastTs) / 1000));
+    if (!isFinite(dt)) dt = 0.016;
     state.lastTs = ts;
     var simDt = dt;
     if (state.hitstopTimer > 0) {
       state.hitstopTimer = Math.max(0, state.hitstopTimer - dt);
       simDt = dt * 0.05;
     }
-    update(simDt);
-    render();
-    requestAnimationFrame(loop);
+    if (!state.webglContextLost) {
+      try {
+        update(simDt);
+      } catch (updErr) {
+        if (ts - _lastLoopErrTs > 2000) {
+          _lastLoopErrTs = ts;
+          console.error('[IRONWROUGHT] update() error recovered:', updErr);
+        }
+      }
+      try {
+        render();
+      } catch (rndErr) {
+        if (ts - _lastLoopErrTs > 2000) {
+          _lastLoopErrTs = ts;
+          console.error('[IRONWROUGHT] render() error recovered:', rndErr);
+        }
+      }
+    }
   }
 
   enforceTwoWeaponLoadout();
