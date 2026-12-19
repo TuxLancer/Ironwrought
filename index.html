@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.8</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.9</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.8</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.9</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -21395,13 +21395,17 @@ body.gamepad-active .action-cluster {
     };
     var palette = ZONE_BREAKABLE_PALETTE[zoneId] || ZONE_BREAKABLE_PALETTE.salvage_yard;
 
-    // v3.1: Convert any static oil_drum / tire_stack decorative props into real destructibles
-    // so every barrel and tire stack on the map actually breaks when hit!
+    // v3.1 / v4.5.9: Convert static oil_drum / tire_stack props into breakables,
+    // strictly excluding extraction platform pads so nothing sits on the portal!
+    var _portalCheck = built.portal || null;
     if (Array.isArray(built.props) && built.props.length) {
       var keptProps = [];
       for (var cpi = 0; cpi < built.props.length; cpi++) {
         var cp = built.props[cpi];
         if (cp && (cp.type === 'oil_drum' || cp.type === 'tire_stack')) {
+          if (_portalCheck && Math.hypot(cp.x - _portalCheck.x, cp.y - _portalCheck.y) < 3.0) {
+            continue; // v4.5.9: Never leave destructibles on extraction platforms
+          }
           var convScrap = 3 + lv * 2 + Math.floor(rng() * (3 + lv));
           built.crates.push(makeCrate(cp.x, cp.y, lv, {
             kind: cp.type,
@@ -21452,7 +21456,7 @@ body.gamepad-active .action-cluster {
       if (!tileIsFloor(tx, ty)) return false;
       // Keep clear of spawn and portal
       if (Math.hypot(wx - spawn.x, wy - spawn.y) < 3.6) return false;
-      if (portal && Math.hypot(wx - portal.x, wy - portal.y) < 3.0) return false;
+      if (portal && Math.hypot(wx - portal.x, wy - portal.y) < 3.2) return false;
       // Keep boss room interior & entry clear
       if (br) {
         if (wx >= br.x - 1.5 && wx <= br.x + br.w + 1.5 && wy >= br.y - 1.5 && wy <= br.y + br.h + 1.5) {
@@ -21542,6 +21546,12 @@ body.gamepad-active .action-cluster {
         placedNeighbors++;
         added++;
       }
+    }
+    // v4.5.9: Final safety pass guaranteeing zero destructibles overlap extraction platforms
+    if (portal && Array.isArray(built.crates)) {
+      built.crates = built.crates.filter(function (cr) {
+        return !cr || Math.hypot(cr.x - portal.x, cr.y - portal.y) >= 3.0;
+      });
     }
   }
 
@@ -42968,6 +42978,11 @@ body.gamepad-active .action-cluster {
       }
     };
     var spec = ARENA_SPECS[key] || ARENA_SPECS.foundry_floor;
+    // v4.5.9: Persist exact circular deck bounds & elemental moat type for runtime hazard checks
+    br._arenaCx = cx;
+    br._arenaCz = cz;
+    br._arenaR = R;
+    br._surroundMode = spec.surroundMode;
 
     // Helper for angle difference
     function angleDiff(a, b) {
@@ -43118,18 +43133,38 @@ body.gamepad-active .action-cluster {
         hp.rotation.y = -ha;
       }
     } else if (spec.grateMode === 'busbar_rings' || spec.grateMode === 'core_conduits') {
-      // Glowing concentric plasma/black-arc energy conduits inlaid into the deck
-      var ring1 = new THREE.Mesh(new THREE.RingGeometry(R * 0.34, R * 0.39, 32), grateGlowMat);
+      // v4.5.9: Subtle semi-transparent concentric deck inlays (toned down so boss telegraphs pop)
+      var deckRingMat = new THREE.MeshStandardMaterial({
+        color: spec.accentColor,
+        emissive: spec.accentEmissive,
+        emissiveIntensity: 0.58,
+        roughness: 0.35,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false
+      });
+      var deckRingOuterMat = spec.grateMode === 'core_conduits'
+        ? new THREE.MeshStandardMaterial({
+            color: 0x7dd3fc,
+            emissive: 0x00e5ff,
+            emissiveIntensity: 0.62,
+            roughness: 0.32,
+            transparent: true,
+            opacity: 0.38,
+            depthWrite: false
+          })
+        : deckRingMat;
+      var ring1 = new THREE.Mesh(new THREE.RingGeometry(R * 0.34, R * 0.39, 32), deckRingMat);
       ring1.rotation.x = -Math.PI * 0.5;
       ring1.position.set(cx, 0.08, cz);
       arenaGroup.add(ring1);
-      var ring2 = new THREE.Mesh(new THREE.RingGeometry(R * 0.70, R * 0.75, 32), spec.grateMode === 'core_conduits' ? new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x00e5ff, emissiveIntensity: 2.3, roughness: 0.15 }) : grateGlowMat);
+      var ring2 = new THREE.Mesh(new THREE.RingGeometry(R * 0.70, R * 0.75, 32), deckRingOuterMat);
       ring2.rotation.x = -Math.PI * 0.5;
       ring2.position.set(cx, 0.08, cz);
       arenaGroup.add(ring2);
       for (var ri2 = 0; ri2 < 4; ri2++) {
         var ra = (ri2 / 4) * Math.PI * 2 + Math.PI * 0.25;
-        var spoke = addBox(arenaGroup, R * 0.68, 0.016, 0.14, grateGlowMat, cx + Math.cos(ra) * (R * 0.52), 0.08, cz + Math.sin(ra) * (R * 0.52));
+        var spoke = addBox(arenaGroup, R * 0.68, 0.016, 0.14, deckRingMat, cx + Math.cos(ra) * (R * 0.52), 0.08, cz + Math.sin(ra) * (R * 0.52));
         spoke.rotation.y = -ra;
       }
     } else {
@@ -43464,18 +43499,7 @@ body.gamepad-active .action-cluster {
       addBox(coreGate, 0.16, 4.1, 0.20, cyanCoreMat, 1.65, 2.05, 0.45);
       arenaGroup.add(coreGate);
 
-      // Twin high overhead counter-rotating Black-Arc containment rings framing the arena
-      var cRing1 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.78, 0.08, 8, 36), magmaCrackMat);
-      cRing1.rotation.x = Math.PI * 0.5;
-      cRing1.position.set(cx, 4.65, cz);
-      arenaGroup.add(cRing1);
-      spinMeshes.push({ mesh: cRing1, axis: 'z', speed: 0.45 });
-
-      var cRing2 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.62, 0.06, 8, 32), cyanCoreMat);
-      cRing2.rotation.x = Math.PI * 0.5;
-      cRing2.position.set(cx, 4.95, cz);
-      arenaGroup.add(cRing2);
-      spinMeshes.push({ mesh: cRing2, axis: 'z', speed: -0.65 });
+      // v4.5.9: Removed elevated floating overhead rings (ground deck rings keep the arena clean)
     }
 
     // 7. Zone-Tinted Rising Perimeter Atmospheric Motes / Sparks
@@ -49602,6 +49626,47 @@ body.gamepad-active .action-cluster {
     updateEnemies(dt);
     updateDrops(dt);
     updateBossHazards(dt);
+    // v4.5.9: Elemental surround floor DoT when stepping off the boss arena circle onto hazard tiles
+    if (state.mode === 'zone' && state.player && !state.bossDefeated && state.map && state.map.bossRoom) {
+      var abr = state.map.bossRoom;
+      var sMode = abr._surroundMode;
+      var isElemMoat = (sMode === 'lava' || sMode === 'acid_vat' || sMode === 'cryo_sump' || sMode === 'plasma_pit' || sMode === 'black_arc');
+      if (abr.entered && isElemMoat && typeof abr._arenaCx === 'number' && typeof abr._arenaR === 'number') {
+        var inBossBox = (p.x >= abr.x0 - 0.5 && p.x <= abr.x1 + 0.5 && p.y >= abr.y0 - 0.5 && p.y <= abr.y1 + 0.5);
+        var distC = Math.hypot(p.x - abr._arenaCx, p.y - abr._arenaCz);
+        if (inBossBox && distC > abr._arenaR + 0.35) {
+          state.arenaMoatTimer = (state.arenaMoatTimer || 0) - dt;
+          if (state.arenaMoatTimer <= 0) {
+            state.arenaMoatTimer = 0.65;
+            var moatDmg = Math.max(6, Math.round((p.maxHp || 100) * 0.055));
+            var moatColorHex = sMode === 'lava' ? 0xff5500
+              : sMode === 'acid_vat' ? 0x34d399
+              : sMode === 'cryo_sump' ? 0x38bdf8
+              : sMode === 'plasma_pit' ? 0x818cf8
+              : 0xf43f5e;
+            var moatLabel = sMode === 'lava' ? 'MOLTEN SLAG!'
+              : sMode === 'acid_vat' ? 'ACID BURN!'
+              : sMode === 'cryo_sump' ? 'CRYO FREEZE!'
+              : sMode === 'plasma_pit' ? 'PLASMA SHOCK!'
+              : 'BLACK-ARC BURN!';
+            var moatCss = sMode === 'lava' ? '#fb923c'
+              : sMode === 'acid_vat' ? '#34d399'
+              : sMode === 'cryo_sump' ? '#38bdf8'
+              : sMode === 'plasma_pit' ? '#a5b4fc'
+              : '#fb7185';
+            hurtPlayer(moatDmg);
+            spawnParticles(p.x, p.y, moatColorHex, 10, 3.0, 0.32);
+            addFloatText(p.x, p.y - 0.35, moatLabel, moatCss, false);
+            if (!abr._moatWarnShown) {
+              abr._moatWarnShown = true;
+              showToast('⚠️ Stay on the boss platform — elemental floor deals damage!', moatCss, { duration: 2.8 });
+            }
+          }
+        } else {
+          state.arenaMoatTimer = Math.min(state.arenaMoatTimer || 0, 0.18);
+        }
+      }
+    }
     updateVfx(dt);
     if (VFX3D && typeof VFX3D.updateVFX === 'function') {
       VFX3D.updateVFX(three.scene, dt, state.time);
@@ -50525,13 +50590,38 @@ body.gamepad-active .action-cluster {
       if (e.hitFlash > 0) e.hitFlash -= dt;
       if ((e.shieldBrokenTimer || 0) > 0) e.shieldBrokenTimer = Math.max(0, e.shieldBrokenTimer - dt);
 
+      // v4.5.9: Keep non-boss enemies strictly outside locked boss arenas (prevents stuck enemies blocking unlock)
+      var lockedBr = (state.map && state.map.bossRoom && !state.map.bossRoom.unlocked) ? state.map.bossRoom : null;
+      if (lockedBr && !e.isBoss) {
+        var bMinX = (lockedBr.x0 !== undefined ? lockedBr.x0 : lockedBr.x) - 0.45;
+        var bMaxX = (lockedBr.x1 !== undefined ? lockedBr.x1 : (lockedBr.x + lockedBr.w - 1)) + 0.45;
+        var bMinY = (lockedBr.y0 !== undefined ? lockedBr.y0 : lockedBr.y) - 0.45;
+        var bMaxY = (lockedBr.y1 !== undefined ? lockedBr.y1 : (lockedBr.y + lockedBr.h - 1)) + 0.45;
+        if (e.x >= bMinX && e.x <= bMaxX && e.y >= bMinY && e.y <= bMaxY) {
+          var ejectX = (typeof lockedBr.doorX === 'number') ? lockedBr.doorX : (state.map.spawn ? state.map.spawn.x : 8);
+          var ejectY = (typeof lockedBr.doorY === 'number') ? (lockedBr.doorY + (lockedBr.doorY >= (bMinY + bMaxY) * 0.5 ? 2.2 : -2.2)) : (state.map.spawn ? state.map.spawn.y : 8);
+          if (!Sys.isWalkable(state.map, ejectX, ejectY, e.radius || 0.35) || (ejectX >= bMinX && ejectX <= bMaxX && ejectY >= bMinY && ejectY <= bMaxY)) {
+            ejectX = state.map.spawn ? state.map.spawn.x : 8;
+            ejectY = state.map.spawn ? state.map.spawn.y : 8;
+          }
+          e.x = ejectX;
+          e.y = ejectY;
+          e.homeX = ejectX;
+          e.homeY = ejectY;
+          e.kbVx = 0;
+          e.kbVy = 0;
+        }
+      }
+
       // Smooth damped directional micro-knockback impulse
       if (Math.abs(e.kbVx || 0) > 0.08 || Math.abs(e.kbVy || 0) > 0.08) {
         var kbx = e.x + (e.kbVx || 0) * dt;
         var kby = e.y + (e.kbVy || 0) * dt;
-        if (Sys.isWalkable(state.map, kbx, e.y, e.radius)) e.x = kbx;
+        var kbBlocksX = lockedBr && !e.isBoss && (kbx >= (lockedBr.x0 - 0.45) && kbx <= (lockedBr.x1 + 0.45) && e.y >= (lockedBr.y0 - 0.45) && e.y <= (lockedBr.y1 + 0.45));
+        var kbBlocksY = lockedBr && !e.isBoss && (e.x >= (lockedBr.x0 - 0.45) && e.x <= (lockedBr.x1 + 0.45) && kby >= (lockedBr.y0 - 0.45) && kby <= (lockedBr.y1 + 0.45));
+        if (!kbBlocksX && Sys.isWalkable(state.map, kbx, e.y, e.radius)) e.x = kbx;
         else e.kbVx = 0;
-        if (Sys.isWalkable(state.map, e.x, kby, e.radius)) e.y = kby;
+        if (!kbBlocksY && Sys.isWalkable(state.map, e.x, kby, e.radius)) e.y = kby;
         else e.kbVy = 0;
         var kbDecay = Math.exp(-14 * dt);
         e.kbVx = (e.kbVx || 0) * kbDecay;
@@ -53186,7 +53276,16 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.8 — Mobile Lighting &amp; Gamma Hotfix</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.9 — Boss Arena Polish &amp; Spawn Safety</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Locked Boss Arena Exclusion</strong>: Non-boss enemies can no longer spawn inside or get pushed/stuck inside a locked boss chamber, preventing soft-locks before boss doors open.</li>' +
+          '<li><strong>Elemental Boss Moat Hazards</strong>: Stepping off the circular boss platform onto elemental surround tiles (slag, acid, cryo, plasma, or Black-Arc) during a boss fight now deals ticking elemental damage with visual sparks and floating warnings.</li>' +
+          '<li><strong>Cleaner Act Boss Arenas</strong>: Removed the elevated floating glowing rings in the air and toned down the inlaid ground rings with lower glow and semi-transparency so combat telegraphs stay crystal clear.</li>' +
+          '<li><strong>Clear Extraction Platforms</strong>: Added strict portal-clearance filtering so destructible crates, oil drums, and tire stacks never spawn on top of extraction pads.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.8 — Mobile Lighting &amp; Gamma Hotfix</span><span class="badge">FIX</span></h4>' +
         '<ul>' +
           '<li><strong>Restored Mobile HDR &amp; ACES Gamma</strong>: Re-enabled the HDR HalfFloat + ACES Filmic tone-mapping and sRGB gamma pass on mobile devices (fixing the overly dark shadows from v4.5.7) while keeping all NaN/Infinity shader clamps, WebGL context-loss auto-recovery, and crash-proof game loop guards active.</li>' +
         '</ul>' +
