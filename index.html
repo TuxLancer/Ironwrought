@@ -2575,6 +2575,103 @@
   border-color: #38bdf8;
   color: #e0f2fe;
 }
+.wb-pillar-hint {
+  font-size: 10.5px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+.wb-tune-delta {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4ade80;
+}
+.wb-guide-btn {
+  margin-left: auto;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+  color: #7dd3fc;
+  cursor: pointer;
+}
+.wb-guide-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+  border-color: #38bdf8;
+}
+.wb-tut-card {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.94));
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.2);
+}
+.wb-tut-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.wb-tut-badge {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fde68a;
+  text-transform: uppercase;
+}
+.wb-tut-body {
+  font-size: 12px;
+  color: #f1f5f9;
+  line-height: 1.45;
+}
+.wb-tut-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.wb-tut-spotlight {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.55), 0 0 14px rgba(251, 191, 36, 0.35) !important;
+  animation: wbTutPulse 1.3s ease-in-out infinite;
+}
+@keyframes wbTutPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 0 10px rgba(251, 191, 36, 0.25); }
+  50% { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.85), 0 0 18px rgba(251, 191, 36, 0.55); }
+}
+.wb-cheatsheet {
+  margin: 0 0 12px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1.5px solid #38bdf8;
+}
+.wb-cheatsheet h4 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: #7dd3fc;
+}
+.wb-cheatsheet ul {
+  margin: 0 0 8px 16px;
+  padding: 0;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.wb-free-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #16a34a;
+  color: #f0fdf4;
+  font-size: 10px;
+  font-weight: 900;
+}
 
 .skill-branch-title {
   text-align: center;
@@ -6626,7 +6723,7 @@ body.gamepad-active .action-cluster {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.7.2</div>
+    <div id="menu-version" class="menu-version-tag">v4.7.3</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -16353,7 +16450,8 @@ body.gamepad-active .action-cluster {
       return { ok: false, reason: 'mod_cap_reached' };
     }
 
-    var cost = getWorkbenchActionCost(item, 'add_mod');
+    var isFreeTutAdd = !!(progress.wbTutorial && progress.wbTutorial.freeAdd);
+    var cost = isFreeTutAdd ? 0 : getWorkbenchActionCost(item, 'add_mod');
     if ((progress.scrap || 0) < cost) {
       return { ok: false, reason: 'insufficient_scrap', cost: cost };
     }
@@ -16383,6 +16481,12 @@ body.gamepad-active .action-cluster {
     };
 
     progress.scrap = (progress.scrap || 0) - cost;
+    if (isFreeTutAdd && progress.wbTutorial) {
+      progress.wbTutorial.freeAdd = false;
+      if (progress.wbTutorial.active && progress.wbTutorial.step <= 1) {
+        progress.wbTutorial.step = 2;
+      }
+    }
     item.affixes.push(newAffix);
     if (isWeaponItem(item)) {
       recalculateWeaponDerivedStats(item);
@@ -16406,7 +16510,8 @@ body.gamepad-active .action-cluster {
       return { ok: false, reason: 'max_temper_reached' };
     }
 
-    var cost = getWorkbenchActionCost(item, 'temper_mod', affixIndex);
+    var isFreeTutTemper = !!(progress.wbTutorial && progress.wbTutorial.freeTemper);
+    var cost = isFreeTutTemper ? 0 : getWorkbenchActionCost(item, 'temper_mod', affixIndex);
     if ((progress.scrap || 0) < cost) {
       return { ok: false, reason: 'insufficient_scrap', cost: cost };
     }
@@ -16426,6 +16531,12 @@ body.gamepad-active .action-cluster {
     }
 
     progress.scrap = (progress.scrap || 0) - cost;
+    if (isFreeTutTemper && progress.wbTutorial) {
+      progress.wbTutorial.freeTemper = false;
+      if (progress.wbTutorial.active && progress.wbTutorial.step <= 2) {
+        progress.wbTutorial.step = 3;
+      }
+    }
     affix.value = nextValue;
     affix.temperRank = currentRank + 1;
     var def = AFFIX_DEF_BY_STAT[affix.stat];
@@ -16610,12 +16721,19 @@ body.gamepad-active .action-cluster {
       return { ok: false, reason: 'max_tune_reached' };
     }
 
-    var cost = getWorkbenchActionCost(item, 'tune_base');
+    var isFreeTutTune = !!(progress.wbTutorial && progress.wbTutorial.freeTune);
+    var cost = isFreeTutTune ? 0 : getWorkbenchActionCost(item, 'tune_base');
     if ((progress.scrap || 0) < cost) {
       return { ok: false, reason: 'insufficient_scrap', cost: cost };
     }
 
     progress.scrap = (progress.scrap || 0) - cost;
+    if (isFreeTutTune && progress.wbTutorial) {
+      progress.wbTutorial.freeTune = false;
+      if (progress.wbTutorial.active && progress.wbTutorial.step === 0) {
+        progress.wbTutorial.step = 1;
+      }
+    }
     item.tuneLevel = currentTune + 1;
 
     if (isWeaponItem(item)) {
@@ -16971,6 +17089,12 @@ body.gamepad-active .action-cluster {
   }
 
   var SKILL_RESPEC_COST = 40;
+  var SKILL_FREE_RESPEC_MAX_LEVEL = 10;
+
+  function getSkillRespecCost(progress) {
+    var lv = (progress && typeof progress.level === 'number' && progress.level >= 1) ? Math.floor(progress.level) : 1;
+    return lv <= SKILL_FREE_RESPEC_MAX_LEVEL ? 0 : SKILL_RESPEC_COST;
+  }
 
   function isExcludedByKeystone(nodes, node) {
     if (!nodes || !node || !node.exclusiveGroup) return false;
@@ -17031,7 +17155,8 @@ body.gamepad-active .action-cluster {
   }
 
   function respecSkills(progress) {
-    if (!progress) return { ok: false, reason: 'invalid_args', cost: SKILL_RESPEC_COST };
+    var cost = getSkillRespecCost(progress);
+    if (!progress) return { ok: false, reason: 'invalid_args', cost: cost };
     var nodes = progress.skillNodes || {};
     var spent = 0;
     for (var i = 0; i < SKILL_TREE.length; i++) {
@@ -17040,19 +17165,19 @@ body.gamepad-active .action-cluster {
       if (r > 0) spent += r;
     }
     if (spent <= 0) {
-      return { ok: false, reason: 'no_points_spent', cost: SKILL_RESPEC_COST };
+      return { ok: false, reason: 'no_points_spent', cost: cost };
     }
-    if ((progress.scrap || 0) < SKILL_RESPEC_COST) {
-      return { ok: false, reason: 'insufficient_scrap', cost: SKILL_RESPEC_COST };
+    if ((progress.scrap || 0) < cost) {
+      return { ok: false, reason: 'insufficient_scrap', cost: cost };
     }
 
-    progress.scrap = (progress.scrap || 0) - SKILL_RESPEC_COST;
+    progress.scrap = (progress.scrap || 0) - cost;
     progress.skillNodes = {};
     progress.skillPoints = (progress.skillPoints || 0) + spent;
     return {
       ok: true,
       refunded: spent,
-      cost: SKILL_RESPEC_COST,
+      cost: cost,
       skillPoints: progress.skillPoints
     };
   }
@@ -17736,6 +17861,15 @@ body.gamepad-active .action-cluster {
       level: 1,
       xp: 0,
       xpToNext: xpForLevel(1),
+      wbTutorial: {
+        active: true,
+        step: 0,
+        freeTune: true,
+        freeAdd: true,
+        freeTemper: true,
+        completed: false,
+        dismissed: false
+      },
       skillPoints: 1,
       skillNodes: {},
       activeQuest: null,
@@ -22755,6 +22889,23 @@ body.gamepad-active .action-cluster {
       xpToNext: xpToNext,
       skillPoints: skillPoints,
       skillNodes: skillNodes,
+      wbTutorial: (raw.wbTutorial && typeof raw.wbTutorial === 'object') ? {
+        active: !!raw.wbTutorial.active,
+        step: clamp(Math.floor(raw.wbTutorial.step || 0), 0, 3),
+        freeTune: !!raw.wbTutorial.freeTune,
+        freeAdd: !!raw.wbTutorial.freeAdd,
+        freeTemper: !!raw.wbTutorial.freeTemper,
+        completed: !!raw.wbTutorial.completed,
+        dismissed: !!raw.wbTutorial.dismissed
+      } : {
+        active: level <= 2 && !raw.completedQuests?.length,
+        step: 0,
+        freeTune: level <= 2,
+        freeAdd: level <= 2,
+        freeTemper: level <= 2,
+        completed: level > 2,
+        dismissed: false
+      },
       activeQuest: activeQuest,
       completedQuests: completedQuests,
       dealerStock: dealerStock,
@@ -23050,6 +23201,8 @@ body.gamepad-active .action-cluster {
     SKILL_TREE: SKILL_TREE,
     SKILL_NODE_BY_ID: SKILL_NODE_BY_ID,
     SKILL_RESPEC_COST: SKILL_RESPEC_COST,
+    SKILL_FREE_RESPEC_MAX_LEVEL: SKILL_FREE_RESPEC_MAX_LEVEL,
+    getSkillRespecCost: getSkillRespecCost,
     canAllocateSkill: canAllocateSkill,
     allocateSkillNode: allocateSkillNode,
     respecSkills: respecSkills,
@@ -55254,14 +55407,28 @@ body.gamepad-active .action-cluster {
     for (var sk in skillsMap) {
       if (skillsMap[sk] > 0) totalSpent += skillsMap[sk];
     }
-    var canRespec = totalSpent > 0 && (state.progress.scrap || 0) >= 40 && typeof Sys.respecSkills === 'function';
+    var respecCost = (typeof Sys.getSkillRespecCost === 'function') ? Sys.getSkillRespecCost(state.progress) : 40;
+    var canRespec = totalSpent > 0 && (state.progress.scrap || 0) >= respecCost && typeof Sys.respecSkills === 'function';
+    var respecLabel = respecCost === 0 ? '↺ Free Respec (Lv 1–10)' : ('↺ Respec (' + respecCost + ' Scrap)');
+    var respecBtnCls = respecCost === 0 ? 'btn-primary btn-sm' : 'btn-slate btn-sm';
 
-    var out = '<div class="skill-tree-header">' +
+    var out = '';
+    var stTut = state.progress.wbTutorial;
+    if (stTut && stTut.active && stTut.step >= 3) {
+      out += '<div class="wb-tut-card">' +
+        '<div class="wb-tut-top"><span class="wb-tut-badge">🔧 Chief Hank — Step 4 of 4: Skill Tree</span></div>' +
+        '<div class="wb-tut-body">Every level-up gives <strong>+1 Skill Point</strong>. Invest down any of the 4 branches to unlock <strong>Tier 5 Keystones</strong> (choose 1 of 2). Experiment freely—<strong>Respec is FREE until Level 10!</strong></div>' +
+        '<div class="wb-tut-actions">' +
+          '<button class="btn-primary btn-sm" data-wb-tut="finish">✓ Got It — Finish Guide</button>' +
+        '</div>' +
+      '</div>';
+    }
+    out += '<div class="skill-tree-header">' +
       '<div>' +
         '<div class="skill-tree-meta">⭐ Level ' + lv + ' • Available Skill Points: <span style="color:#4ade80;">' + sp + '</span></div>' +
-        '<div class="skill-tree-sub">Earn +1 Skill Point every level-up. Invest in a tier to unlock the next node down the branch.</div>' +
+        '<div class="skill-tree-sub">Earn +1 Skill Point every level-up. Invest down a branch to unlock Tier 5 Keystones (pick 1 of 2). Respec is FREE through Level 10.</div>' +
       '</div>' +
-      '<button class="btn-slate btn-sm" data-skill-respec="1" ' + (canRespec ? '' : 'disabled') + '>↺ Respec (40 Scrap)</button>' +
+      '<button class="' + respecBtnCls + '" data-skill-respec="1" ' + (canRespec ? '' : 'disabled') + '>' + respecLabel + '</button>' +
     '</div>' +
     '<div class="skill-tree-grid">';
 
@@ -55338,10 +55505,33 @@ body.gamepad-active .action-cluster {
   function renderWorkbenchHtml() {
     var sp = state.progress.skillPoints || 0;
     var spBadge = sp > 0 ? ('<span class="sp-pulse-badge">' + sp + ' SP</span>') : '';
+    var tut = state.progress.wbTutorial || null;
+    var tutActive = !!(tut && tut.active);
+    var tutStep = tutActive ? (tut.step || 0) : -1;
+    var spotPerksTab = tutActive && tutStep === 3 && state.wbTab !== 'perks';
+
     var out = '<div class="arpg-tabs">' +
       '<button class="arpg-tab ' + (state.wbTab === 'craft' ? 'active' : '') + '" data-wbtab="craft">' + svgIcon('wrench') + '<span>Craft Gear</span></button>' +
-      '<button class="arpg-tab ' + (state.wbTab === 'perks' ? 'active' : '') + '" data-wbtab="perks">' + svgIcon('bolt') + '<span>Skill Tree</span>' + spBadge + '</button>' +
+      '<button class="arpg-tab ' + (state.wbTab === 'perks' ? 'active' : '') + (spotPerksTab ? ' wb-tut-spotlight' : '') + '" data-wbtab="perks">' + svgIcon('bolt') + '<span>Skill Tree</span>' + spBadge + '</button>' +
+      '<button class="wb-guide-btn ' + (state.wbGuideOpen ? 'active' : '') + '" data-wb-tut="toggle_guide">? Guide</button>' +
     '</div>';
+
+    if (state.wbGuideOpen) {
+      out += '<div class="wb-cheatsheet">' +
+        '<h4>📖 Workbench &amp; Skill Tree Quick Guide</h4>' +
+        '<ul>' +
+          '<li><strong>1. Tune Base Power:</strong> Guaranteed upgrade to Weapon DMG or Gear Armor (+0 to +5) — zero RNG.</li>' +
+          '<li><strong>2. Add / Reforge Modifiers:</strong> Add bonus stats up to your item&#39;s rarity cap (Common 1 → Legendary 5), or Reforge existing rolls (use <em>Crit/Elem Focus</em> for offensive builds).</li>' +
+          '<li><strong>3. Temper (+★):</strong> Tap <strong>+★</strong> on any modifier row to boost that specific stat by +10% (up to 3★).</li>' +
+          '<li><strong>⚡ Weapon Synergy:</strong> Forge a special Fire/Electric combat effect onto your active weapon.</li>' +
+          '<li><strong>Skill Tree:</strong> +1 Skill Point per level across 4 branches + mutually exclusive Tier 5 Keystones. <strong>Respec is FREE through Level 10!</strong></li>' +
+        '</ul>' +
+        '<div class="wb-tut-actions">' +
+          '<button class="btn-amber btn-sm" data-wb-tut="replay">▶ Replay Interactive Walkthrough</button>' +
+          '<button class="btn-slate btn-sm" data-wb-tut="toggle_guide">Close Guide</button>' +
+        '</div>' +
+      '</div>';
+    }
 
     if (state.wbTab === 'perks') {
       out += renderSkillTreeHtml();
@@ -55359,7 +55549,40 @@ body.gamepad-active .action-cluster {
       });
     });
 
-    out += '<p class="modal-desc">Tune base stats, add or reforge modifiers, and temper individual rolls. Mod caps scale with rarity (Common 1 → Legendary 5).</p>';
+    var item = getWorkbenchSelectedItem();
+
+    // Auto-advance Step 1 -> Step 2 if selected item is already at rarity mod cap
+    if (tutActive && tutStep === 1 && item) {
+      var _mCap = Sys.getItemMaxMods(item);
+      var _cMods = (item.affixes && item.affixes.length) || 0;
+      if (_cMods >= _mCap && _cMods > 0) {
+        tutStep = 2;
+        tut.step = 2;
+      }
+    }
+
+    if (tutActive) {
+      var tTitle = '', tBody = '';
+      if (tutStep === 0) {
+        tTitle = '🔧 Chief Hank — Step 1 of 4: Tune Base Power';
+        tBody = 'Tap <strong>TUNE +1</strong> below for a guaranteed damage or armor boost—no randomness. <strong>Your first Tune is FREE (0 Scrap)!</strong>';
+      } else if (tutStep === 1) {
+        tTitle = '🔧 Chief Hank — Step 2 of 4: Add a Modifier';
+        tBody = 'Tap <strong>＋ ADD MODIFIER</strong> to roll a new stat onto your gear (capped by rarity). <strong>Your first Modifier is FREE (0 Scrap)!</strong>';
+      } else if (tutStep === 2) {
+        tTitle = '🔧 Chief Hank — Step 3 of 4: Temper a Stat Roll';
+        tBody = 'Tap <strong>+★</strong> next to any modifier row to boost that exact stat by +10% (up to 3★). <strong>Your first Temper is FREE (0 Scrap)!</strong>';
+      } else {
+        tTitle = '🔧 Chief Hank — Step 4 of 4: Open the Skill Tree';
+        tBody = 'Nice work! Now tap the glowing <strong>Skill Tree</strong> tab above to see your 4 passive branches and Tier 5 Keystones.';
+      }
+      out += '<div class="wb-tut-card">' +
+        '<div class="wb-tut-top"><span class="wb-tut-badge">' + tTitle + '</span><button class="btn-slate btn-sm" data-wb-tut="skip">Skip Guide</button></div>' +
+        '<div class="wb-tut-body">' + tBody + '</div>' +
+      '</div>';
+    }
+
+    out += '<p class="modal-desc">Select any equipped item to tune base stats, manage modifiers, or temper individual rolls. Mod caps scale with rarity (Common 1 → Legendary 5).</p>';
     out += '<div class="wb-slot-strip">';
     slots.forEach(function (s) {
       var it = s.item;
@@ -55379,7 +55602,6 @@ body.gamepad-active .action-cluster {
     });
     out += '</div>';
 
-    var item = getWorkbenchSelectedItem();
     if (!item) {
       out += '<div class="empty-msg">Equip an item in this slot first to craft upgrades on it.</div>';
       return out;
@@ -55390,12 +55612,23 @@ body.gamepad-active .action-cluster {
     var curMods = (item.affixes && item.affixes.length) || 0;
     var maxTune = Sys.getItemMaxTune(item);
     var curTune = item.tuneLevel || 0;
-    var addCost = Sys.getWorkbenchActionCost(item, 'add_mod');
-    var tuneCost = Sys.getWorkbenchActionCost(item, 'tune_base');
+    var freeTune = !!(tut && tut.freeTune);
+    var freeAdd = !!(tut && tut.freeAdd);
+    var freeTemper = !!(tut && tut.freeTemper);
+    var addCost = freeAdd ? 0 : Sys.getWorkbenchActionCost(item, 'add_mod');
+    var tuneCost = freeTune ? 0 : Sys.getWorkbenchActionCost(item, 'tune_base');
     var rerollCost = Sys.getWorkbenchActionCost(item, 'reroll_mods');
     var reforgeMode = state.wbReforgeMode === 'offensive' ? 'offensive' : 'any';
     var activeReforgeCost = reforgeMode === 'offensive' ? (rerollCost + 15) : rerollCost;
     var synCost = rerollCost + 25;
+
+    var curBaseStat = item.itemType === 'gear' ? (item.armor || 0) : (item.damage || item.baseDamage || 18);
+    var nextTuneGain = item.itemType === 'gear'
+      ? Math.max(3, Math.round(curBaseStat * 0.10))
+      : Math.max(2, Math.round(curBaseStat * 0.08));
+    var tuneDeltaHtml = curTune < maxTune
+      ? ('<div class="wb-tune-delta">' + (item.itemType === 'gear' ? 'Armor ' : 'Base DMG ') + curBaseStat + ' → ' + (curBaseStat + nextTuneGain) + ' (+' + nextTuneGain + ')</div>')
+      : '<div class="wb-tune-delta">Maximum base power reached</div>';
 
     var subText = item.itemType === 'gear'
       ? (item.rarityName || item.rarity) + ' ' + (Sys.GEAR_SLOTS[item.slot] ? Sys.GEAR_SLOTS[item.slot].label : item.slot) + ' • Armor +' + (item.armor || 0) + ' (Tune +' + curTune + '/' + maxTune + ')'
@@ -55414,17 +55647,18 @@ body.gamepad-active .action-cluster {
           activeSynergyAff = aff;
         }
         var tRank = aff.temperRank || 0;
-        var tCost = Sys.getWorkbenchActionCost(item, 'temper_mod', idx);
+        var tCost = freeTemper ? 0 : Sys.getWorkbenchActionCost(item, 'temper_mod', idx);
         var canTemper = tRank < Sys.MAX_TEMPER_RANK && state.progress.scrap >= tCost;
+        var spotRow = tutActive && tutStep === 2 && idx === 0 && canTemper;
         var starHtml = '<span class="wb-temper-pips">';
         for (var st = 0; st < Sys.MAX_TEMPER_RANK; st++) {
           starHtml += '<span class="' + (st < tRank ? '' : 'off') + '">★</span>';
         }
         starHtml += '</span>';
-        modsHtml += '<div class="wb-mod-row">' +
+        modsHtml += '<div class="wb-mod-row ' + (spotRow ? 'wb-tut-spotlight' : '') + '">' +
           '<div class="affix-line">• ' + (aff.label || aff.stat) + starHtml + '</div>' +
           '<button class="btn-blue btn-sm" data-wbact="temper_mod" data-idx="' + idx + '" ' + (canTemper ? '' : 'disabled') + '>' +
-          (tRank >= Sys.MAX_TEMPER_RANK ? 'MAX ★' : ('+★ ⚙' + tCost)) + '</button>' +
+          (tRank >= Sys.MAX_TEMPER_RANK ? 'MAX ★' : (freeTemper ? '+★ FREE' : ('+★ ⚙' + tCost))) + '</button>' +
         '</div>';
       });
     } else {
@@ -55451,24 +55685,29 @@ body.gamepad-active .action-cluster {
     var canTune = curTune < maxTune && state.progress.scrap >= tuneCost;
     var canReforge = (curMods > 0 || reforgeMode === 'offensive') && state.progress.scrap >= activeReforgeCost;
     var reforgeAct = reforgeMode === 'offensive' ? 'reroll_offensive' : 'reroll_mods';
+    var spotTune = tutActive && tutStep === 0 && canTune;
+    var spotAdd = tutActive && tutStep === 1 && canAdd;
 
     out += '<div class="wb-craft-card" style="border-color:' + col + '">' +
       '<div class="insp-head">' +
         '<div class="insp-icon" style="border-color:' + col + '"><img src="' + getIconDataUrl(item.iconKey, item.toolKey || item.slot) + '" alt="" /></div>' +
         '<div><div class="insp-title" style="color:' + col + '">' + item.name + (curTune > 0 ? (' +' + curTune) : '') + '</div><div class="insp-sub">' + subText + '</div></div>' +
       '</div>' +
-      '<div class="wb-mod-pips"><span style="font-size:11px;font-weight:800;color:#cbd5e1;">Modifiers (' + curMods + '/' + maxMods + ' ' + (item.rarityName || item.rarity) + ' Cap) • Temper +★ per row:</span>' + pipsHtml + '</div>' +
+      '<div class="wb-mod-pips"><span style="font-size:11px;font-weight:800;color:#cbd5e1;">Modifiers (' + curMods + '/' + maxMods + ' ' + (item.rarityName || item.rarity) + ' Cap) • Tap +★ to Temper (+10%):</span>' + pipsHtml + '</div>' +
       modsHtml + legHtml + synHtml +
       '<div class="wb-pillars">' +
-        '<div class="wb-pillar-box">' +
+        '<div class="wb-pillar-box ' + (spotTune ? 'wb-tut-spotlight' : '') + '">' +
           '<div class="wb-pillar-title">1. Base Power (' + curTune + '/' + maxTune + ')</div>' +
+          '<div class="wb-pillar-hint">Guaranteed base stat boost — zero randomness.</div>' +
+          tuneDeltaHtml +
           '<button class="btn-amber" data-wbact="tune_base" ' + (canTune ? '' : 'disabled') + '>' +
-            (curTune >= maxTune ? '✓ BASE TUNED MAX' : ('🔧 TUNE ' + (item.itemType === 'gear' ? 'ARMOR' : 'DMG') + ' +1 ⚙' + tuneCost)) + '</button>' +
+            (curTune >= maxTune ? '✓ BASE TUNED MAX' : ('🔧 TUNE ' + (item.itemType === 'gear' ? 'ARMOR' : 'DMG') + ' +1' + (freeTune ? ' <span class="wb-free-tag">FREE</span>' : (' ⚙' + tuneCost)))) + '</button>' +
         '</div>' +
-        '<div class="wb-pillar-box">' +
+        '<div class="wb-pillar-box ' + (spotAdd ? 'wb-tut-spotlight' : '') + '">' +
           '<div class="wb-pillar-title">2. Modifiers (' + curMods + '/' + maxMods + ')</div>' +
+          '<div class="wb-pillar-hint">Add random stats up to rarity cap, or Reforge all rows.</div>' +
           (curMods < maxMods
-            ? ('<button class="btn-primary" data-wbact="add_mod" ' + (canAdd ? '' : 'disabled') + '>＋ ADD MODIFIER ⚙' + addCost + '</button>')
+            ? ('<button class="btn-primary" data-wbact="add_mod" ' + (canAdd ? '' : 'disabled') + '>＋ ADD MODIFIER' + (freeAdd ? ' <span class="wb-free-tag">FREE</span>' : (' ⚙' + addCost)) + '</button>')
             : '') +
           '<div class="wb-mode-pills">' +
             '<button class="wb-mode-pill ' + (reforgeMode === 'any' ? 'active' : '') + '" data-wb-reforge-mode="any">Any Mods</button>' +
@@ -55810,7 +56049,13 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.7.2 — Expanded Skill Tree, Curved XP Pacing &amp; Streamlined Workbench</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.7.3 — Workbench &amp; Skill Tree Tutorial, Free Early Respec &amp; Live Previews</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Interactive "First Tune-Up" Walkthrough:</strong> Chief Hank guides new players through Tuning, Adding a Modifier, Tempering, and the Skill Tree with spotlighted steps and <strong>0-Scrap FREE first Tune, Add, and Temper tokens</strong> so nobody burns Scrap learning the system.</li>' +
+          '<li><strong>Free Skill Tree Respec (Lv 1–10):</strong> Respeccing your Skill Tree is now <strong>FREE (0 Scrap)</strong> through Level 10 so players can freely experiment across all 4 branches before the 40 Scrap fee begins at Level 11.</li>' +
+          '<li><strong>Live Stat Previews &amp; Quick Guide:</strong> Added live before/after Base Power deltas (e.g. DMG 18 → 20), plain-English pillar hints, and a <strong>? Guide</strong> cheat sheet button with one-tap walkthrough replay.</li>' +
+        '</ul>' +
+        '<h4><span>v4.7.2 — Expanded Skill Tree, Curved XP Pacing &amp; Streamlined Workbench</span></h4>' +
         '<ul>' +
           '<li><strong>4-Branch Skill Tree + Tier 5 Keystones:</strong> Added the new <em>Thermal &amp; Arc</em> elemental branch (44 spendable points total) and mutually exclusive Tier 5 Keystones at the end of every branch (choose 1 of 2 build-defining passives; Respec to switch).</li>' +
           '<li><strong>Rebalanced Passives &amp; Wired Kill-Heal:</strong> Tightened Max HP, Armor, Crit DMG, and Rarity passive curves, renamed Roll Cage T1 to <em>Welded Frame</em>, wired <em>Hydraulic Chassis</em> (3.5% Max HP on kill, 1.5s ICD), and converted <em>Scrap Magnet</em> to +Scrap Find &amp; +Salvage Value.</li>' +
@@ -56879,6 +57124,36 @@ body.gamepad-active .action-cluster {
           renderModalContent();
         }
       }
+      return;
+    }
+
+    var wbTutBtn = e.target.closest('[data-wb-tut]');
+    if (wbTutBtn) {
+      var tAct = wbTutBtn.getAttribute('data-wb-tut');
+      if (!state.progress.wbTutorial) {
+        state.progress.wbTutorial = { active: false, step: 0, freeTune: false, freeAdd: false, freeTemper: false, completed: false, dismissed: false };
+      }
+      if (tAct === 'toggle_guide') {
+        state.wbGuideOpen = !state.wbGuideOpen;
+      } else if (tAct === 'skip') {
+        state.progress.wbTutorial.active = false;
+        state.progress.wbTutorial.dismissed = true;
+        Sys.saveProgress(state.progress);
+      } else if (tAct === 'finish') {
+        state.progress.wbTutorial.active = false;
+        state.progress.wbTutorial.completed = true;
+        Sys.saveProgress(state.progress);
+        showToast('🔧 Workbench & Skill Tree Guide Complete!', '#4ade80');
+      } else if (tAct === 'replay') {
+        state.wbGuideOpen = false;
+        state.wbTab = 'craft';
+        state.progress.wbTutorial.active = true;
+        state.progress.wbTutorial.step = 0;
+        state.progress.wbTutorial.dismissed = false;
+        Sys.saveProgress(state.progress);
+      }
+      Audio.playSfx('ui');
+      renderModalContent();
       return;
     }
 
