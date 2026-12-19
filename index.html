@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.3</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.4</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.3</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.4</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -47298,13 +47298,13 @@ body.gamepad-active .action-cluster {
       Sys.saveProgress(state.progress);
       openStorySlides(Lore.INTRO_SLIDES, function () {
         if (!state.progress.activeQuest && !(state.progress.completedQuests && state.progress.completedQuests.length)) {
-          showToast('📋 Talk to Chief Hank in Bay 1 before heading through the South Blast Doors to accept your first Work Order!', '#fbbf24', { centered: true, duration: 3.0 });
+          showToast('📋 Speak to Hank to accept your first Work Order', '#fbbf24', { centered: true, duration: 3.0 });
         }
       });
     } else if (!sf.hankHintShown && !state.progress.activeQuest && !(state.progress.completedQuests && state.progress.completedQuests.length)) {
       sf.hankHintShown = true;
       Sys.saveProgress(state.progress);
-      showToast('📋 Talk to Chief Hank in Bay 1 before heading through the South Blast Doors to accept your first Work Order!', '#fbbf24', { centered: true, duration: 3.0 });
+      showToast('📋 Speak to Hank to accept your first Work Order', '#fbbf24', { centered: true, duration: 3.0 });
     }
   }
 
@@ -47569,7 +47569,7 @@ body.gamepad-active .action-cluster {
       if (state.currentZoneId === 'salvage_yard' && !sf.zone1GarageHintShown) {
         sf.zone1GarageHintShown = true;
         Sys.saveProgress(state.progress);
-        showToast('🏠 Return to the Garage at any time to Gear Up', '#fbbf24', { centered: true, duration: 3.4 });
+        showToast('Return to the Garage at any time to Gear Up', '#fbbf24', { centered: true, duration: 3.4, iconHtml: '<svg class="iw-svg-ico" style="width:18px;height:18px;flex-shrink:0;color:#fbbf24;" viewBox="0 0 20 20" aria-hidden="true"><polygon points="2.5,8.5 10,3 17.5,8.5 17.5,17 2.5,17" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 17v-6.5h8V17M6 12.8h8M6 15h8" stroke="currentColor" stroke-width="1.4"/></svg>' });
       }
     };
     if (Lore && Lore.ZONE_INTROS && Lore.ZONE_INTROS[state.currentZoneId] && !sf[zoneKey]) {
@@ -47731,7 +47731,14 @@ body.gamepad-active .action-cluster {
 
   function showToast(msg, color, opts) {
     opts = opts || {};
-    dom.toast.textContent = msg;
+    if (opts.iconHtml) {
+      var safeMsg = String(msg || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+      dom.toast.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">' + opts.iconHtml + '<span>' + safeMsg + '</span></span>';
+    } else {
+      dom.toast.textContent = msg;
+    }
     dom.toast.style.borderColor = color || '#f59e0b';
     if (opts.centered) {
       dom.toast.classList.add('toast-center-banner');
@@ -53056,7 +53063,14 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.3 — Garage Hub Clarity &amp; New-Player Onboarding Polish</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.4 — Onboarding Banner Icon &amp; Copy Polish</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Garage HUD Icon Match</strong>: Replaced the emoji in the Zone 1 <em>"Return to the Garage at any time to Gear Up"</em> banner with the exact forged Garage SVG icon from the HUD button.</li>' +
+          '<li><strong>Concise Hank Prompt</strong>: Shortened Chief Hank&#39;s Garage intro popup to <em>"Speak to Hank to accept your first Work Order"</em>.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.3 — Garage Hub Clarity &amp; New-Player Onboarding Polish</span><span class="badge">UX</span></h4>' +
         '<ul>' +
           '<li><strong>Garage Station Micro-Labels</strong>: Added clean compact labels above the Garage workstation icons (<strong>UPGRADES</strong> above the Workbench, <strong>REFILL</strong> above the Shop Sink, <strong>STASH</strong> above the Tool Chest, and <strong>ZONES</strong> above the Service Bay Door).</li>' +
           '<li><strong>Slick Rick Gold "$" Marker</strong>: Styled Slick Rick&#39;s floating <strong>$</strong> indicator in the same glowing gold style and gentle bob as Chief Hank&#39;s <strong>!</strong> marker.</li>' +
