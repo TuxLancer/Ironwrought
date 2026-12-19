@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.2</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.5.3</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.5.2</div>
+    <div id="menu-version" class="menu-version-tag">v4.5.3</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -33000,26 +33000,29 @@ body.gamepad-active .action-cluster {
     torso.add(rightArm);
 
     // --- FLOATING EMERALD '$' TRADE EMBLEM (y ~ 2.45, clean non-spinning icon preserved) ---
+    // --- FLOATING 3D '$' DEALER MARKER (v4.5.3 — matches Chief Hank's glowing gold '!' styling) ---
     var tradeBadge = new THREE.Group();
     tradeBadge.name = 'trade_badge';
     tradeBadge.position.set(0, 2.45, 0);
+    tradeBadge.rotation.y = Math.PI / 4; // Face isometric camera cleanly
     group.add(tradeBadge);
 
-    var tradeEmeraldMat = makeBasicMat(0x10b981, {
+    var tradeGoldMat = makeBasicMat(0xfbbf24, {
       transparent: false,
       opacity: 1.0,
       depthWrite: true,
       toneMapped: false
     });
 
-    addMesh(tradeBadge, new THREE.BoxGeometry(0.056, 0.48, 0.088), tradeEmeraldMat, [0, 0, 0], null, null, true);
-    addMesh(tradeBadge, new THREE.BoxGeometry(0.25, 0.058, 0.082), tradeEmeraldMat, [0, 0.142, 0], null, null, true);
-    addMesh(tradeBadge, new THREE.BoxGeometry(0.25, 0.058, 0.082), tradeEmeraldMat, [0, 0.0, 0], null, null, true);
-    addMesh(tradeBadge, new THREE.BoxGeometry(0.25, 0.058, 0.082), tradeEmeraldMat, [0, -0.142, 0], null, null, true);
-    addMesh(tradeBadge, new THREE.BoxGeometry(0.058, 0.15, 0.082), tradeEmeraldMat, [-0.098, 0.070, 0], null, null, true);
-    addMesh(tradeBadge, new THREE.BoxGeometry(0.058, 0.15, 0.082), tradeEmeraldMat, [0.098, -0.070, 0], null, null, true);
+    // Crisp compact '$' silhouette matching Hank's '!' height (~0.48) and weight
+    addMesh(tradeBadge, new THREE.BoxGeometry(0.052, 0.48, 0.076), tradeGoldMat, [0, 0, 0], null, null, true);
+    addMesh(tradeBadge, new THREE.BoxGeometry(0.24, 0.056, 0.076), tradeGoldMat, [0, 0.145, 0], null, null, true);
+    addMesh(tradeBadge, new THREE.BoxGeometry(0.24, 0.056, 0.076), tradeGoldMat, [0, 0.0, 0], null, null, true);
+    addMesh(tradeBadge, new THREE.BoxGeometry(0.24, 0.056, 0.076), tradeGoldMat, [0, -0.145, 0], null, null, true);
+    addMesh(tradeBadge, new THREE.BoxGeometry(0.056, 0.155, 0.076), tradeGoldMat, [-0.092, 0.072, 0], null, null, true);
+    addMesh(tradeBadge, new THREE.BoxGeometry(0.056, 0.155, 0.076), tradeGoldMat, [0.092, -0.072, 0], null, null, true);
 
-    tradeBadge.userData = { baseY: 2.45 };
+    tradeBadge.userData = { baseY: 2.45, style: 'gold_dollar' };
 
     group.userData = {
       animType: 'npc_dealer',
@@ -43990,7 +43993,7 @@ body.gamepad-active .action-cluster {
         // Resolve any overhead ! / ? / $ badge / marker objects cleanly (deduplicated)
         var markerCandidates = [
           nud.marker, nud.markerGroup, nud.overheadMarker, nud.questMarker,
-          nud.questBadge, nud.badge, nud.badgeGroup, nud.exclaimBadge,
+          nud.questBadge, nud.tradeBadge, nud.badge, nud.badgeGroup, nud.exclaimBadge,
           nud.questionBadge, nud.dollarBadge, nud.signBadge, nud.icon,
           parts.marker, parts.markerGroup, parts.overheadMarker, parts.questBadge,
           parts.dollarBadge, parts.badge,
@@ -47562,11 +47565,20 @@ body.gamepad-active .action-cluster {
     var Lore = getLore();
     var sf = ensureStoryFlags();
     var zoneKey = 'zone_' + state.currentZoneId;
+    var showZone1GarageHint = function () {
+      if (state.currentZoneId === 'salvage_yard' && !sf.zone1GarageHintShown) {
+        sf.zone1GarageHintShown = true;
+        Sys.saveProgress(state.progress);
+        showToast('🏠 Return to the Garage at any time to Gear Up', '#fbbf24', { centered: true, duration: 3.4 });
+      }
+    };
     if (Lore && Lore.ZONE_INTROS && Lore.ZONE_INTROS[state.currentZoneId] && !sf[zoneKey]) {
       sf[zoneKey] = true;
       triggerAutoSave(false);
       var zIntro = Lore.ZONE_INTROS[state.currentZoneId];
-      openStorySlides(Array.isArray(zIntro) ? zIntro : [zIntro]);
+      openStorySlides(Array.isArray(zIntro) ? zIntro : [zIntro], showZone1GarageHint);
+    } else {
+      showZone1GarageHint();
     }
   }
 
@@ -51016,8 +51028,31 @@ body.gamepad-active .action-cluster {
     hudCtx.fillText(text, x, y + 3);
   }
 
-  function drawStationIconBadge(x, y, iconChar, borderColor) {
+  function drawStationIconBadge(x, y, iconChar, borderColor, microLabel) {
     hudCtx.save();
+    if (microLabel) {
+      hudCtx.font = '800 9px Inter, sans-serif';
+      hudCtx.textAlign = 'center';
+      hudCtx.textBaseline = 'middle';
+      var tw = Math.ceil(hudCtx.measureText(microLabel).width);
+      var pw = tw + 10;
+      var ph = 14;
+      var px = x - pw / 2;
+      var py = y - 28;
+      hudCtx.fillStyle = 'rgba(10, 16, 28, 0.84)';
+      hudCtx.strokeStyle = borderColor || '#64748b';
+      hudCtx.lineWidth = 1;
+      hudCtx.beginPath();
+      if (hudCtx.roundRect) {
+        hudCtx.roundRect(px, py, pw, ph, 4);
+      } else {
+        hudCtx.rect(px, py, pw, ph);
+      }
+      hudCtx.fill();
+      hudCtx.stroke();
+      hudCtx.fillStyle = '#f1f5f9';
+      hudCtx.fillText(microLabel, x, py + ph / 2 + 0.5);
+    }
     hudCtx.beginPath();
     hudCtx.arc(x, y, 12, 0, Math.PI * 2);
     hudCtx.fillStyle = 'rgba(12, 19, 32, 0.86)';
@@ -51040,24 +51075,30 @@ body.gamepad-active .action-cluster {
         var isHank = (st.interactType === 'quest_npc' || st.id === 'quest_npc' || st.id === 'chief_hank' || st.id === 'npc_shop_manager');
         var isDealer = (st.interactType === 'dealer' || st.id === 'dealer' || st.id === 'tool_dealer' || st.id === 'npc_tool_dealer');
         var isSink = (st.id === 'shop_sink' || st.interactType === 'sink');
+        var isStash = (st.id === 'tool_chest' || st.interactType === 'stash');
+        var isWorkbench = (st.id === 'workbench' || st.interactType === 'upgrades');
         var isGate = (st.id === 'dungeon_gate' || st.interactType === 'dungeon');
         var isActiveSt = !!(state.nearbyStation && state.nearbyStation.id === st.id);
 
         if (isActiveSt) {
-          // Single active target within close interact range: show crisp short name pill (never touches Hank's 3D '!')
+          // Single active target within close interact range: show crisp short name pill (never touches Hank's 3D '!' or Rick's '$')
           var spAct = projectToScreen(st.x, st.y, (isHank || isDealer) ? 2.0 : 2.2);
           if (!spAct) continue;
           var shortName = st.shortLabel || (isHank ? 'CHIEF HANK' : (isDealer ? 'SLICK RICK' : st.label));
-          var bCol = isSink ? '#38bdf8' : (isDealer ? '#ef4444' : '#fde047');
+          var bCol = isSink ? '#38bdf8' : (isDealer ? '#fbbf24' : '#fde047');
           drawTagPill(spAct.x, spAct.y, shortName, bCol, '#ffffff');
         } else if (!isHank && !isDealer) {
-          // Farther stations stay as steady compact icons; NPCs keep their steady 3D markers (! / ? / $)
+          // Farther stations stay as steady compact icons with crisp micro-labels above them; NPCs keep their 3D markers (! / ? / $)
           var sp = projectToScreen(st.x, st.y, 2.2);
           if (!sp) continue;
           if (isSink) {
-            drawStationIconBadge(sp.x, sp.y, '💧', '#38bdf8');
+            drawStationIconBadge(sp.x, sp.y, '💧', '#38bdf8', 'REFILL');
+          } else if (isStash) {
+            drawStationIconBadge(sp.x, sp.y, '🧰', '#fb923c', 'STASH');
+          } else if (isWorkbench) {
+            drawStationIconBadge(sp.x, sp.y, '🔧', '#f59e0b', 'UPGRADES');
           } else if (isGate) {
-            drawStationIconBadge(sp.x, sp.y, '🚪', '#fbbf24');
+            drawStationIconBadge(sp.x, sp.y, '🚪', '#fbbf24', 'ZONES');
           } else {
             drawStationIconBadge(sp.x, sp.y, '🔧', '#f59e0b');
           }
@@ -53015,7 +53056,15 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.5.2 — Low-Health Warning Vignette &amp; Smart Flask Glow</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.5.3 — Garage Hub Clarity &amp; New-Player Onboarding Polish</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Garage Station Micro-Labels</strong>: Added clean compact labels above the Garage workstation icons (<strong>UPGRADES</strong> above the Workbench, <strong>REFILL</strong> above the Shop Sink, <strong>STASH</strong> above the Tool Chest, and <strong>ZONES</strong> above the Service Bay Door).</li>' +
+          '<li><strong>Slick Rick Gold "$" Marker</strong>: Styled Slick Rick&#39;s floating <strong>$</strong> indicator in the same glowing gold style and gentle bob as Chief Hank&#39;s <strong>!</strong> marker.</li>' +
+          '<li><strong>Zone 1 Gear-Up Tip</strong>: Entering Zone 1 for the first time now displays a centered reminder: <em>"Return to the Garage at any time to Gear Up"</em>.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.5.2 — Low-Health Warning Vignette &amp; Smart Flask Glow</span><span class="badge">UX</span></h4>' +
         '<ul>' +
           '<li><strong>Low-Health Edge Vignette</strong>: A soft pulsing red screen-border warning activates whenever your HP drops to 20% or below in combat (intensifying below 10%) and fades out immediately once you heal or return to the Garage.</li>' +
           '<li><strong>Smart Repair Flask Glow</strong>: Your Repair Flask button and a new HUD prompt pill glow with a pulsing highlight whenever you are at or below 20% HP <em>and</em> still have flask charges left—adapting dynamically to Desktop (<code>F</code>), Xbox (<code>Y</code>), PlayStation (<code>△</code>), and Switch (<code>X</code>).</li>' +
