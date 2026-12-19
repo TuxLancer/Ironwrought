@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.0</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.7.0</div>
+    <div id="menu-version" class="menu-version-tag">v4.7.1</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -15014,9 +15014,126 @@ body.gamepad-active .action-cluster {
         speedBoostDuration: 3.0
       }
     }
+,
+
+    plasma_cutter: {
+      type: 'plasma_cutter',
+      name: 'Arc-Plasma Cutter',
+      shortName: 'Plasma Cutter',
+      category: 'ranged',
+      icon: 'torch',
+      iconKey: 'wpn3d_torch',
+      color: '#38bdf8',
+      accentColor: '#f97316',
+      description: 'High-heat plasma slicer firing piercing thermal bolts. 3rd shot unleashes a wide Plasma Lance that ignites & shreds armor.',
+      baseDamage: 16,
+      attackSpeed: 2.5,
+      range: 5.8,
+      projectileSpeed: 15.0,
+      projectileRadius: 0.24,
+      baseCrit: 0.14,
+      knockback: 1.2,
+      comboSteps: 3,
+      combo3DamageMult: 1.55,
+      statusEffect: {
+        id: 'burning',
+        chance: 0.55,
+        duration: 3.5,
+        damagePct: 0.26
+      },
+      skill: {
+        id: 'thermal_lance',
+        name: 'Thermal Lance',
+        description: 'Fires a scorching 6.5m plasma beam line that shreds armor and ignites every target in its path.',
+        cooldown: 6.0,
+        damageMult: 2.35,
+        radius: 6.5,
+        knockback: 2.2,
+        appliesStatus: 'burning',
+        statusDuration: 4.5
+      }
+    },
+
+    rivet_gun: {
+      type: 'rivet_gun',
+      name: 'Rapid Rivet Nailgun',
+      shortName: 'Rivet Gun',
+      category: 'ranged',
+      icon: 'impact',
+      iconKey: 'wpn3d_impact',
+      color: '#f59e0b',
+      accentColor: '#fef08a',
+      description: 'High-RPM industrial nailgun with high crit chance. 3rd shot fires a twin-rivet piercing burst.',
+      baseDamage: 12,
+      attackSpeed: 3.4,
+      range: 7.8,
+      projectileSpeed: 17.0,
+      projectileRadius: 0.18,
+      baseCrit: 0.16,
+      knockback: 0.9,
+      comboSteps: 3,
+      combo3DamageMult: 1.45,
+      statusEffect: {
+        id: 'armor_shred',
+        onComboStep: 3,
+        chance: 0.75,
+        duration: 3.5,
+        damageTakenMult: 1.20
+      },
+      skill: {
+        id: 'rivet_barrage',
+        name: 'Rivet Barrage',
+        description: 'Unleashes a 5-rivet fan volley with +20% bonus Crit Chance and Armor Shred.',
+        cooldown: 5.5,
+        damageMult: 1.35,
+        radius: 7.5,
+        knockback: 1.8,
+        appliesStatus: 'armor_shred',
+        statusDuration: 4.0
+      }
+    },
+
+    pile_driver: {
+      type: 'pile_driver',
+      name: 'Hydraulic Pile-Driver',
+      shortName: 'Pile-Driver',
+      category: 'melee',
+      icon: 'breaker',
+      iconKey: 'wpn3d_breaker',
+      color: '#eab308',
+      accentColor: '#ef4444',
+      description: 'Earth-shaking pneumatic ram that shatters shields and staggers bosses. 3rd hit triggers a Seismic Anvil Shockwave.',
+      baseDamage: 30,
+      attackSpeed: 1.45,
+      range: 2.35,
+      arcDeg: 145,
+      baseCrit: 0.12,
+      knockback: 3.4,
+      comboSteps: 3,
+      combo3DamageMult: 1.75,
+      combo3ArcDeg: 360,
+      statusEffect: {
+        id: 'armor_shred',
+        onComboStep: 3,
+        chance: 1.0,
+        duration: 4.5,
+        damageTakenMult: 1.28
+      },
+      skill: {
+        id: 'tectonic_ram',
+        name: 'Tectonic Ram',
+        description: 'Colossal 3.4m radial slam that stuns enemies for 1.6s and breaks frontal shields.',
+        cooldown: 6.8,
+        damageMult: 2.6,
+        radius: 3.4,
+        knockback: 4.4,
+        appliesStatus: 'stun',
+        statusDuration: 1.6
+      }
+    }
   };
 
-  var TOOL_TYPE_LIST = ['wrench', 'impact', 'torch', 'breaker', 'cables'];
+  var TOOL_TYPE_LIST = ['wrench', 'impact', 'torch', 'breaker', 'cables', 'plasma_cutter', 'rivet_gun', 'pile_driver'];
 
   // =========================================================================
   // 4. DIABLO 3 / POE 2 RARITIES, GEAR SLOTS, AFFIXES & LOOT ENGINE
@@ -15176,32 +15293,44 @@ body.gamepad-active .action-cluster {
     head: [
       { baseName: 'Safety Glasses', slot: 'head', iconKey: 'gear3d_head', baseArmor: 8, tier: 1 },
       { baseName: 'Welding Mask', slot: 'head', iconKey: 'gear3d_head', baseArmor: 13, tier: 2 },
-      { baseName: 'Anti-Glare Goggles', slot: 'head', iconKey: 'gear3d_head', baseArmor: 11, tier: 3 }
+      { baseName: 'Anti-Glare Goggles', slot: 'head', iconKey: 'gear3d_head', baseArmor: 15, tier: 3 },
+      { baseName: 'Cryo-Sealed Visor', slot: 'head', iconKey: 'gear3d_head', baseArmor: 20, tier: 4, implicit: { stat: 'critChance', value: 0.04, isPct: true, label: '[IMPLICIT] +4% Crit Chance' } },
+      { baseName: 'Executive HUD Helm', slot: 'head', iconKey: 'gear3d_head', baseArmor: 26, tier: 5, implicit: { stat: 'critDamage', value: 0.18, isPct: true, label: '[IMPLICIT] +18% Crit Damage' } }
     ],
     shirt: [
       { baseName: 'Shop Uniform Shirt', slot: 'shirt', iconKey: 'gear3d_shirt', baseArmor: 14, tier: 1 },
       { baseName: 'Flame-Resistant Work Shirt', slot: 'shirt', iconKey: 'gear3d_shirt', baseArmor: 20, tier: 2 },
-      { baseName: 'Kevlar Tech Tunic', slot: 'shirt', iconKey: 'gear3d_shirt', baseArmor: 26, tier: 3 }
+      { baseName: 'Kevlar Tech Tunic', slot: 'shirt', iconKey: 'gear3d_shirt', baseArmor: 26, tier: 3 },
+      { baseName: 'Underground Ballistic Vest', slot: 'shirt', iconKey: 'gear3d_shirt', baseArmor: 34, tier: 4, implicit: { stat: 'maxHp', value: 35, isPct: false, label: '[IMPLICIT] +35 Max HP' } },
+      { baseName: 'Redline Titanium Exo-Rig', slot: 'shirt', iconKey: 'gear3d_shirt', baseArmor: 44, tier: 5, implicit: { stat: 'damagePct', value: 0.10, isPct: true, label: '[IMPLICIT] +10% All Damage' } }
     ],
     pants: [
       { baseName: 'Uniform Work Pants', slot: 'pants', iconKey: 'gear3d_pants', baseArmor: 12, tier: 1 },
       { baseName: 'Reinforced Cargo Trousers', slot: 'pants', iconKey: 'gear3d_pants', baseArmor: 17, tier: 2 },
-      { baseName: 'Oil-Guard Slacks', slot: 'pants', iconKey: 'gear3d_pants', baseArmor: 22, tier: 3 }
+      { baseName: 'Oil-Guard Slacks', slot: 'pants', iconKey: 'gear3d_pants', baseArmor: 22, tier: 3 },
+      { baseName: 'Hydraulic Kneepad Greaves', slot: 'pants', iconKey: 'gear3d_pants', baseArmor: 29, tier: 4, implicit: { stat: 'armor', value: 22, isPct: false, label: '[IMPLICIT] +22 Armor' } },
+      { baseName: 'Corridor Carbon Legplates', slot: 'pants', iconKey: 'gear3d_pants', baseArmor: 38, tier: 5, implicit: { stat: 'maxHp', value: 48, isPct: false, label: '[IMPLICIT] +48 Max HP' } }
     ],
     belt: [
       { baseName: 'Mechanic Tool Belt', slot: 'belt', iconKey: 'gear3d_belt', baseArmor: 7, tier: 1 },
       { baseName: 'Heavy Utility Rig', slot: 'belt', iconKey: 'gear3d_belt', baseArmor: 11, tier: 2 },
-      { baseName: 'Master Tech Belt', slot: 'belt', iconKey: 'gear3d_belt', baseArmor: 14, tier: 3 }
+      { baseName: 'Master Tech Belt', slot: 'belt', iconKey: 'gear3d_belt', baseArmor: 14, tier: 3 },
+      { baseName: 'Reactor Capacitor Belt', slot: 'belt', iconKey: 'gear3d_belt', baseArmor: 19, tier: 4, implicit: { stat: 'elecDmgPct', value: 0.12, isPct: true, label: '[IMPLICIT] +12% Electric Damage' } },
+      { baseName: 'Apex Thermal Harness', slot: 'belt', iconKey: 'gear3d_belt', baseArmor: 25, tier: 5, implicit: { stat: 'fireDmgPct', value: 0.14, isPct: true, label: '[IMPLICIT] +14% Fire Damage' } }
     ],
     boots: [
       { baseName: 'Steel Toe Boots', slot: 'boots', iconKey: 'gear3d_boots', baseArmor: 11, tier: 1 },
       { baseName: 'Composite Tread Boots', slot: 'boots', iconKey: 'gear3d_boots', baseArmor: 15, tier: 2 },
-      { baseName: 'Grounded Rubber Boots', slot: 'boots', iconKey: 'gear3d_boots', baseArmor: 18, tier: 3 }
+      { baseName: 'Grounded Rubber Boots', slot: 'boots', iconKey: 'gear3d_boots', baseArmor: 18, tier: 3 },
+      { baseName: 'Rail-Grip Mag Boots', slot: 'boots', iconKey: 'gear3d_boots', baseArmor: 24, tier: 4, implicit: { stat: 'moveSpeed', value: 0.06, isPct: true, label: '[IMPLICIT] +6% Move Speed' } },
+      { baseName: 'Aero-Jet Thruster Boots', slot: 'boots', iconKey: 'gear3d_boots', baseArmor: 31, tier: 5, implicit: { stat: 'moveSpeed', value: 0.09, isPct: true, label: '[IMPLICIT] +9% Move Speed' } }
     ],
     gloves: [
       { baseName: 'Mechanic Work Gloves', slot: 'gloves', iconKey: 'gear3d_gloves', baseArmor: 9, tier: 1 },
       { baseName: 'Insulated Arc Gauntlets', slot: 'gloves', iconKey: 'gear3d_gloves', baseArmor: 13, tier: 2 },
-      { baseName: 'Welding Mitts', slot: 'gloves', iconKey: 'gear3d_gloves', baseArmor: 16, tier: 3 }
+      { baseName: 'Welding Mitts', slot: 'gloves', iconKey: 'gear3d_gloves', baseArmor: 16, tier: 3 },
+      { baseName: 'Press-Torque Gauntlets', slot: 'gloves', iconKey: 'gear3d_gloves', baseArmor: 22, tier: 4, implicit: { stat: 'lifeOnHit', value: 4, isPct: false, label: '[IMPLICIT] +4 Life on Hit' } },
+      { baseName: 'Carbon-Weave Servo Gloves', slot: 'gloves', iconKey: 'gear3d_gloves', baseArmor: 28, tier: 5, implicit: { stat: 'attackSpeed', value: 0.08, isPct: true, label: '[IMPLICIT] +8% Attack Speed' } }
     ]
   };
 
@@ -15450,6 +15579,18 @@ body.gamepad-active .action-cluster {
     cables: [
       { name: 'Alternator Overload', desc: 'Lightning chains to +2 additional targets with zero falloff.' },
       { name: 'High-Voltage Clamps', desc: 'Shocked enemies arc lightning to nearby foes on death.' }
+    ],
+    plasma_cutter: [
+      { name: 'Superheated Aperture', desc: 'Critical strikes on Burning foes deal +35% bonus damage.' },
+      { name: 'Ionized Vent', desc: 'Thermal Lance refunds 0.8s skill cooldown per enemy hit.' }
+    ],
+    rivet_gun: [
+      { name: 'Tungsten Magazine', desc: 'Ranged hits gain +25% bonus Critical Strike Damage.' },
+      { name: 'Ricochet Feed', desc: 'Critical hits ricochet a steel rivet to 1 nearby enemy for 55% damage.' }
+    ],
+    pile_driver: [
+      { name: 'Seismic Piston', desc: 'Hits on Stunned or Armor-Shredded foes unleash a 45% AoE shockwave.' },
+      { name: 'Counterweight Drive', desc: 'Kills refund 1.0s skill cooldown and restore 4% Max HP.' }
     ]
   };
 
@@ -15620,8 +15761,10 @@ body.gamepad-active .action-cluster {
 
     var templates = GEAR_TEMPLATES[slot];
     // Pick base template weighted gently by zone level/rarity
-    var maxTierIdx = Math.min(templates.length - 1, level - 1 + (RARITY_ORDER.indexOf(rarityKey) >= 2 ? 1 : 0));
-    var tpl = templates[randInt(0, maxTierIdx)];
+    // v4.7.1: Unlock Act II (Tier 4) at Zones 6–10 and Act III (Tier 5) at Zones 11–15
+    var minTierIdx = level >= 11 ? 3 : (level >= 6 ? 2 : 0);
+    var maxTierIdx = Math.min(templates.length - 1, level >= 11 ? 4 : (level >= 6 ? 3 : Math.min(2, level)));
+    var tpl = templates[randInt(Math.min(minTierIdx, maxTierIdx), maxTierIdx)];
 
     var affixes = rollAffixesForItem(rarityKey, level);
     var levelScale = 1 + (level - 1) * 0.25;
@@ -15645,10 +15788,20 @@ body.gamepad-active .action-cluster {
       displayName = tpl.baseName;
     }
 
-    // Strip internal prefix helper from public affix objects
+    // Strip internal prefix helper from public affix objects & prepend PoE 2-style base Implicit if present
     var cleanAffixes = affixes.map(function (a) {
       return { stat: a.stat, label: a.label, value: a.value, isPct: a.isPct, temperRank: 0 };
     });
+    if (tpl && tpl.implicit) {
+      cleanAffixes.unshift({
+        stat: tpl.implicit.stat,
+        label: tpl.implicit.label,
+        value: tpl.implicit.value,
+        isPct: !!tpl.implicit.isPct,
+        isImplicit: true,
+        temperRank: 0
+      });
+    }
 
     return {
       id: generateId('gear'),
@@ -17771,6 +17924,35 @@ body.gamepad-active .action-cluster {
       dmgMult: 1.15,
       damageReduction: 0.25,
       isArmored: true
+    },
+    Vampiric: {
+      name: 'Vampiric',
+      color: '#dc2626',
+      hpMult: 1.65,
+      dmgMult: 1.25,
+      lifestealPct: 0.22
+    },
+    Shielding: {
+      name: 'Shielding',
+      color: '#60a5fa',
+      hpMult: 1.80,
+      dmgMult: 1.18,
+      damageReduction: 0.30,
+      isArmored: true
+    },
+    Frostbound: {
+      name: 'Frostbound',
+      color: '#38bdf8',
+      hpMult: 1.60,
+      dmgMult: 1.20,
+      appliesStatus: 'slow'
+    },
+    Hasted: {
+      name: 'Hasted',
+      color: '#a855f7',
+      hpMult: 1.48,
+      dmgMult: 1.25,
+      moveSpeedMult: 1.32
     }
   };
 
@@ -47779,7 +47961,7 @@ body.gamepad-active .action-cluster {
       : Models3D.createEnemyRig(e.type);
     rigObj(em).position.set(e.x, 0, e.y);
     if (e.isElite && !Models3D.createEnemyMesh && Models3D.setEnemyEliteVisual) {
-      var affixHex = e.affix === 'Molten' ? 0xf97316 : (e.affix === 'Charged' ? 0x38bdf8 : 0xfbbf24);
+      var affixHex = e.affix === 'Molten' ? 0xf97316 : (e.affix === 'Charged' || e.affix === 'Frostbound' ? 0x38bdf8 : (e.affix === 'Vampiric' ? 0xdc2626 : (e.affix === 'Hasted' ? 0xa855f7 : (e.affix === 'Shielding' ? 0x60a5fa : 0xfbbf24))));
       Models3D.setEnemyEliteVisual(em, true, affixHex);
     }
     three.scene.add(rigObj(em));
@@ -49390,6 +49572,44 @@ body.gamepad-active .action-cluster {
           }
         }
       }
+      // v4.7.1: New Weapon Legendary Effects (Plasma Cutter, Rivet Nailgun, Pile-Driver)
+      if (legs['Superheated Aperture'] && isCrit && enemy.statuses && enemy.statuses.burning) {
+        var saBonus = Math.max(3, Math.round(dmg * 0.35));
+        enemy.hp -= saBonus;
+        dmg += saBonus;
+      }
+      if (legs['Tungsten Magazine'] && isCrit) {
+        var tmBonus = Math.max(2, Math.round(dmg * 0.25));
+        enemy.hp -= tmBonus;
+        dmg += tmBonus;
+      }
+      if (legs['Ricochet Feed'] && isCrit) {
+        for (var rfi = 0; rfi < state.enemies.length; rfi++) {
+          var rfe = state.enemies[rfi];
+          if (!rfe || rfe.dead || rfe.id === enemy.id) continue;
+          if (Math.hypot(rfe.x - enemy.x, rfe.y - enemy.y) <= 4.5) {
+            damageEnemy(rfe, Math.max(4, Math.round(dmg * 0.55)), false, 0, enemy.x, enemy.y, null, { isLegProc: true });
+            spawnParticles(rfe.x, rfe.y, 0xfef08a, 6, 3.2, 0.25);
+            break;
+          }
+        }
+      }
+      if (legs['Seismic Piston'] && ((enemy.stunTimer || 0) > 0 || (enemy.armorShredTimer || 0) > 0)) {
+        spawnShockwave(enemy.x, enemy.y, 2.6, 0xeab308, 0.32);
+        var spDmg = Math.max(4, Math.round(dmg * 0.45));
+        for (var spi = 0; spi < state.enemies.length; spi++) {
+          var spe = state.enemies[spi];
+          if (!spe || spe.dead || spe.id === enemy.id) continue;
+          if (Math.hypot(spe.x - enemy.x, spe.y - enemy.y) <= 2.6) {
+            damageEnemy(spe, spDmg, false, 0, enemy.x, enemy.y, null, { isLegProc: true });
+          }
+        }
+      }
+      if (legs['Counterweight Drive'] && enemy.hp <= 0 && state.player) {
+        if (state.player.skillCd > 0) state.player.skillCd = Math.max(0, state.player.skillCd - 1.0);
+        var cwHeal = Math.max(5, Math.round((state.player.maxHp || 120) * 0.04));
+        state.player.hp = Math.min(state.player.maxHp, (state.player.hp || 0) + cwHeal);
+      }
       // High-Voltage Clamps: Shocked enemies arc lightning to nearby foes on death
       if (legs['High-Voltage Clamps'] && enemy.hp <= 0 && enemy.statuses && enemy.statuses.shocked) {
         spawnShockwave(enemy.x, enemy.y, 3.2, 0x38bdf8, 0.36);
@@ -49559,9 +49779,24 @@ body.gamepad-active .action-cluster {
     }
     Audio.playSfx('hammer_slam');
     Audio.playSfx('arc_crackle');
-    addFloatText(boss.x, boss.y, 'FURNACE OVERDRIVE!', '#fb923c', true);
-    if (dom.bossAttackCallout) dom.bossAttackCallout.textContent = '🔥 PHASE 2 — FURNACE OVERDRIVE!';
-    showToast('🔥 ' + boss.name + ' ENTERS PHASE 2: FURNACE OVERDRIVE!', '#f97316');
+    // v4.7.1: Act & Boss-Specific Phase 2 Escalation Identities
+    var p2Title = 'FURNACE OVERDRIVE!';
+    var p2Col = '#fb923c';
+    var p2Icon = '🔥';
+    var bt = boss.type || '';
+    if (bt === 'boss_coolant') { p2Title = 'SUB-ZERO OVERPRESSURE!'; p2Col = '#38bdf8'; p2Icon = '❄️'; }
+    else if (bt === 'boss_reactor') { p2Title = 'GIGAWATT ARC-SURGE!'; p2Col = '#a5b4fc'; p2Icon = '⚡'; }
+    else if (bt === 'boss_stamping') { p2Title = 'THOUSAND-TON LOCKDOWN!'; p2Col = '#facc15'; p2Icon = '🔨'; }
+    else if (bt === 'boss_freight') { p2Title = 'RUNAWAY DERAILMENT!'; p2Col = '#f59e0b'; p2Icon = '🚂'; }
+    else if (bt === 'boss_core') { p2Title = 'BLACK-ARC REDLINE!'; p2Col = '#ef4444'; p2Icon = '☢️'; }
+    else if (bt === 'boss_viaduct') { p2Title = 'FULL-THROTTLE TOLLBREAK!'; p2Col = '#fbbf24'; p2Icon = '🚛'; }
+    else if (bt === 'boss_kiln') { p2Title = 'VULCAN MELTDOWN!'; p2Col = '#ff6b2b'; p2Icon = '🌋'; }
+    else if (bt === 'boss_drydock') { p2Title = 'STORM-SURGE CRANE DROP!'; p2Col = '#22d3ee'; p2Icon = '⚓'; }
+    else if (bt === 'boss_wind_tunnel') { p2Title = 'MACH-ZERO AFTERBURN!'; p2Col = '#38bdf8'; p2Icon = '✈️'; }
+    else if (bt === 'boss_spire') { p2Title = 'REDLINE SOVEREIGN PROTOCOL!'; p2Col = '#fb7185'; p2Icon = '👑'; }
+    addFloatText(boss.x, boss.y, p2Title, p2Col, true);
+    if (dom.bossAttackCallout) dom.bossAttackCallout.textContent = p2Icon + ' PHASE 2 — ' + p2Title;
+    showToast(p2Icon + ' ' + boss.name + ' ENTERS PHASE 2: ' + p2Title, p2Col);
 
     boss.bossCycleIdx = 0;
     boss.slamTimer = 1.85;
@@ -49984,6 +50219,35 @@ body.gamepad-active .action-cluster {
     }
   };
 
+  // v4.7.1: Combat profiles for Arc-Plasma Cutter, Rapid Rivet Nailgun, Hydraulic Pile-Driver
+  WEAPON_COMBAT_PROFILES.plasma_cutter = {
+    category: 'ranged',
+    comboReset: 0.85,
+    steps: [
+      { windup: 0.08, recovery: 0.18, dmgMult: 1.00, knockback: 1.1, isFinisher: false },
+      { windup: 0.08, recovery: 0.18, dmgMult: 1.08, knockback: 1.2, isFinisher: false },
+      { windup: 0.13, recovery: 0.24, dmgMult: 1.55, knockback: 2.0, isFinisher: true }
+    ]
+  };
+  WEAPON_COMBAT_PROFILES.rivet_gun = {
+    category: 'ranged',
+    comboReset: 0.75,
+    steps: [
+      { windup: 0.05, recovery: 0.13, dmgMult: 0.95, knockback: 0.8, isFinisher: false },
+      { windup: 0.05, recovery: 0.13, dmgMult: 1.00, knockback: 0.9, isFinisher: false },
+      { windup: 0.08, recovery: 0.18, dmgMult: 1.45, knockback: 1.5, isFinisher: true }
+    ]
+  };
+  WEAPON_COMBAT_PROFILES.pile_driver = {
+    category: 'melee',
+    comboReset: 1.05,
+    steps: [
+      { windup: 0.16, recovery: 0.24, dmgMult: 1.05, range: 2.35, arcRad: 2.2, knockback: 2.8, isFinisher: false },
+      { windup: 0.16, recovery: 0.24, dmgMult: 1.18, range: 2.45, arcRad: 2.4, knockback: 3.4, isFinisher: false },
+      { windup: 0.22, recovery: 0.34, dmgMult: 1.75, range: 2.95, arcRad: Math.PI * 2, knockback: 4.5, isFinisher: true }
+    ]
+  };
+
   function getWeaponProfile(toolKey) {
     return WEAPON_COMBAT_PROFILES[toolKey] || WEAPON_COMBAT_PROFILES.wrench;
   }
@@ -50267,6 +50531,40 @@ body.gamepad-active .action-cluster {
         addScreenShake(step.shake || 0.18, dirX * 0.11, dirY * 0.11);
       }
 
+    } else if (toolKey === 'plasma_cutter') {
+      var pcRange = step.isFinisher ? 6.4 : 5.4;
+      spawnParticles(p.x + Math.cos(aimAngle) * 1.1, p.y + Math.sin(aimAngle) * 1.1, 0x38bdf8, step.isFinisher ? 16 : 8, 4.4, 0.32);
+      if (step.isFinisher) spawnShockwave(p.x + Math.cos(aimAngle) * 2.2, p.y + Math.sin(aimAngle) * 2.2, 2.2, 0xf97316, 0.32);
+      hitEnemiesInArc(p.x, p.y, aimAngle, step.isFinisher ? 0.65 : 0.42, pcRange, baseDmg, isCrit, step.knockback, { id: 'burning', duration: 3.5, stacks: 1 }, null, toolKey, { isFinisher: !!step.isFinisher, stagger: step.isFinisher ? 20 : 8 });
+      Audio.playSfx('arc_crackle');
+    } else if (toolKey === 'rivet_gun') {
+      var rvCount = step.isFinisher ? 2 : 1;
+      for (var rvi = 0; rvi < rvCount; rvi++) {
+        var rAng = aimAngle + (rvCount > 1 ? (rvi === 0 ? -0.07 : 0.07) : 0);
+        var rm = Models3D.createProjectileMesh({ style: 'impact', weaponType: 'impact', isEnemy: false });
+        rm.position.set(p.x + Math.cos(rAng) * 0.6, 0.72, p.y + Math.sin(rAng) * 0.6);
+        three.scene.add(rm);
+        state.projectiles.push({
+          x: p.x + Math.cos(rAng) * 0.6, y: p.y + Math.sin(rAng) * 0.6,
+          vx: Math.cos(rAng) * 17.0, vy: Math.sin(rAng) * 17.0,
+          radius: 0.22, damage: step.isFinisher ? Math.round(baseDmg * 0.78) : baseDmg,
+          isCrit: isCrit, knockback: step.knockback, fromPlayer: true,
+          statusInfo: step.isFinisher ? { id: 'armor_shred', duration: 3.5 } : null,
+          life: 0.65, mesh: rm, vfxStyle: 'impact', toolKey: 'rivet_gun'
+        });
+      }
+      Audio.playSfx('impact_shot');
+    } else if (toolKey === 'pile_driver') {
+      if (VFX3D && typeof VFX3D.spawnMeleeSlash === 'function') {
+        VFX3D.spawnMeleeSlash(three.scene, p.x, p.y, aimAngle, 'breaker', req.stepIdx, !!isCrit || !!step.isFinisher);
+      }
+      if (step.isFinisher) {
+        addScreenShake(0.28);
+        spawnShockwave(p.x, p.y, step.range, 0xeab308, 0.40);
+        spawnParticles(p.x, p.y, 0xf97316, 18, 4.6, 0.45);
+      }
+      hitEnemiesInArc(p.x, p.y, aimAngle, step.arcRad, step.range, baseDmg, isCrit, step.knockback, step.isFinisher ? { id: 'armor_shred', duration: 4.5 } : null, null, toolKey, { isFinisher: !!step.isFinisher, stagger: step.isFinisher ? 34 : 18 });
+      Audio.playSfx(step.isFinisher ? 'hammer_slam' : 'hit');
     } else if (toolKey === 'cables') {
       Audio.playSfx('cables');
       var elecDmg = baseDmg * (1 + (p.stats.elecDmgPct || 0));
@@ -50396,6 +50694,53 @@ body.gamepad-active .action-cluster {
       hitEnemiesInArc(slamX, slamY, 0, Math.PI * 2, 3.8, baseDmg * 1.35, isCrit, 6.4, { id: 'shocked', duration: 1.5 }, 1.5, toolKey, skillHitOpts);
       hitCratesInArc(slamX, slamY, 0, Math.PI * 2, 3.8, baseDmg * 2);
       addScreenShake(0.42, dirX * 0.22, dirY * 0.22);
+    } else if (toolKey === 'plasma_cutter') {
+      spawnShockwave(p.x + Math.cos(aimAngle) * 3.0, p.y + Math.sin(aimAngle) * 3.0, 2.8, 0x38bdf8, 0.45);
+      spawnParticles(p.x + Math.cos(aimAngle) * 2.5, p.y + Math.sin(aimAngle) * 2.5, 0xf97316, 22, 5.2, 0.48);
+      var pcHits = 0;
+      for (var pci = 0; pci < state.enemies.length; pci++) {
+        var pce = state.enemies[pci];
+        if (!pce || pce.dead) continue;
+        var dPc = Math.hypot(pce.x - p.x, pce.y - p.y);
+        if (dPc <= 6.6 && Math.abs(normalizeAngle(Math.atan2(pce.y - p.y, pce.x - p.x) - aimAngle)) <= 0.48) {
+          pcHits++;
+          damageEnemy(pce, Math.round(skillDmg * 2.35), isSkillCrit, 2.2, p.x, p.y, { id: 'burning', duration: 4.5, stacks: 2 }, { isFinisher: true, stagger: 24 });
+          pce.armorShredTimer = Math.max(pce.armorShredTimer || 0, 4.0);
+        }
+      }
+      if (pcHits > 0 && p.stats && p.stats.legendaries && p.stats.legendaries['Ionized Vent']) {
+        p.skillCd = Math.max(0.8, (p.skillCd || 6.0) - pcHits * 0.8);
+      }
+      Audio.playSfx('arc_crackle');
+    } else if (toolKey === 'rivet_gun') {
+      for (var rbi = -2; rbi <= 2; rbi++) {
+        var rbAng = aimAngle + rbi * 0.14;
+        var rbm = Models3D.createProjectileMesh({ style: 'impact', weaponType: 'impact', isEnemy: false });
+        rbm.position.set(p.x + Math.cos(rbAng) * 0.6, 0.72, p.y + Math.sin(rbAng) * 0.6);
+        three.scene.add(rbm);
+        state.projectiles.push({
+          x: p.x + Math.cos(rbAng) * 0.6, y: p.y + Math.sin(rbAng) * 0.6,
+          vx: Math.cos(rbAng) * 18.0, vy: Math.sin(rbAng) * 18.0,
+          radius: 0.24, damage: Math.round(skillDmg * 1.35),
+          isCrit: isSkillCrit || Math.random() < 0.20, knockback: 1.8, fromPlayer: true,
+          statusInfo: { id: 'armor_shred', duration: 4.0 },
+          life: 0.72, mesh: rbm, vfxStyle: 'impact', toolKey: 'rivet_gun'
+        });
+      }
+      Audio.playSfx('impact_shot');
+    } else if (toolKey === 'pile_driver') {
+      addScreenShake(0.36);
+      spawnShockwave(p.x, p.y, 3.4, 0xeab308, 0.48);
+      spawnParticles(p.x, p.y, 0xef4444, 24, 5.4, 0.52);
+      for (var pdi = 0; pdi < state.enemies.length; pdi++) {
+        var pde = state.enemies[pdi];
+        if (!pde || pde.dead) continue;
+        if (Math.hypot(pde.x - p.x, pde.y - p.y) <= 3.5) {
+          damageEnemy(pde, Math.round(skillDmg * 2.6), isSkillCrit, 4.4, p.x, p.y, { id: 'armor_shred', duration: 4.5 }, { isFinisher: true, stagger: 42 });
+          if (!pde.isBoss) pde.stunTimer = Math.max(pde.stunTimer || 0, 1.6);
+        }
+      }
+      Audio.playSfx('hammer_slam');
     } else if (toolKey === 'cables') {
       Audio.playSfx('cables');
       var elecDmg = baseDmg * (1 + (p.stats.elecDmgPct || 0));
@@ -51983,7 +52328,18 @@ body.gamepad-active .action-cluster {
 
   function nextBossDeckMove(e) {
     if (!Array.isArray(e.bossMoveDeck) || e.bossMoveDeck.length === 0) {
+      // v4.7.1: Boss-archetype weighted move decks so each boss fights with a distinct signature rhythm
       var deck = SOULS_MOVE_KEYS.slice();
+      var btp = (e && e.type) || '';
+      if (btp === 'boss_freight' || btp === 'apex_titan' || btp === 'boss_viaduct' || btp === 'boss_wind_tunnel') {
+        deck.push('leaping_gap_closer', 'directional_shockwave');
+      } else if (btp === 'boss_coolant' || btp === 'boss_reactor' || btp === 'chrome_sovereign' || btp === 'boss_kiln') {
+        deck.push('arena_hazard_pattern', 'directional_shockwave');
+      } else if (btp === 'boss_stamping' || btp === 'boss_drydock' || btp === 'engine_golem') {
+        deck.push('delayed_overhead_slam', 'sweeping_cleave');
+      } else if (btp === 'boss_core' || btp === 'boss_spire' || btp === 'overdrive_v12') {
+        deck.push('arena_hazard_pattern', 'leaping_gap_closer', 'delayed_overhead_slam');
+      }
       for (var i = deck.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
         var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
@@ -52007,7 +52363,8 @@ body.gamepad-active .action-cluster {
     e.activeBossDef = def;
     e._isP2FollowUp = !!isFollowUp;
     e.telegraphType = atkKey;
-    var speedFactor = isFollowUp ? 0.68 : (phase >= 2 ? 0.86 : 1.0);
+    var actTempo = (state.map && state.map.level >= 11) ? 0.85 : ((state.map && state.map.level >= 6) ? 0.92 : 1.0);
+    var speedFactor = (isFollowUp ? 0.68 : (phase >= 2 ? 0.84 : 1.0)) * actTempo;
     var dur = (def.windup || 1.0) * speedFactor;
     e.telegraphDuration = dur;
     e.telegraphTimer = dur;
@@ -55063,7 +55420,15 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.7.0 — ARPG Balance, Loot Economy &amp; Wired Legendaries</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.7.1 — New Weapons, Act Gear Implicits &amp; Boss/Elite Depth</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>3 New Weapon Archetypes (8 Total)</strong>: Added the <strong>Arc-Plasma Cutter</strong> (piercing thermal bolts + Thermal Lance beam), <strong>Rapid Rivet Nailgun</strong> (high-RPM crit carbine + 5-bolt Rivet Barrage), and <strong>Hydraulic Pile-Driver</strong> (seismic shield-breaking crusher + Tectonic Ram stun), each with 2 live-wired Legendary powers.</li>' +
+          '<li><strong>Act II &amp; Act III Gear Bases with PoE 2–Style Implicits</strong>: Added 12 new Tier 4 Underground &amp; Tier 5 Corridor/Executive gear bases across all 6 slots carrying built-in <code>[IMPLICIT]</code> stats (Crit, Move Speed, Attack Speed, Max HP, Elemental Damage, Life on Hit).</li>' +
+          '<li><strong>Expanded Elite Affixes &amp; Boss AI Depth</strong>: Added 4 new Elite pack modifiers (<strong>Vampiric</strong>, <strong>Shielding</strong>, <strong>Frostbound</strong>, <strong>Hasted</strong>), boss-archetype weighted move decks, Act/boss-specific Phase 2 escalations, and crisper Act II–III dodge timings.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.7.0 — ARPG Balance, Loot Economy &amp; Wired Legendaries</span><span class="badge">BALANCE</span></h4>' +
         '<ul>' +
           '<li><strong>True 15-Zone Loot Rarity Curve</strong>: Stretched rarity drop tables across all 15 zones (Acts I–III) so Epics and Legendaries feel genuinely rewarding instead of raining from every pack and boss.</li>' +
           '<li><strong>Wired All 22 Legendary Powers</strong>: Every Legendary weapon and gear unique effect (Snap-Torque Overdrive, Twin-Hammer Valve, Afterburner Nozzle, Titan-Buster Leverage, Alternator Overload, HUD Target-Lock, Slag-Weave Core, Oil-Slick Stride, Impact Dampeners, Quick-Draw Rig, and more) now actively fires in combat.</li>' +
