@@ -6790,7 +6790,7 @@ body.gamepad-active .action-cluster {
       </div>
       <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.8.1</div>
+    <div id="menu-version" class="menu-version-tag">v4.8.2</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -17250,8 +17250,13 @@ body.gamepad-active .action-cluster {
     var best = typeof progress.highestZoneCleared === 'number' ? progress.highestZoneCleared : 0;
     if (Array.isArray(progress.clearedZones)) {
       for (var i = 0; i < progress.clearedZones.length; i++) {
-        var zd = getZoneById ? getZoneById(progress.clearedZones[i]) : null;
+        var zid = progress.clearedZones[i];
+        var zd = (typeof ZONE_BY_ID !== 'undefined' && ZONE_BY_ID) ? ZONE_BY_ID[zid] : null;
         if (zd && typeof zd.level === 'number' && zd.level > best) best = zd.level;
+        if (typeof ZONE_ORDER !== 'undefined' && Array.isArray(ZONE_ORDER)) {
+          var zIdx = ZONE_ORDER.indexOf(zid);
+          if (zIdx >= 0 && (zIdx + 1) > best) best = zIdx + 1;
+        }
       }
     }
     return best;
@@ -28249,7 +28254,7 @@ body.gamepad-active .action-cluster {
   function addMesh(parent, geom, mat, pos, rot, scale, noShadow) {
     var mesh = new THREE.Mesh(geom, mat);
     mesh.castShadow = !noShadow;
-    mesh.receiveShadow = !noShadow;
+    mesh.receiveShadow = false;
     if (pos) mesh.position.set(pos[0], pos[1], pos[2]);
     if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
     if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
@@ -40080,7 +40085,7 @@ body.gamepad-active .action-cluster {
           return;
         }
         child.castShadow = cast !== false;
-        child.receiveShadow = receive !== false;
+        child.receiveShadow = false;
       }
     });
     return obj;
@@ -42656,7 +42661,7 @@ body.gamepad-active .action-cluster {
     var basin = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.34, 0.68), steelMat);
     basin.position.set(0, 0.89, 0);
     basin.castShadow = true;
-    basin.receiveShadow = true;
+    basin.receiveShadow = false;
     g.add(basin);
 
     // Rolled stainless basin rim lip & recessed dark drain grate
@@ -43366,6 +43371,9 @@ body.gamepad-active .action-cluster {
           mesh.userData.animType = 'npc_dealer';
           mesh.userData.npcRole = 'dealer';
         }
+        break;
+      case 'shop_blueprints':
+        mesh = new THREE.Group();
         break;
       case 'shop_sink':
         mesh = createShopSinkMesh();
@@ -52303,7 +52311,8 @@ body.gamepad-active .action-cluster {
         : ((stType === 'upgrades' || stId === 'workbench') ? 'UPGRADE'
         : ((stType === 'sink' || stId === 'shop_sink') ? 'REFILL'
         : ((stType === 'stash' || stId === 'tool_chest') ? 'STASH'
-        : ((stType === 'dungeon' || stId === 'dungeon_gate') ? 'ZONES' : 'EXIT')))));
+        : ((stType === 'renovate' || stId === 'shop_blueprints') ? 'RENOVATE'
+        : ((stType === 'dungeon' || stId === 'dungeon_gate') ? 'ZONES' : 'EXIT'))))));
       dom.interactLabel.textContent = lbl;
     } else {
       dom.btnInteract.classList.remove('active');
@@ -54426,6 +54435,7 @@ body.gamepad-active .action-cluster {
         var isSink = (st.id === 'shop_sink' || st.interactType === 'sink');
         var isStash = (st.id === 'tool_chest' || st.interactType === 'stash');
         var isWorkbench = (st.id === 'workbench' || st.interactType === 'upgrades');
+        var isRenovate = (st.id === 'shop_blueprints' || st.interactType === 'renovate');
         var isGate = (st.id === 'dungeon_gate' || st.interactType === 'dungeon');
         var isActiveSt = !!(state.nearbyStation && state.nearbyStation.id === st.id);
 
@@ -54446,6 +54456,8 @@ body.gamepad-active .action-cluster {
             drawStationIconBadge(sp.x, sp.y, '🧰', '#fb923c', 'STASH');
           } else if (isWorkbench) {
             drawStationIconBadge(sp.x, sp.y, '🔧', '#f59e0b', 'UPGRADES');
+          } else if (isRenovate) {
+            drawStationIconBadge(sp.x, sp.y, '🏗️', '#38bdf8', 'RENOVATE');
           } else if (isGate) {
             drawStationIconBadge(sp.x, sp.y, '🚪', '#fbbf24', 'ZONES');
           } else {
