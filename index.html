@@ -6509,9 +6509,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.6.2</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.0</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.6.2</div>
+    <div id="menu-version" class="menu-version-tag">v4.7.0</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -15382,10 +15382,14 @@ body.gamepad-active .action-cluster {
   function rollSingleAffix(def, rarityKey, level) {
     var rar = RARITIES[rarityKey] || RARITIES.common;
     var lv = Math.max(1, Math.floor(level || 1));
-    var levelScale = 1 + (lv - 1) * 0.16;
-    var val = randRange(def.minVal, def.maxVal) * rar.affixScale;
+    // v4.7.0: Act-bracketed % affix scaling (PoE 2 style) + controlled flat scaling
+    var levelScale = 1 + (lv - 1) * 0.15;
+    var pctTierScale = lv <= 5
+      ? (0.82 + (lv - 1) * 0.04)
+      : (lv <= 10 ? (1.00 + (lv - 6) * 0.04) : (1.18 + Math.min(4, lv - 11) * 0.04));
+    var val = randRange(def.minVal, def.maxVal) * Math.min(1.42, rar.affixScale);
     if (def.isPct) {
-      val = Math.max(0.01, Math.round(val * (1 + (lv - 1) * 0.08) * 100) / 100);
+      val = Math.max(0.01, Math.round(val * pctTierScale * 100) / 100);
     } else {
       val = Math.max(1, Math.round(val * levelScale));
     }
@@ -15499,9 +15503,9 @@ body.gamepad-active .action-cluster {
   };
 
   var DROP_CHANCES = {
-    crate: 0.28,
-    normal: 0.32,
-    elite: 0.75,
+    crate: 0.20,
+    normal: 0.24,
+    elite: 0.60,
     mini_boss: 1.0,
     boss: 1.0
   };
@@ -15520,10 +15524,41 @@ body.gamepad-active .action-cluster {
   }
 
   function getRarityTable(zoneLevel, sourceTierOrShift) {
-    var depth = clamp(Math.floor(zoneLevel || 1), 1, 5);
+    // v4.7.0: True 15-zone stretched rarity curve (Acts I–III) so Epics & Legendaries feel earned
+    var z = clamp(Math.floor(zoneLevel || 1), 1, 15);
+    var frac = (z - 1) / 14;
     var tier = resolveLootSourceTier(sourceTierOrShift);
-    var tierTable = RARITY_DROP_TABLES[tier] || RARITY_DROP_TABLES.normal;
-    return tierTable[depth] || tierTable[1];
+    if (tier === 'boss') {
+      var bLeg = 7.5 + frac * 7.5;     // 7.5% (Zone 1) -> 15.0% (Zone 15)
+      var bEpic = 16.0 + frac * 20.0;  // 16% -> 36%
+      var bRare = 44.0 - frac * 4.0;   // 44% -> 40%
+      var bUnc = Math.max(9.0, 26.5 - frac * 17.5);
+      var bCom = Math.max(0.0, 100 - (bLeg + bEpic + bRare + bUnc));
+      return { common: bCom, uncommon: bUnc, rare: bRare, epic: bEpic, legendary: bLeg };
+    }
+    if (tier === 'mini_boss') {
+      var mLeg = 2.0 + frac * 5.5;     // 2.0% -> 7.5%
+      var mEpic = 11.0 + frac * 17.0;  // 11% -> 28%
+      var mRare = 42.0 + frac * 6.0;   // 42% -> 48%
+      var mUnc = Math.max(16.5, 35.0 - frac * 18.5);
+      var mCom = Math.max(0.0, 100 - (mLeg + mEpic + mRare + mUnc));
+      return { common: mCom, uncommon: mUnc, rare: mRare, epic: mEpic, legendary: mLeg };
+    }
+    if (tier === 'elite') {
+      var eLeg = 0.30 + frac * 1.30;   // 0.30% -> 1.60%
+      var eEpic = 2.4 + frac * 7.1;    // 2.4% -> 9.5%
+      var eRare = 15.0 + frac * 15.0;  // 15% -> 30%
+      var eUnc = 36.0 - frac * 4.0;
+      var eCom = Math.max(24.0, 100 - (eLeg + eEpic + eRare + eUnc));
+      return { common: eCom, uncommon: eUnc, rare: eRare, epic: eEpic, legendary: eLeg };
+    }
+    // Normal mobs & crates
+    var nLeg = 0.05 + frac * 0.30;     // 0.05% -> 0.35%
+    var nEpic = 0.50 + frac * 2.00;    // 0.50% -> 2.50%
+    var nRare = 6.5 + frac * 9.5;      // 6.5% -> 16.0%
+    var nUnc = 25.0 + frac * 6.0;      // 25% -> 31%
+    var nCom = Math.max(48.0, 100 - (nLeg + nEpic + nRare + nUnc));
+    return { common: nCom, uncommon: nUnc, rare: nRare, epic: nEpic, legendary: nLeg };
   }
 
   function getDropChance(sourceTier) {
@@ -15532,9 +15567,8 @@ body.gamepad-active .action-cluster {
   }
 
   function getBossDropCount(zoneLevel) {
-    var depth = clamp(Math.floor(zoneLevel || 1), 1, 5);
-    if (depth >= 5) return 4;
-    if (depth >= 3) return 3;
+    var z = clamp(Math.floor(zoneLevel || 1), 1, 15);
+    if (z >= 11) return 3;
     return 2;
   }
 
@@ -16012,34 +16046,35 @@ body.gamepad-active .action-cluster {
     var rarityKey = item.rarity || 'common';
     var rarMult = WORKBENCH_RARITY_COST_MULT[rarityKey] || 1.0;
     var level = Math.max(1, Math.floor(item.level || 1));
-    var levelMult = 1 + (level - 1) * 0.20;
+    // v4.7.0: Meaningful Workbench scrap sink scaling cleanly across Zones 1–15
+    var levelMult = Math.pow(1.22, Math.max(0, level - 1));
     var affixes = Array.isArray(item.affixes) ? item.affixes : [];
     var modCount = affixes.length;
     var tuneLevel = item.tuneLevel || 0;
 
     if (actionType === 'add_mod') {
-      return Math.max(12, Math.round(18 * rarMult * levelMult * (1 + modCount * 0.22)));
+      return Math.max(25, Math.round(40 * rarMult * levelMult * (1 + modCount * 0.35)));
     }
     if (actionType === 'temper_mod') {
       var rankScale = 1;
       if (typeof affixIndex === 'number' && affixes[affixIndex]) {
-        rankScale = 1 + (affixes[affixIndex].temperRank || 0) * 0.40;
+        rankScale = 1 + (affixes[affixIndex].temperRank || 0) * 0.75;
       } else {
         var totalRank = 0;
         for (var i = 0; i < affixes.length; i++) {
           totalRank += (affixes[i] && affixes[i].temperRank) || 0;
         }
-        rankScale = 1 + totalRank * 0.16;
+        rankScale = 1 + totalRank * 0.30;
       }
-      return Math.max(12, Math.round(18 * rarMult * levelMult * rankScale));
+      return Math.max(28, Math.round(45 * rarMult * levelMult * rankScale));
     }
     if (actionType === 'reroll_mods') {
-      return Math.max(15, Math.round(22 * rarMult * levelMult * (1 + Math.max(0, modCount - 1) * 0.20)));
+      return Math.max(30, Math.round(48 * rarMult * levelMult * (1 + Math.max(0, modCount - 1) * 0.28)));
     }
     if (actionType === 'tune_base') {
-      return Math.max(12, Math.round(18 * rarMult * levelMult * (1 + tuneLevel * 0.40)));
+      return Math.max(30, Math.round(50 * rarMult * levelMult * (1 + tuneLevel * 0.80)));
     }
-    return Math.max(12, Math.round(22 * rarMult * levelMult));
+    return Math.max(25, Math.round(45 * rarMult * levelMult));
   }
 
   function addModifierToItem(progress, item) {
@@ -16110,13 +16145,14 @@ body.gamepad-active .action-cluster {
     }
 
     var nextValue;
+    // v4.7.0: Controlled +10% temper increment (prevents 1.95x compounding explosion)
     if (affix.isPct) {
-      nextValue = Math.round(affix.value * 1.25 * 100) / 100;
+      nextValue = Math.round(affix.value * 1.10 * 100) / 100;
       if (nextValue <= affix.value) {
         nextValue = Math.round((affix.value + 0.01) * 100) / 100;
       }
     } else {
-      nextValue = Math.round(affix.value * 1.25);
+      nextValue = Math.round(affix.value * 1.12);
       if (nextValue <= affix.value) {
         nextValue = affix.value + 1;
       }
@@ -16317,12 +16353,12 @@ body.gamepad-active .action-cluster {
       var oldBase = (typeof item.baseDamage === 'number' && item.baseDamage > 0)
         ? item.baseDamage
         : (item.damage || (tpl ? tpl.baseDamage : 10));
-      var dmgGain = Math.max(3, Math.round(oldBase * 0.12));
+      var dmgGain = Math.max(2, Math.round(oldBase * 0.08));
       item.baseDamage = oldBase + dmgGain;
       recalculateWeaponDerivedStats(item);
     } else {
       var oldArmor = item.armor || 0;
-      var armorGain = Math.max(4, Math.round(oldArmor * 0.15));
+      var armorGain = Math.max(3, Math.round(oldArmor * 0.10));
       item.armor = oldArmor + armorGain;
     }
 
@@ -17364,6 +17400,7 @@ body.gamepad-active .action-cluster {
     };
 
     var activeSynergies = {};
+    var activeLegendaries = {};
     function applyAffixList(affixes) {
       if (!Array.isArray(affixes)) return;
       for (var i = 0; i < affixes.length; i++) {
@@ -17398,6 +17435,9 @@ body.gamepad-active .action-cluster {
         if (!gear) continue;
         totals.armor += (gear.armor || 0);
         applyAffixList(gear.affixes);
+        if (gear.legendaryEffect && gear.legendaryEffect.name) {
+          activeLegendaries[gear.legendaryEffect.name] = true;
+        }
       }
     }
 
@@ -17425,6 +17465,9 @@ body.gamepad-active .action-cluster {
       baseWpnSpeed = tpl ? tpl.attackSpeed : (wpn.speed || 2.0);
       baseWpnCrit = tpl ? tpl.baseCrit : 0.10;
       applyAffixList(wpn.affixes);
+      if (wpn.legendaryEffect && wpn.legendaryEffect.name) {
+        activeLegendaries[wpn.legendaryEffect.name] = true;
+      }
     }
 
     // Aggregate Passive Skill Tree bonuses (v0.9.9)
@@ -17466,11 +17509,16 @@ body.gamepad-active .action-cluster {
     var damageMult = Math.round((1 + totals.damagePct) * 1000) / 1000;
     var finalDamage = Math.max(1, Math.round(baseWpnDamage * damageMult));
     var armor = Math.max(0, Math.round(totals.armor * (1 + armorPctBonus)));
-    var damageReduction = Math.round(clamp(armor / (armor + 150), 0, 0.75) * 1000) / 1000;
-    var critChance = Math.round(clamp(baseWpnCrit + totals.critChance, 0.05, 0.90) * 1000) / 1000;
+    // v4.7.0: Zone-scaled Armor DR (keeps armor progression meaningful in Acts II–III) + Move Speed soft-cap
+    var zLvRef = Math.max(1, (p && p.currentZoneLevel) ? p.currentZoneLevel : 1);
+    var armorConst = 120 + zLvRef * 45;
+    var damageReduction = Math.round(clamp(armor / (armor + armorConst), 0, 0.72) * 1000) / 1000;
+    var critChance = Math.round(clamp(baseWpnCrit + totals.critChance, 0.05, 0.85) * 1000) / 1000;
     var critDamage = Math.round(totals.critDamage * 1000) / 1000;
     var attackSpeed = Math.round(baseWpnSpeed * (1 + totals.attackSpeedPct) * 100) / 100;
-    var moveSpeed = Math.round(4.45 * (1 + totals.moveSpeedPct) * 100) / 100;
+    var rawMoveSpeed = 4.45 * (1 + totals.moveSpeedPct);
+    var cappedMoveSpeed = rawMoveSpeed <= 5.9 ? rawMoveSpeed : (5.9 + (rawMoveSpeed - 5.9) * 0.28);
+    var moveSpeed = Math.min(6.5, Math.round(cappedMoveSpeed * 100) / 100);
 
     return {
       maxHp: finalMaxHp,
@@ -17500,7 +17548,8 @@ body.gamepad-active .action-cluster {
       dashCdrMult: Math.round(dashCdrMult * 1000) / 1000,
       flaskHealMult: Math.round(flaskHealMult * 1000) / 1000,
       bonusFlasks: bonusFlasks,
-      synergies: activeSynergies
+      synergies: activeSynergies,
+      legendaries: activeLegendaries
     };
   }
 
@@ -18996,12 +19045,13 @@ body.gamepad-active .action-cluster {
     var tpl = ENEMY_TEMPLATES[type] || ENEMY_TEMPLATES.tire_roller;
     var o = opts || {};
     var d = Math.max(1, depth || 1);
-    var hpScale = tpl.isBoss ? 1.0 : (1 + (d - 1) * 0.36);
-    var dmgScale = tpl.isBoss ? 1.0 : (1 + (d - 1) * 0.24);
+    // v4.7.0: Gentle exponential enemy curve & pace scaling so Acts II–III stay challenging
+    var hpScale = tpl.isBoss ? (d > 5 ? Math.pow(1.06, d - 5) : 1.0) : Math.pow(1.16, d - 1);
+    var dmgScale = tpl.isBoss ? (d > 5 ? Math.pow(1.045, d - 5) : 1.0) : Math.pow(1.12, d - 1);
 
     var maxHp = typeof o.hp === 'number' ? o.hp : Math.round(tpl.baseHp * hpScale);
     var damage = Math.round(tpl.baseDamage * dmgScale);
-    var moveSpeed = tpl.moveSpeed + (tpl.isBoss ? 0 : Math.min(0.6, (d - 1) * 0.08));
+    var moveSpeed = tpl.moveSpeed + (tpl.isBoss ? Math.min(0.85, (d - 1) * 0.06) : Math.min(1.45, (d - 1) * 0.10));
     var isBoss = typeof o.isBoss === 'boolean' ? o.isBoss : !!tpl.isBoss;
     var isMiniBoss = !!o.isMiniBoss;
     var isElite = !!o.isElite || isMiniBoss;
@@ -48502,6 +48552,7 @@ body.gamepad-active .action-cluster {
     Env3D.clearMapScene(three.scene);
     state.mode = 'zone';
     state.currentZoneId = targetZoneId;
+    if (state.player && state.map) state.player.currentZoneLevel = state.map.level || 1;
     state.hitstopTimer = 0;
     state.camera.shake = 0;
     state.camera.kickX = 0;
@@ -48970,6 +49021,9 @@ body.gamepad-active .action-cluster {
   // 4. COMBAT, ELEMENTAL ATTACKS, FLASK & LOOT
   // =========================================================================
   function useHealthFlask() {
+    if (state.player && state.player.stats && state.player.stats.legendaries && state.player.stats.legendaries['Reserve Oil Flask']) {
+      state.player.flaskSpeedTimer = 4.0;
+    }
     if (!state.player || state.mode === 'menu') return;
     var f = state.progress.flask;
     if (!f) return;
@@ -49232,8 +49286,126 @@ body.gamepad-active .action-cluster {
     enemy.hp -= dmg;
     enemy.hitFlash = isCrit ? 0.22 : 0.16;
 
-    // Life on Hit from gear
+    // v4.7.0: Active Legendary Gear & Weapon Combat Effects
+    var legs = (state.player && state.player.stats && state.player.stats.legendaries) || null;
+    if (legs && !hitOpts.isDot && !hitOpts.isLegProc) {
+      // Titan-Buster Leverage: Guaranteed Crit vs >80% HP foes
+      if (legs['Titan-Buster Leverage'] && !isCrit && (enemy.hp + dmg) >= (enemy.maxHp || 1) * 0.80) {
+        isCrit = true;
+        var extraCritDmg = Math.round(dmg * 0.45);
+        enemy.hp -= extraCritDmg;
+        dmg += extraCritDmg;
+      }
+      // Concussive Air-Line: +30% bonus damage vs Stunned enemies
+      if (legs['Concussive Air-Line'] && (enemy.stunTimer || 0) > 0) {
+        var stunBonus = Math.max(2, Math.round(dmg * 0.30));
+        enemy.hp -= stunBonus;
+        dmg += stunBonus;
+      }
+      // Arc-Flash Visor: +20% Electric damage vs Shocked foes
+      if (legs['Arc-Flash Visor'] && enemy.statuses && enemy.statuses.shocked && statusInfo && statusInfo.id === 'shocked') {
+        var visBonus = Math.max(2, Math.round(dmg * 0.20));
+        enemy.hp -= visBonus;
+        dmg += visBonus;
+      }
+      // HUD Target-Lock: Critical strikes shred 15% enemy armor for 3s
+      if (legs['HUD Target-Lock'] && isCrit) {
+        enemy.armorShredTimer = Math.max(enemy.armorShredTimer || 0, 3.0);
+        enemy.damageReduction = Math.max(0, (enemy.damageReduction || 0) - 0.15);
+      }
+      // Chrome Ratchet Fury: Hits on Armor-Shredded foes refund 0.5s skill cooldown
+      if (legs['Chrome Ratchet Fury'] && (enemy.armorShredTimer || 0) > 0 && state.player && state.player.skillCd > 0) {
+        state.player.skillCd = Math.max(0, state.player.skillCd - 0.5);
+      }
+      // Impact Dampeners: Every 4th hit deals +45% bonus damage & extra knockback
+      if (legs['Impact Dampeners']) {
+        state.player._legHitCount = ((state.player._legHitCount || 0) + 1) % 4;
+        if (state.player._legHitCount === 0) {
+          var impBonus = Math.max(4, Math.round(dmg * 0.45));
+          enemy.hp -= impBonus;
+          dmg += impBonus;
+          addFloatText(enemy.x, enemy.y - 0.35, 'IMPACT!', '#f59e0b', true);
+        }
+      }
+      // Grounded Treads: Moving builds static charge -> next hit applies Shock
+      if (legs['Grounded Treads'] && (state.player._staticCharge || 0) >= 1.0) {
+        state.player._staticCharge = 0;
+        applyStatus(enemy, 'shocked', 2.4, dmg, 1);
+        spawnParticles(enemy.x, enemy.y, 0x38bdf8, 8, 3.2, 0.3);
+      }
+      // Twin-Hammer Valve: 25% chance for bonus bolt at 70% damage
+      if (legs['Twin-Hammer Valve'] && Math.random() < 0.25 && enemy.hp > 0) {
+        var boltDmg = Math.max(3, Math.round(dmg * 0.70));
+        enemy.hp -= boltDmg;
+        addFloatText(enemy.x, enemy.y - 0.45, 'TWIN BOLT ' + boltDmg, '#fbbf24', false);
+      }
+      // Snap-Torque Overdrive: Finisher triggers secondary 60% AoE shockwave
+      if (legs['Snap-Torque Overdrive'] && hitOpts.isFinisher) {
+        spawnShockwave(enemy.x, enemy.y, 2.8, 0xf59e0b, 0.34);
+        var stDmg = Math.max(4, Math.round(dmg * 0.60));
+        for (var sti = 0; sti < state.enemies.length; sti++) {
+          var ste = state.enemies[sti];
+          if (!ste || ste.dead || ste.id === enemy.id) continue;
+          if (Math.hypot(ste.x - enemy.x, ste.y - enemy.y) <= 2.8) {
+            damageEnemy(ste, stDmg, false, 0, enemy.x, enemy.y, null, { isLegProc: true });
+          }
+        }
+      }
+      // Afterburner Nozzle: Burning foes hit again detonate in 2.5m fiery blast (1.4s ICD)
+      if (legs['Afterburner Nozzle'] && enemy.statuses && enemy.statuses.burning && (state.time - (enemy._lastAbDet || -9)) >= 1.4) {
+        enemy._lastAbDet = state.time;
+        spawnShockwave(enemy.x, enemy.y, 2.5, 0xf97316, 0.35);
+        var abDmg = Math.max(6, Math.round((state.player.stats.damage || 20) * 0.85));
+        for (var abi = 0; abi < state.enemies.length; abi++) {
+          var abe = state.enemies[abi];
+          if (!abe || abe.dead) continue;
+          if (Math.hypot(abe.x - enemy.x, abe.y - enemy.y) <= 2.5) {
+            damageEnemy(abe, abDmg, false, 0, enemy.x, enemy.y, null, { isLegProc: true });
+          }
+        }
+      }
+      // Blue-Flame Regulator: +20% Fire Damage bonus
+      if (legs['Blue-Flame Regulator'] && statusInfo && statusInfo.id === 'burning') {
+        var bfBonus = Math.max(2, Math.round(dmg * 0.20));
+        enemy.hp -= bfBonus;
+        dmg += bfBonus;
+      }
+      // Crankshaft Cleaver: +40% bleed/oil bonus & 2 HP heal
+      if (legs['Crankshaft Cleaver'] && enemy.statuses && (enemy.statuses.bleeding || enemy.statuses.burning)) {
+        var ccBonus = Math.max(2, Math.round(dmg * 0.40));
+        enemy.hp -= ccBonus;
+        dmg += ccBonus;
+        if (state.player.hp < state.player.maxHp) state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
+      }
+      // Alternator Overload: Lightning chains to +2 additional targets
+      if (legs['Alternator Overload'] && statusInfo && statusInfo.id === 'shocked') {
+        var chains = 0;
+        for (var ali = 0; ali < state.enemies.length && chains < 2; ali++) {
+          var ale = state.enemies[ali];
+          if (!ale || ale.dead || ale.id === enemy.id) continue;
+          if (Math.hypot(ale.x - enemy.x, ale.y - enemy.y) <= 4.2) {
+            chains++;
+            damageEnemy(ale, Math.max(4, Math.round(dmg * 0.65)), false, 0, enemy.x, enemy.y, null, { isLegProc: true });
+            spawnParticles(ale.x, ale.y, 0x38bdf8, 6, 3.0, 0.28);
+          }
+        }
+      }
+      // High-Voltage Clamps: Shocked enemies arc lightning to nearby foes on death
+      if (legs['High-Voltage Clamps'] && enemy.hp <= 0 && enemy.statuses && enemy.statuses.shocked) {
+        spawnShockwave(enemy.x, enemy.y, 3.2, 0x38bdf8, 0.36);
+        for (var hvi = 0; hvi < state.enemies.length; hvi++) {
+          var hve = state.enemies[hvi];
+          if (!hve || hve.dead || hve.id === enemy.id) continue;
+          if (Math.hypot(hve.x - enemy.x, hve.y - enemy.y) <= 3.2) {
+            damageEnemy(hve, Math.max(6, Math.round((state.player.stats.damage || 22) * 0.90)), false, 0, enemy.x, enemy.y, null, { isLegProc: true });
+          }
+        }
+      }
+    }
+
+    // Life on Hit from gear (doubled on Crits with Arc-Grip Liners)
     var loh = state.player && state.player.stats ? (state.player.stats.lifeOnHit || 0) : 0;
+    if (loh > 0 && legs && legs['Arc-Grip Liners'] && isCrit) loh *= 2;
     if (loh > 0 && state.player.hp < state.player.maxHp) {
       state.player.hp = Math.min(state.player.maxHp, state.player.hp + loh);
     }
@@ -49693,9 +49865,9 @@ body.gamepad-active .action-cluster {
       }
     } else if (state.currentZoneId === 'overpass_viaduct') {
       if (!state.zoneBuffs) state.zoneBuffs = {};
-      state.zoneBuffs.draftTimer = 2.6;
+      state.zoneBuffs.draftTimer = 2.2;
       spawnParticles(crate.x, crate.y, 0xf59e0b, 16, 4.0, 0.35);
-      addFloatText(crate.x, crate.y - 0.3, 'HIGHWAY DRAFT! +35% SPD', '#fbbf24', true);
+      addFloatText(crate.x, crate.y - 0.3, 'HIGHWAY DRAFT! +18% SPD', '#fbbf24', true);
     } else if (state.currentZoneId === 'vulcanizing_kiln') {
       if (typeof spawnAct1ZoneNode === 'function') {
         spawnAct1ZoneNode('tar_pool', crate.x, crate.y, 2.4, 6.0);
@@ -49896,7 +50068,8 @@ body.gamepad-active .action-cluster {
     var stepDef = prof.steps[stepIdx];
     p._lastComboWeapon = toolKey;
 
-    var zHasteMult = (state.zoneBuffs && state.zoneBuffs.afterburnerTimer > 0) ? 1.45 : ((state.zoneBuffs && (state.zoneBuffs.overvoltTimer > 0 || state.zoneBuffs.overrideTimer > 0)) ? 1.40 : ((state.zoneBuffs && state.zoneBuffs.overchargeTimer > 0) ? 1.35 : ((state.zoneBuffs && state.zoneBuffs.coreSiphonTimer > 0) ? 1.30 : 1.0)));
+    var zHasteMult = (state.zoneBuffs && state.zoneBuffs.afterburnerTimer > 0) ? 1.22 : ((state.zoneBuffs && (state.zoneBuffs.overvoltTimer > 0 || state.zoneBuffs.overrideTimer > 0)) ? 1.20 : ((state.zoneBuffs && (state.zoneBuffs.overchargeTimer > 0 || state.zoneBuffs.coreSiphonTimer > 0)) ? 1.18 : 1.0));
+    if ((p.quickDrawTimer || 0) > 0) zHasteMult *= 1.20;
     var haste = Math.max(0.65, Math.min(2.7, (p.stats.attackSpeedMult || 1) * zHasteMult));
     var windup = Math.max(0.02, stepDef.windup / haste);
     var recovery = Math.max(0.085, stepDef.recovery / haste);
@@ -50106,6 +50279,11 @@ body.gamepad-active .action-cluster {
   }
 
   function performSpecialSkill() {
+    if (state.player && (state.player.skillCd || 0) <= 0 && state.player.stats && state.player.stats.legendaries && state.player.stats.legendaries['Hydraulic Vest']) {
+      var hvHeal = Math.max(6, Math.round((state.player.maxHp || 120) * 0.05));
+      state.player.hp = Math.min(state.player.maxHp, (state.player.hp || 0) + hvHeal);
+      addFloatText(state.player.x, state.player.y - 0.4, '+' + hvHeal + ' HP', '#4ade80', false);
+    }
     var p = state.player;
     if (!p || p.stunTimer > 0) return false;
     if (p.skillCd > 0) return false;
@@ -50254,6 +50432,16 @@ body.gamepad-active .action-cluster {
     }
 
     Audio.playSfx('dash');
+    if (p.stats && p.stats.legendaries && p.stats.legendaries['Oil-Slick Stride']) {
+      spawnParticles(p.x, p.y, 0x1e293b, 12, 2.2, 0.45);
+      for (var osi = 0; osi < state.enemies.length; osi++) {
+        var ose = state.enemies[osi];
+        if (!ose || ose.dead) continue;
+        if (Math.hypot(ose.x - p.x, ose.y - p.y) <= 3.0) {
+          ose.slowTimer = Math.max(ose.slowTimer || 0, 3.0);
+        }
+      }
+    }
     var dx = p.vx || p.facingX;
     var dy = p.vy || p.facingY;
     var len = Math.hypot(dx, dy) || 1;
@@ -50275,6 +50463,9 @@ body.gamepad-active .action-cluster {
   }
 
   function swapWeapon() {
+    if (state.player && state.player.stats && state.player.stats.legendaries && state.player.stats.legendaries['Quick-Draw Rig']) {
+      state.player.quickDrawTimer = 2.5;
+    }
     enforceTwoWeaponLoadout();
     var list = state.progress.weapons;
     if (!list || list.length < 2) return;
@@ -50520,7 +50711,9 @@ body.gamepad-active .action-cluster {
     }
 
     var flaskSlowMult = (p.flaskDrinkTimer > 0) ? 0.52 : 1.0;
-    var zSpeedMult = (state.zoneBuffs && state.zoneBuffs.slipstreamTimer > 0) ? 1.45 : ((state.zoneBuffs && state.zoneBuffs.afterburnerTimer > 0) ? 1.40 : ((state.zoneBuffs && state.zoneBuffs.draftTimer > 0) ? 1.35 : ((state.zoneBuffs && state.zoneBuffs.overrideTimer > 0) ? 1.30 : ((state.zoneBuffs && (state.zoneBuffs.overchargeTimer > 0 || state.zoneBuffs.coreSiphonTimer > 0)) ? 1.25 : ((state.zoneBuffs && state.zoneBuffs.overvoltTimer > 0) ? 1.20 : 1.0)))));
+    var zSpeedMult = (state.zoneBuffs && state.zoneBuffs.slipstreamTimer > 0) ? 1.22 : ((state.zoneBuffs && state.zoneBuffs.afterburnerTimer > 0) ? 1.20 : ((state.zoneBuffs && state.zoneBuffs.draftTimer > 0) ? 1.18 : ((state.zoneBuffs && (state.zoneBuffs.overrideTimer > 0 || state.zoneBuffs.coreSiphonTimer > 0)) ? 1.15 : ((state.zoneBuffs && (state.zoneBuffs.overchargeTimer > 0 || state.zoneBuffs.overvoltTimer > 0)) ? 1.12 : 1.0))));
+    if ((p.flaskSpeedTimer || 0) > 0) zSpeedMult *= 1.15;
+    if (p.stats && p.stats.legendaries && p.stats.legendaries['Nitro-Tread Soles'] && p.hp >= (p.maxHp || 1) * 0.75) zSpeedMult *= 1.12;
     var speed = (p.stats.moveSpeed || 4.4) * (p.slowTimer > 0 ? 0.62 : 1.0) * flaskSlowMult * zSpeedMult;
     if (p.dashTimer > 0) {
       p.dashTimer -= dt;
@@ -51052,10 +51245,30 @@ body.gamepad-active .action-cluster {
       }
       return;
     }
-    var dr = p.stats ? (p.stats.damageReduction || 0) : 0;
+    // v4.7.0: Zone-scaled Armor DR + Titanium Knee Braces + Risk-Reward Overcharge/Overvolt
+    var zLvLive = (state.map && state.map.level) ? state.map.level : 1;
+    var baseArm = (p.stats ? (p.stats.armor || 0) : 0) + ((p.kneeBraceTimer || 0) > 0 ? 30 : 0);
+    var dr = Math.min(0.72, Math.max(0, baseArm / (baseArm + 120 + zLvLive * 45)));
     if (p.shredTimer > 0) dr = Math.max(0, dr - 0.15);
-    var dmg = Math.max(1, Math.round(rawDmg * (1 - dr)));
+    var riskMult = (state.zoneBuffs && (state.zoneBuffs.overchargeTimer > 0 || state.zoneBuffs.overvoltTimer > 0)) ? 1.12 : 1.0;
+    var dmg = Math.max(1, Math.round(rawDmg * (1 - dr) * riskMult));
     p.hp -= dmg;
+    var pLegs = (p.stats && p.stats.legendaries) || null;
+    if (pLegs) {
+      if (pLegs['Titanium Knee Braces'] && dmg >= (p.maxHp || 120) * 0.12) {
+        p.kneeBraceTimer = 4.0;
+        addFloatText(p.x, p.y - 0.45, '+30 ARMOR', '#93c5fd', false);
+      }
+      if (pLegs['Slag-Weave Core']) {
+        for (var swi = 0; swi < state.enemies.length; swi++) {
+          var swe = state.enemies[swi];
+          if (!swe || swe.dead) continue;
+          if (Math.hypot(swe.x - p.x, swe.y - p.y) <= 3.2) {
+            applyStatus(swe, 'burning', 3.0, (p.stats.damage || 18) * 0.65, 1);
+          }
+        }
+      }
+    }
     p.hitFlash = 0.25;
     p.invulnTimer = 0.42;
     Audio.playSfx('player_hurt');
@@ -51274,7 +51487,13 @@ body.gamepad-active .action-cluster {
     if (state.mode !== 'zone' || !state.player || !state.map) return;
     var p = state.player;
     var zid = state.currentZoneId;
-    if (!state.zoneBuffs) state.zoneBuffs = { overchargeTimer: 0, slipstreamTimer: 0, overvoltTimer: 0, coreSiphonTimer: 0 };
+    if (p.kneeBraceTimer > 0) p.kneeBraceTimer = Math.max(0, p.kneeBraceTimer - dt);
+    if (p.quickDrawTimer > 0) p.quickDrawTimer = Math.max(0, p.quickDrawTimer - dt);
+    if (p.flaskSpeedTimer > 0) p.flaskSpeedTimer = Math.max(0, p.flaskSpeedTimer - dt);
+    if (p.stats && p.stats.legendaries && p.stats.legendaries['Grounded Treads'] && (Math.abs(p.vx || 0) + Math.abs(p.vy || 0)) > 0.2) {
+      p._staticCharge = Math.min(1.0, (p._staticCharge || 0) + dt * 0.45);
+    }
+    if (!state.zoneBuffs) state.zoneBuffs = { overchargeTimer: 0, slipstreamTimer: 0, overvoltTimer: 0, coreSiphonTimer: 0, draftTimer: 0, afterburnerTimer: 0, overrideTimer: 0 };
     if (state.zoneBuffs.overchargeTimer > 0) state.zoneBuffs.overchargeTimer = Math.max(0, state.zoneBuffs.overchargeTimer - dt);
     if (state.zoneBuffs.slipstreamTimer > 0) {
       state.zoneBuffs.slipstreamTimer = Math.max(0, state.zoneBuffs.slipstreamTimer - dt);
@@ -51307,57 +51526,57 @@ body.gamepad-active .action-cluster {
       state.zoneNodeSpawnTimer = (typeof state.zoneNodeSpawnTimer === 'number' ? state.zoneNodeSpawnTimer : 2.8) - dt;
       if (state.zoneNodeSpawnTimer <= 0) {
         if (zid === 'foundry_floor') {
-          state.zoneNodeSpawnTimer = 5.2;
+          state.zoneNodeSpawnTimer = 11.0;
           for (var sv = 0; sv < 2; sv++) {
             var spPos = pickWalkableNearPlayer(1.8, 5.4);
             if (spPos) spawnAct1ZoneNode('slag_vent', spPos.x, spPos.y, 1.85, 2.25);
           }
         } else if (zid === 'dyno_vault') {
-          state.zoneNodeSpawnTimer = 6.8;
+          state.zoneNodeSpawnTimer = 13.0;
           var dpPos = pickWalkableNearPlayer(2.2, 5.2);
           if (dpPos) spawnAct1ZoneNode('dyno_pad', dpPos.x, dpPos.y, 1.65, 5.5);
         } else if (zid === 'proving_grounds') {
-          state.zoneNodeSpawnTimer = 6.2;
+          state.zoneNodeSpawnTimer = 12.0;
           var pgPos = pickWalkableNearPlayer(2.2, 5.6);
           if (pgPos) spawnAct1ZoneNode('slipstream_pad', pgPos.x, pgPos.y, 1.75, 5.5);
         } else if (zid === 'freight_tunnels') {
-          state.zoneNodeSpawnTimer = 5.4;
+          state.zoneNodeSpawnTimer = 11.5;
           var ftPos = pickWalkableNearPlayer(2.0, 5.4);
           if (ftPos) spawnAct1ZoneNode('steam_surge', ftPos.x, ftPos.y, 2.0, 2.2);
         } else if (zid === 'coolant_works') {
-          state.zoneNodeSpawnTimer = 5.6;
+          state.zoneNodeSpawnTimer = 11.5;
           var cwPos = pickWalkableNearPlayer(2.0, 5.4);
           if (cwPos) spawnAct1ZoneNode('cryo_geyser', cwPos.x, cwPos.y, 2.0, 2.3);
         } else if (zid === 'stamping_mill') {
-          state.zoneNodeSpawnTimer = 5.2;
+          state.zoneNodeSpawnTimer = 11.0;
           var smPos = pickWalkableNearPlayer(1.8, 5.2);
           if (smPos) spawnAct1ZoneNode('press_slam', smPos.x, smPos.y, 2.15, 2.4);
         } else if (zid === 'reactor_conduit') {
-          state.zoneNodeSpawnTimer = 6.6;
+          state.zoneNodeSpawnTimer = 13.0;
           var rcPos = pickWalkableNearPlayer(2.2, 5.2);
           if (rcPos) spawnAct1ZoneNode('overvolt_pad', rcPos.x, rcPos.y, 1.75, 5.6);
         } else if (zid === 'directorate_core') {
-          state.zoneNodeSpawnTimer = 6.4;
+          state.zoneNodeSpawnTimer = 12.5;
           var dcPos = pickWalkableNearPlayer(2.2, 5.4);
           if (dcPos) spawnAct1ZoneNode('black_arc_node', dcPos.x, dcPos.y, 1.85, 5.5);
         } else if (zid === 'overpass_viaduct') {
-          state.zoneNodeSpawnTimer = 5.2;
+          state.zoneNodeSpawnTimer = 11.0;
           var ovPos = pickWalkableNearPlayer(2.0, 5.4);
           if (ovPos) spawnAct1ZoneNode('gantry_strike', ovPos.x, ovPos.y, 2.05, 2.25);
         } else if (zid === 'vulcanizing_kiln') {
-          state.zoneNodeSpawnTimer = 5.4;
+          state.zoneNodeSpawnTimer = 11.5;
           var vkPos = pickWalkableNearPlayer(2.0, 5.4);
           if (vkPos) spawnAct1ZoneNode('tar_geyser', vkPos.x, vkPos.y, 2.05, 2.35);
         } else if (zid === 'iron_drydock') {
-          state.zoneNodeSpawnTimer = 5.4;
+          state.zoneNodeSpawnTimer = 11.5;
           var idPos = pickWalkableNearPlayer(1.9, 5.2);
           if (idPos) spawnAct1ZoneNode('crane_drop', idPos.x, idPos.y, 2.2, 2.45);
         } else if (zid === 'aero_wind_tunnel') {
-          state.zoneNodeSpawnTimer = 6.4;
+          state.zoneNodeSpawnTimer = 12.5;
           var wtPos = pickWalkableNearPlayer(2.2, 5.4);
           if (wtPos) spawnAct1ZoneNode('afterburner_pad', wtPos.x, wtPos.y, 1.8, 5.5);
         } else if (zid === 'board_spire') {
-          state.zoneNodeSpawnTimer = 6.2;
+          state.zoneNodeSpawnTimer = 12.0;
           var bsPos = pickWalkableNearPlayer(2.2, 5.4);
           if (bsPos) spawnAct1ZoneNode('redline_plinth', bsPos.x, bsPos.y, 1.9, 5.5);
         } else {
@@ -51387,7 +51606,7 @@ body.gamepad-active .action-cluster {
               var en = state.enemies[ei];
               if (!en || en.dead) continue;
               if (Math.hypot(en.x - n.x, en.y - n.y) <= n.r + 0.35) {
-                var eVentDmg = Math.max(16, Math.round((en.maxHp || 70) * (en.isBoss ? 0.055 : 0.26)));
+                var eVentDmg = Math.max(16, Math.round((en.maxHp || 70) * (en.isBoss ? 0.032 : 0.15)));
                 damageEnemy(en, eVentDmg, true, 0, n.x, n.y, null, { isDot: false });
               }
             }
@@ -51403,15 +51622,15 @@ body.gamepad-active .action-cluster {
       } else if (n.kind === 'dyno_pad') {
         n.discMat.opacity = 0.22 + Math.sin(n.age * 6) * 0.10;
         if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
-          state.zoneBuffs.overchargeTimer = 4.5;
+          state.zoneBuffs.overchargeTimer = 3.5;
           spawnParticles(p.x, p.y, 0x38bdf8, 16, 3.8, 0.4);
-          addFloatText(p.x, p.y - 0.35, 'OVERCHARGED! +35% SPD', '#38bdf8', true);
+          addFloatText(p.x, p.y - 0.35, 'OVERCHARGED! +18% HASTE (+12% RISK)', '#38bdf8', true);
           n.age = n.dur; // consume pad
         }
       } else if (n.kind === 'slipstream_pad') {
         n.discMat.opacity = 0.24 + Math.sin(n.age * 7) * 0.12;
         if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
-          state.zoneBuffs.slipstreamTimer = 2.8;
+          state.zoneBuffs.slipstreamTimer = 2.5;
           spawnParticles(p.x, p.y, 0xf97316, 18, 4.4, 0.38);
           addFloatText(p.x, p.y - 0.35, 'TURBO SLIPSTREAM!', '#fb923c', true);
           n.age = n.dur; // consume pad
@@ -51446,7 +51665,7 @@ body.gamepad-active .action-cluster {
               var se = state.enemies[si];
               if (!se || se.dead) continue;
               if (Math.hypot(se.x - n.x, se.y - n.y) <= n.r + 0.4) {
-                var sDmg = Math.max(22, Math.round((se.maxHp || 120) * (se.isBoss ? 0.055 : 0.28)));
+                var sDmg = Math.max(22, Math.round((se.maxHp || 120) * (se.isBoss ? 0.032 : 0.15)));
                 damageEnemy(se, sDmg, true, 0, n.x, n.y, null, { isDot: false });
               }
             }
@@ -51474,7 +51693,7 @@ body.gamepad-active .action-cluster {
               var ce = state.enemies[ci];
               if (!ce || ce.dead) continue;
               if (Math.hypot(ce.x - n.x, ce.y - n.y) <= n.r + 0.4) {
-                var cDmg = Math.max(20, Math.round((ce.maxHp || 130) * (ce.isBoss ? 0.05 : 0.25)));
+                var cDmg = Math.max(20, Math.round((ce.maxHp || 130) * (ce.isBoss ? 0.030 : 0.14)));
                 damageEnemy(ce, cDmg, true, 0, n.x, n.y, null, { isDot: false });
                 ce.slowTimer = Math.max(ce.slowTimer || 0, 3.0);
               }
@@ -51520,7 +51739,7 @@ body.gamepad-active .action-cluster {
               var pe = state.enemies[pi];
               if (!pe || pe.dead) continue;
               if (Math.hypot(pe.x - n.x, pe.y - n.y) <= n.r + 0.45) {
-                var pDmg = Math.max(28, Math.round((pe.maxHp || 150) * (pe.isBoss ? 0.07 : 0.34)));
+                var pDmg = Math.max(28, Math.round((pe.maxHp || 150) * (pe.isBoss ? 0.042 : 0.18)));
                 damageEnemy(pe, pDmg, true, 0, n.x, n.y, null, { isDot: false });
                 if (pe.isBoss) addFloatText(pe.x, pe.y - 0.5, 'PRESS CRUSH!', '#facc15', true);
               }
@@ -51537,9 +51756,9 @@ body.gamepad-active .action-cluster {
       } else if (n.kind === 'overvolt_pad') {
         n.discMat.opacity = 0.24 + Math.sin(n.age * 7) * 0.12;
         if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
-          state.zoneBuffs.overvoltTimer = 4.5;
+          state.zoneBuffs.overvoltTimer = 3.5;
           spawnParticles(p.x, p.y, 0x818cf8, 20, 4.6, 0.42);
-          addFloatText(p.x, p.y - 0.35, 'CHAIN OVERVOLT! +40% HASTE', '#a5b4fc', true);
+          addFloatText(p.x, p.y - 0.35, 'CHAIN OVERVOLT! +20% HASTE (+12% RISK)', '#a5b4fc', true);
           for (var oi = 0; oi < state.enemies.length; oi++) {
             var oe = state.enemies[oi];
             if (!oe || oe.dead) continue;
@@ -51553,12 +51772,12 @@ body.gamepad-active .action-cluster {
       } else if (n.kind === 'black_arc_node') {
         n.discMat.opacity = 0.22 + (n.age / Math.max(0.1, n.dur)) * 0.32 + Math.sin(n.age * 8) * 0.08;
         if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
-          state.zoneBuffs.coreSiphonTimer = 5.0;
-          var healAmt = Math.max(12, Math.round((p.maxHp || 180) * 0.08));
+          state.zoneBuffs.coreSiphonTimer = 4.0;
+          var healAmt = Math.max(8, Math.round((p.maxHp || 180) * 0.05));
           p.hp = Math.min(p.maxHp || p.hp, (p.hp || 0) + healAmt);
           spawnParticles(p.x, p.y, 0xef4444, 22, 4.8, 0.45);
           spawnParticles(p.x, p.y, 0xf59e0b, 12, 3.6, 0.35);
-          addFloatText(p.x, p.y - 0.35, 'CORE SIPHON! +30% HASTE', '#f87171', true);
+          addFloatText(p.x, p.y - 0.35, 'CORE SIPHON! +18% HASTE', '#f87171', true);
           for (var bi = 0; bi < state.enemies.length; bi++) {
             var be = state.enemies[bi];
             if (!be || be.dead) continue;
@@ -51591,7 +51810,7 @@ body.gamepad-active .action-cluster {
               var ge = state.enemies[gi];
               if (!ge || ge.dead) continue;
               if (Math.hypot(ge.x - n.x, ge.y - n.y) <= n.r + 0.45) {
-                var gDmg = Math.max(30, Math.round((ge.maxHp || 180) * (ge.isBoss ? 0.06 : 0.30)));
+                var gDmg = Math.max(30, Math.round((ge.maxHp || 180) * (ge.isBoss ? 0.036 : 0.16)));
                 damageEnemy(ge, gDmg, true, 0, n.x, n.y, null, { isDot: false });
                 if (ge.isBoss) addFloatText(ge.x, ge.y - 0.5, 'GANTRY HIT!', '#fbbf24', true);
               }
@@ -51620,7 +51839,7 @@ body.gamepad-active .action-cluster {
               var te = state.enemies[ti];
               if (!te || te.dead) continue;
               if (Math.hypot(te.x - n.x, te.y - n.y) <= n.r + 0.4) {
-                var tDmg = Math.max(28, Math.round((te.maxHp || 200) * (te.isBoss ? 0.055 : 0.28)));
+                var tDmg = Math.max(28, Math.round((te.maxHp || 200) * (te.isBoss ? 0.034 : 0.15)));
                 damageEnemy(te, tDmg, true, 0, n.x, n.y, null, { isDot: false });
                 te.slowTimer = Math.max(te.slowTimer || 0, 3.2);
               }
@@ -51666,7 +51885,7 @@ body.gamepad-active .action-cluster {
               var de = state.enemies[di];
               if (!de || de.dead) continue;
               if (Math.hypot(de.x - n.x, de.y - n.y) <= n.r + 0.5) {
-                var dDmg = Math.max(36, Math.round((de.maxHp || 220) * (de.isBoss ? 0.072 : 0.36)));
+                var dDmg = Math.max(36, Math.round((de.maxHp || 220) * (de.isBoss ? 0.044 : 0.18)));
                 damageEnemy(de, dDmg, true, 0, n.x, n.y, null, { isDot: false });
                 if (de.isBoss) addFloatText(de.x, de.y - 0.5, 'CRANE SLAM!', '#22d3ee', true);
               }
@@ -51683,10 +51902,10 @@ body.gamepad-active .action-cluster {
       } else if (n.kind === 'afterburner_pad') {
         n.discMat.opacity = 0.24 + Math.sin(n.age * 8) * 0.12;
         if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
-          state.zoneBuffs.afterburnerTimer = 4.5;
+          state.zoneBuffs.afterburnerTimer = 3.5;
           spawnParticles(p.x, p.y, 0x0ea5e9, 24, 5.2, 0.44);
           spawnParticles(p.x, p.y, 0xe0f2fe, 12, 4.0, 0.32);
-          addFloatText(p.x, p.y - 0.35, 'MACH AFTERBURNER! +45% HASTE', '#38bdf8', true);
+          addFloatText(p.x, p.y - 0.35, 'MACH AFTERBURNER! +22% HASTE', '#38bdf8', true);
           for (var wi = 0; wi < state.enemies.length; wi++) {
             var we = state.enemies[wi];
             if (!we || we.dead) continue;
@@ -51700,12 +51919,12 @@ body.gamepad-active .action-cluster {
       } else if (n.kind === 'redline_plinth') {
         n.discMat.opacity = 0.22 + (n.age / Math.max(0.1, n.dur)) * 0.34 + Math.sin(n.age * 9) * 0.08;
         if (Math.hypot(p.x - n.x, p.y - n.y) <= n.r) {
-          state.zoneBuffs.overrideTimer = 5.0;
-          var sHeal = Math.max(18, Math.round((p.maxHp || 240) * 0.10));
+          state.zoneBuffs.overrideTimer = 4.0;
+          var sHeal = Math.max(10, Math.round((p.maxHp || 240) * 0.06));
           p.hp = Math.min(p.maxHp || p.hp, (p.hp || 0) + sHeal);
           spawnParticles(p.x, p.y, 0xe11d48, 26, 5.2, 0.46);
           spawnParticles(p.x, p.y, 0xeab308, 14, 4.0, 0.36);
-          addFloatText(p.x, p.y - 0.35, 'EXECUTIVE OVERRIDE! +40% HASTE', '#fb7185', true);
+          addFloatText(p.x, p.y - 0.35, 'EXECUTIVE OVERRIDE! +20% HASTE', '#fb7185', true);
           for (var ri = 0; ri < state.enemies.length; ri++) {
             var re = state.enemies[ri];
             if (!re || re.dead) continue;
@@ -54844,7 +55063,16 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.6.2 — Act III Zone &amp; Boss Depth Overhaul</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.7.0 — ARPG Balance, Loot Economy &amp; Wired Legendaries</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>True 15-Zone Loot Rarity Curve</strong>: Stretched rarity drop tables across all 15 zones (Acts I–III) so Epics and Legendaries feel genuinely rewarding instead of raining from every pack and boss.</li>' +
+          '<li><strong>Wired All 22 Legendary Powers</strong>: Every Legendary weapon and gear unique effect (Snap-Torque Overdrive, Twin-Hammer Valve, Afterburner Nozzle, Titan-Buster Leverage, Alternator Overload, HUD Target-Lock, Slag-Weave Core, Oil-Slick Stride, Impact Dampeners, Quick-Draw Rig, and more) now actively fires in combat.</li>' +
+          '<li><strong>Cohesive ARPG Scaling &amp; Workbench Economy</strong>: Switched Armor DR to zone-scaled mitigation, bracketed % affix rolls by Act tier, tuned Tempering (+10%/rank) &amp; Workbench scrap costs, soft-capped player move speed, and curved enemy HP/damage/speed across Acts II–III.</li>' +
+          '<li><strong>Rebalanced Zone Modifiers</strong>: Trimmed Act I–III pad buffs to tactical +12%–22% spikes on 11–13s cadences, added +12% damage-taken risk-reward on Overcharge/Overvolt pads, and capped hazard enemy damage so baiting rewards skill without deleting bosses.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="patch-block">' +
+        '<h4><span>v4.6.2 — Act III Zone &amp; Boss Depth Overhaul</span><span class="badge">ACT III</span></h4>' +
         '<ul>' +
           '<li><strong>First-Class Act III PBR Tile Sets (Zones 11–15)</strong>: Promoted all 5 Coastal Corridor &amp; Spire themes out of Act I/II fallbacks into dedicated PBR tile sets—rain-slicked amber-striped asphalt (Overpass Viaduct), scorched tire-tread rubber &amp; boiling sulfur fissures (Vulcanizing Kiln), storm-wet maritime steel pier &amp; container walls (Iron Drydock), brushed aerospace titanium &amp; cyan aero-laser lines (Aero Wind-Tunnel), and shattered smoked-marble with brushed-gold &amp; crimson Redline veins (The Board Spire).</li>' +
           '<li><strong>Signature Finale Mechanics (Zones 11–15)</strong>: Added Toll Gantry Lock-On Strikes &amp; Highway Draft bursts (Overpass Viaduct), Boiling Tar Geysers &amp; Molten Tar Spills (Vulcanizing Kiln), Electrified Gantry Container Drops that slam baited bosses (Iron Drydock), +45% haste Mach Afterburner Pads (Aero Wind-Tunnel), and Redline Executive Override Plinths granting +40% haste, +10% HP recovery &amp; feedback blasts against Chairman Vance (The Board Spire).</li>' +
