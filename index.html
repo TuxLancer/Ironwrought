@@ -6788,9 +6788,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.8.4</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.8.5</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.8.4</div>
+    <div id="menu-version" class="menu-version-tag">v4.8.5</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -44589,10 +44589,10 @@ body.gamepad-active .action-cluster {
       if (animatedObjects) animatedObjects.push(neonGrp);
     }
 
-    // F. Shop Jukebox beside the two oil drums in the left corner at (1.85, 12.1)
+    // F. Shop Jukebox on the left side of the two oil drums at (1.85, 15.05)
     if (props.jukebox) {
       var jb = new THREE.Group();
-      jb.position.set(1.85, 0, 12.1);
+      jb.position.set(1.85, 0, 15.05);
       jb.rotation.y = Math.PI * 0.5;
       var jbBodyMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.32, metalness: 0.55 });
       addBox(jb, 0.72, 1.28, 0.56, jbBodyMat, 0, 0.64, 0);
@@ -49595,6 +49595,7 @@ body.gamepad-active .action-cluster {
     window.__IRONWROUGHT_GARAGE_DECOR__ = (state.progress && state.progress.garageDecor) ? state.progress.garageDecor : null;
     three.mapHandles = Env3D.buildMapScene(state.map, three.scene);
     state.env = three.mapHandles;
+    syncGarageDecorColliders();
     createPlayerAt(state.map.spawn);
     if (healFull) state.player.hp = state.player.maxHp;
     state.camera.shake = 0;
@@ -52325,10 +52326,10 @@ body.gamepad-active .action-cluster {
         shortLabel: 'JUKEBOX',
         interactRadius: 2.3,
         x: 1.85,
-        y: 12.1,
-        halfW: 0.52,
-        halfH: 0.52,
-        solid: false
+        y: 15.05,
+        halfW: 0.44,
+        halfH: 0.48,
+        solid: true
       });
     }
     return list;
@@ -56100,7 +56101,32 @@ body.gamepad-active .action-cluster {
     return (state.progress.equipment && state.progress.equipment[state.wbSelectedSlot]) || null;
   }
 
+  function syncGarageDecorColliders() {
+    if (state.mode !== 'garage' || !state.map || !Array.isArray(state.map.props)) return;
+    for (var i = state.map.props.length - 1; i >= 0; i--) {
+      if (state.map.props[i] && state.map.props[i].id === 'shop_jukebox_collider') {
+        state.map.props.splice(i, 1);
+      }
+    }
+    var gd = state.progress && state.progress.garageDecor;
+    if (gd && gd.props && gd.props.jukebox) {
+      state.map.props.push({
+        id: 'shop_jukebox_collider',
+        type: 'shop_jukebox',
+        x: 1.85,
+        y: 15.05,
+        halfW: 0.44,
+        halfH: 0.48,
+        solid: true
+      });
+      if (state.player && Math.abs(state.player.x - 1.85) < 0.85 && Math.abs(state.player.y - 15.05) < 0.85) {
+        state.player.x = 2.85;
+      }
+    }
+  }
+
   function refreshGarageDecor3D() {
+    syncGarageDecorColliders();
     if (state.mode !== 'garage' || !three || !three.mapHandles || !three.mapHandles.mapGroup || !Env3D || typeof Env3D.buildGarageDecor3D !== 'function') return;
     window.__IRONWROUGHT_GARAGE_DECOR__ = (state.progress && state.progress.garageDecor) ? state.progress.garageDecor : null;
     var mg = three.mapHandles.mapGroup;
@@ -56804,7 +56830,11 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.8.4 — Clickable Corner Jukebox &amp; Unobstructed West-Wall Neon Sign</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.8.5 — Jukebox Corner Reposition &amp; Solid Collision</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Jukebox Placement &amp; Solid Collision:</strong> Moved the unlocked Shop Jukebox to the left side of the oil drums (far clear of the Workbench) and added a solid collision box so the player no longer clips through it.</li>' +
+        '</ul>' +
+        '<h4><span>v4.8.4 — Clickable Corner Jukebox &amp; Unobstructed West-Wall Neon Sign</span></h4>' +
         '<ul>' +
           '<li><strong>Clickable Shop Jukebox:</strong> Relocated the unlocked Shop Jukebox to the left corner right beside the two oil drums with a floating <em>🎵 JUKEBOX</em> badge — click or tap it directly to open the soundtrack switcher.</li>' +
           '<li><strong>West-Wall "IRONWROUGHT" Neon Sign:</strong> Moved the pulsing neon sign off the beam-occluded north wall onto the unobstructed west wall above the tire rack with crisp glowing <em>IRONWROUGHT</em> lettering facing the camera.</li>' +
