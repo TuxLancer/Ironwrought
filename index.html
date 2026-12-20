@@ -6788,9 +6788,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.8.3</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.8.4</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.8.3</div>
+    <div id="menu-version" class="menu-version-tag">v4.8.4</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -17188,8 +17188,8 @@ body.gamepad-active .action-cluster {
   ];
 
   var GARAGE_PROPS = [
-    { id: 'neonSign', name: 'Animated "IRONWROUGHT" Neon Sign', cost: 800,  reqZone: 0, reqLabel: 'Available in Act I',  desc: 'Mounts a pulsing custom neon emblem sign high on the back Garage wall.' },
-    { id: 'jukebox',  name: 'Shop Jukebox (Music Picker)',      cost: 1000, reqZone: 0, reqLabel: 'Available in Act I',  desc: 'Installs an illuminated jukebox in the bay so you can play any soundtrack in the Garage.' },
+    { id: 'neonSign', name: 'Animated "IRONWROUGHT" Neon Sign', cost: 800,  reqZone: 0, reqLabel: 'Available in Act I',  desc: 'Mounts a pulsing custom "IRONWROUGHT" neon emblem sign along the west Garage wall above the tire rack.' },
+    { id: 'jukebox',  name: 'Shop Jukebox (Music Picker)',      cost: 1000, reqZone: 0, reqLabel: 'Available in Act I',  desc: 'Installs an illuminated jukebox beside the oil drums in the left corner — click it anytime to switch Garage tracks.' },
     { id: 'shopPet',  name: 'Sparky the Friendly Welder-Bot',   cost: 2500, reqZone: 5, reqLabel: 'Clear Act I (Zone 5)', desc: 'A cheerful non-combat mini welder-bot that patrols the checkered aisle and sparks hello.' }
   ];
 
@@ -44536,27 +44536,64 @@ body.gamepad-active .action-cluster {
       grp.add(accLight2);
     }
 
-    // E. Animated Neon 'IRONWROUGHT' Back-Wall Sign
+    // E. Animated Neon 'IRONWROUGHT' West-Wall Sign (unobstructed facing isometric camera)
     if (props.neonSign) {
       var neonGrp = new THREE.Group();
-      neonGrp.position.set(9.0, 2.85, 1.08);
-      addBox(neonGrp, 3.6, 0.62, 0.08, mats.darkSteel, 0, 0, 0);
+      neonGrp.position.set(1.12, 2.35, 7.5);
+      neonGrp.rotation.y = Math.PI * 0.5;
+      addBox(neonGrp, 3.8, 0.88, 0.10, mats.darkSteel, 0, 0, 0);
       var nCyan = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, emissive: 0x38bdf8, emissiveIntensity: 2.3, roughness: 0.15 });
       var nAmber = new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 2.2, roughness: 0.15 });
-      addBox(neonGrp, 3.35, 0.06, 0.05, nCyan, 0, 0.24, 0.06);
-      addBox(neonGrp, 3.35, 0.06, 0.05, nCyan, 0, -0.24, 0.06);
-      for (var ni = -5; ni <= 5; ni++) {
-        addBox(neonGrp, 0.14, 0.28, 0.05, (ni % 2 === 0) ? nAmber : nCyan, ni * 0.27, 0, 0.06);
-      }
+      addBox(neonGrp, 3.68, 0.06, 0.05, nCyan, 0, 0.39, 0.06);
+      addBox(neonGrp, 3.68, 0.06, 0.05, nCyan, 0, -0.39, 0.06);
+      addBox(neonGrp, 0.06, 0.84, 0.05, nAmber, -1.81, 0, 0.06);
+      addBox(neonGrp, 0.06, 0.84, 0.05, nAmber, 1.81, 0, 0.06);
+      // Glowing CanvasTexture spelling IRONWROUGHT
+      var neonFaceMat = nAmber;
+      try {
+        var nCan = document.createElement('canvas');
+        nCan.width = 512;
+        nCan.height = 128;
+        var nCtx = nCan.getContext && nCan.getContext('2d');
+        if (nCtx) {
+          nCtx.fillStyle = '#09111c';
+          nCtx.fillRect(0, 0, 512, 128);
+          nCtx.strokeStyle = '#38bdf8';
+          nCtx.lineWidth = 5;
+          nCtx.strokeRect(8, 8, 496, 112);
+          nCtx.font = '900 56px "Arial Black", Impact, sans-serif';
+          nCtx.textAlign = 'center';
+          nCtx.textBaseline = 'middle';
+          nCtx.shadowColor = '#f59e0b';
+          nCtx.shadowBlur = 18;
+          nCtx.fillStyle = '#fde68a';
+          nCtx.fillText('IRONWROUGHT', 256, 66);
+          nCtx.shadowColor = '#38bdf8';
+          nCtx.shadowBlur = 8;
+          nCtx.strokeStyle = '#7dd3fc';
+          nCtx.lineWidth = 2;
+          nCtx.strokeText('IRONWROUGHT', 256, 66);
+          var nTex = new THREE.CanvasTexture(nCan);
+          if (THREE.SRGBColorSpace) nTex.colorSpace = THREE.SRGBColorSpace;
+          neonFaceMat = new THREE.MeshBasicMaterial({ map: nTex });
+        }
+      } catch (e) {}
+      var signFace = new THREE.Mesh(new THREE.PlaneGeometry(3.54, 0.72), neonFaceMat);
+      signFace.position.set(0, 0, 0.065);
+      neonGrp.add(signFace);
+      var neonGlow = new THREE.PointLight(0x38bdf8, 0.9, 6.5, 1.6);
+      neonGlow.position.set(0, 0, 0.55);
+      neonGrp.add(neonGlow);
       neonGrp.userData = { animType: 'garage_neon_sign', matA: nCyan, matB: nAmber };
       grp.add(neonGrp);
       if (animatedObjects) animatedObjects.push(neonGrp);
     }
 
-    // F. Shop Jukebox at (4.4, 10.6)
+    // F. Shop Jukebox beside the two oil drums in the left corner at (1.85, 12.1)
     if (props.jukebox) {
       var jb = new THREE.Group();
-      jb.position.set(4.4, 0, 10.6);
+      jb.position.set(1.85, 0, 12.1);
+      jb.rotation.y = Math.PI * 0.5;
       var jbBodyMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.32, metalness: 0.55 });
       addBox(jb, 0.72, 1.28, 0.56, jbBodyMat, 0, 0.64, 0);
       var jbArcMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 2.0, roughness: 0.18 });
@@ -52276,15 +52313,37 @@ body.gamepad-active .action-cluster {
     return isGate ? 1.55 : 1.35;
   }
 
+  function getActiveGarageInteractables() {
+    var list = (state.map && state.map.interactables) ? state.map.interactables.slice() : [];
+    var gd = state.progress && state.progress.garageDecor;
+    if (gd && gd.props && gd.props.jukebox) {
+      list.push({
+        id: 'shop_jukebox',
+        type: 'shop_jukebox',
+        interactType: 'jukebox',
+        label: 'Shop Jukebox (Switch Music)',
+        shortLabel: 'JUKEBOX',
+        interactRadius: 2.3,
+        x: 1.85,
+        y: 12.1,
+        halfW: 0.52,
+        halfH: 0.52,
+        solid: false
+      });
+    }
+    return list;
+  }
+
   function updateNearbyStation() {
     var p = state.player;
     state.nearbyStation = null;
     if (state.mode === 'garage' && state.map && state.map.interactables) {
+      var gList = getActiveGarageInteractables();
       var bestSt = null;
       var bestEdge = Infinity;
       var bestCenter = Infinity;
-      for (var i = 0; i < state.map.interactables.length; i++) {
-        var st = state.map.interactables[i];
+      for (var i = 0; i < gList.length; i++) {
+        var st = gList[i];
         var edgeD = getStationEdgeDist(p.x, p.y, st);
         var reach = getStationInteractReach(st);
         if (edgeD <= reach) {
@@ -52320,7 +52379,8 @@ body.gamepad-active .action-cluster {
         : ((stType === 'sink' || stId === 'shop_sink') ? 'REFILL'
         : ((stType === 'stash' || stId === 'tool_chest') ? 'STASH'
         : ((stType === 'renovate' || stId === 'shop_blueprints') ? 'RENOVATE'
-        : ((stType === 'dungeon' || stId === 'dungeon_gate') ? 'ZONES' : 'EXIT'))))));
+        : ((stType === 'jukebox' || stId === 'shop_jukebox') ? 'JUKEBOX'
+        : ((stType === 'dungeon' || stId === 'dungeon_gate') ? 'ZONES' : 'EXIT')))))));
       dom.interactLabel.textContent = lbl;
     } else {
       dom.btnInteract.classList.remove('active');
@@ -52332,8 +52392,9 @@ body.gamepad-active .action-cluster {
     if (!state.map) return null;
     var candidates = [];
     if (state.mode === 'garage' && state.map.interactables) {
-      for (var i = 0; i < state.map.interactables.length; i++) {
-        candidates.push({ st: state.map.interactables[i], target: state.map.interactables[i] });
+      var gClickList = getActiveGarageInteractables();
+      for (var i = 0; i < gClickList.length; i++) {
+        candidates.push({ st: gClickList[i], target: gClickList[i] });
       }
       // Also allow clicking directly on the SLACK-OFF Tool Truck to open Slick Rick
       if (state.map.props) {
@@ -52430,10 +52491,11 @@ body.gamepad-active .action-cluster {
     var st = explicitStation || state.nearbyStation;
     if (!st && state.mode === 'garage' && state.player && state.map && state.map.interactables) {
       // Generous fallback reach (4.0 tiles) when pressing E or tapping USE near an NPC/station
+      var gFbList = getActiveGarageInteractables();
       var bestFb = null;
       var bestFbDist = 4.0;
-      for (var i = 0; i < state.map.interactables.length; i++) {
-        var cand = state.map.interactables[i];
+      for (var i = 0; i < gFbList.length; i++) {
+        var cand = gFbList[i];
         var ed = getStationEdgeDist(state.player.x, state.player.y, cand);
         if (ed <= bestFbDist) {
           bestFbDist = ed;
@@ -52467,6 +52529,7 @@ body.gamepad-active .action-cluster {
     }
     else if (stType === 'stash' || stId === 'tool_chest') openModal('stash');
     else if (stType === 'renovate' || stId === 'shop_blueprints') { state.renoTab = state.renoTab || 'car'; openModal('renovate'); }
+    else if (stType === 'jukebox' || stId === 'shop_jukebox') openModal('jukebox');
     else if (stType === 'dungeon' || stId === 'dungeon_gate') openModal('zones');
     else if (stId === 'extract_portal') {
       captureCurrentZoneState();
@@ -54436,14 +54499,16 @@ body.gamepad-active .action-cluster {
 
   function renderOverlayLabels() {
     if (state.mode === 'garage' && state.map.interactables) {
-      for (var i = 0; i < state.map.interactables.length; i++) {
-        var st = state.map.interactables[i];
+      var gOvList = getActiveGarageInteractables();
+      for (var i = 0; i < gOvList.length; i++) {
+        var st = gOvList[i];
         var isHank = (st.interactType === 'quest_npc' || st.id === 'quest_npc' || st.id === 'chief_hank' || st.id === 'npc_shop_manager');
         var isDealer = (st.interactType === 'dealer' || st.id === 'dealer' || st.id === 'tool_dealer' || st.id === 'npc_tool_dealer');
         var isSink = (st.id === 'shop_sink' || st.interactType === 'sink');
         var isStash = (st.id === 'tool_chest' || st.interactType === 'stash');
         var isWorkbench = (st.id === 'workbench' || st.interactType === 'upgrades');
         var isRenovate = (st.id === 'shop_blueprints' || st.interactType === 'renovate');
+        var isJukebox = (st.id === 'shop_jukebox' || st.interactType === 'jukebox');
         var isGate = (st.id === 'dungeon_gate' || st.interactType === 'dungeon');
         var isActiveSt = !!(state.nearbyStation && state.nearbyStation.id === st.id);
 
@@ -54466,6 +54531,8 @@ body.gamepad-active .action-cluster {
             drawStationIconBadge(sp.x, sp.y, '🔧', '#f59e0b', 'UPGRADES');
           } else if (isRenovate) {
             drawStationIconBadge(sp.x, sp.y, '🏗️', '#38bdf8', 'RENOVATE');
+          } else if (isJukebox) {
+            drawStationIconBadge(sp.x, sp.y, '🎵', '#f59e0b', 'JUKEBOX');
           } else if (isGate) {
             drawStationIconBadge(sp.x, sp.y, '🚪', '#fbbf24', 'ZONES');
           } else {
@@ -56174,6 +56241,21 @@ body.gamepad-active .action-cluster {
     return out;
   }
 
+  function renderJukeboxModalHtml() {
+    var gd = (state.progress && state.progress.garageDecor) || { jukeboxTrack: 'garage', props: {} };
+    var curTrack = gd.jukeboxTrack || 'garage';
+    var out = '<div class="reno-card active" style="margin-bottom:10px;">' +
+      '<div class="reno-title">🎵 SHOP JUKEBOX — GARAGE SOUNDTRACK</div>' +
+      '<div class="reno-desc">Pick any studio soundtrack to spin in the Garage Hub. Your selection saves automatically.</div>' +
+      '<div class="reno-swatches" style="margin-top:10px;">';
+    (Sys.GARAGE_JUKEBOX_TRACKS || []).forEach(function (jt) {
+      var isCur = curTrack === jt.id;
+      out += '<button class="reno-swatch ' + (isCur ? 'active' : '') + '" data-reno-opt="jukeboxTrack" data-reno-val="' + jt.id + '">' + (isCur ? '▶ NOW PLAYING: ' : '♪ ') + jt.name + '</button>';
+    });
+    out += '</div></div>';
+    return out;
+  }
+
   function renderWorkbenchHtml() {
     var sp = state.progress.skillPoints || 0;
     var spBadge = sp > 0 ? ('<span class="sp-pulse-badge">' + sp + ' SP</span>') : '';
@@ -56722,7 +56804,12 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.8.3 — Garage Hub Renovations, Full-Body Car Paint &amp; Mobile Depth Precision Fix</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.8.4 — Clickable Corner Jukebox &amp; Unobstructed West-Wall Neon Sign</span><span class="badge">CURRENT</span></h4>' +
+        '<ul>' +
+          '<li><strong>Clickable Shop Jukebox:</strong> Relocated the unlocked Shop Jukebox to the left corner right beside the two oil drums with a floating <em>🎵 JUKEBOX</em> badge — click or tap it directly to open the soundtrack switcher.</li>' +
+          '<li><strong>West-Wall "IRONWROUGHT" Neon Sign:</strong> Moved the pulsing neon sign off the beam-occluded north wall onto the unobstructed west wall above the tire rack with crisp glowing <em>IRONWROUGHT</em> lettering facing the camera.</li>' +
+        '</ul>' +
+        '<h4><span>v4.8.3 — Garage Hub Renovations, Full-Body Car Paint &amp; Mobile Depth Precision Fix</span></h4>' +
         '<ul>' +
           '<li><strong>Blueprint Board ("RENOVATE" Station):</strong> New interactive drafting table in the Garage Hub (also in Pause Menu) for spending late-campaign Scrap on permanent visual upgrades that appear live in 3D.</li>' +
           '<li><strong>4-Stage Lift Car Restoration + Paint Picker:</strong> Restore the Bay 1 muscle car from stock to metallic paint (5 free-switch finishes), chrome V8 supercharger &amp; twin exhaust, neon underglow &amp; gold rims, and an animated Apex Dyno Custom.</li>' +
@@ -57235,6 +57322,9 @@ body.gamepad-active .action-cluster {
     } else if (state.modalOpen === 'renovate') {
       dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>GARAGE RENOVATIONS • </span>' + svgIcon('gear') + '<span>' + state.progress.scrap + ' SCRAP</span>';
       html = renderGarageRenovateHtml();
+    } else if (state.modalOpen === 'jukebox') {
+      dom.modalTitle.innerHTML = svgIcon('wrench') + '<span>SHOP JUKEBOX • GARAGE MUSIC</span>';
+      html = renderJukeboxModalHtml();
     } else if (state.modalOpen === 'bag' || state.modalOpen === 'stash') {
       var mLv = state.progress.level || 1;
       var mXp = state.progress.xp || 0;
