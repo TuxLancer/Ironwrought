@@ -6788,9 +6788,9 @@ body.gamepad-active .action-cluster {
         <button id="btn-menu-controls" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="5.6" width="15.6" height="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.4 8.2v4M4.4 10.2h4" stroke="currentColor" stroke-width="1.7"/><rect x="12.2" y="8.6" width="1.8" height="1.8" fill="currentColor"/><rect x="14.2" y="10.4" width="1.8" height="1.8" fill="currentColor"/></svg><span>CONTROLS</span></button>
         <button id="btn-menu-mute" class="btn-forged"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13" width="3.8" height="3.2" fill="currentColor"/><rect x="12.5" y="11.5" width="3.8" height="3.2" fill="currentColor"/></svg><span>MUSIC 1/22</span></button>
       </div>
-      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.7.1</span></button>
+      <button id="btn-menu-patchnotes" class="btn-forged btn-patch"><svg class="iw-svg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 3.2h10.4v13.6H4.2z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.6 6.8h5.6M6.6 10h5.6M6.6 13.2h3.8" stroke="currentColor" stroke-width="1.5"/></svg><span>PATCH NOTES • v4.8.3</span></button>
     </div>
-    <div id="menu-version" class="menu-version-tag">v4.8.2</div>
+    <div id="menu-version" class="menu-version-tag">v4.8.3</div>
     <div id="menu-audio-hint">Tap anywhere for Studio Soundtrack &amp; Voice</div>
   </div>
 
@@ -40240,9 +40240,19 @@ body.gamepad-active .action-cluster {
     var weatheredLiftYellow = mats.liftYellow || new THREE.MeshStandardMaterial({
       color: 0xd49b1a, roughness: 0.46, metalness: 0.42, envMapIntensity: 1.15
     });
+    var _gdInit = (typeof window !== 'undefined' && window.__IRONWROUGHT_GARAGE_DECOR__) ? window.__IRONWROUGHT_GARAGE_DECOR__ : null;
+    var _paintHexMap = { crimson: 0xdc2626, cobalt: 0x2563eb, gunmetal: 0x475569, hazard: 0xeab308, emerald: 0x059669 };
+    var _useCustomPaint = !!(_gdInit && (_gdInit.carStage || 0) >= 1);
+    var _carPaintHex = _useCustomPaint ? (_paintHexMap[_gdInit.carPaint] || 0xdc2626) : 0xb52424;
     var muscleRed = new THREE.MeshStandardMaterial({
-      color: 0xb52424, roughness: 0.28, metalness: 0.56, envMapIntensity: 1.42
+      color: _carPaintHex,
+      roughness: _useCustomPaint ? 0.16 : 0.28,
+      metalness: _useCustomPaint ? 0.72 : 0.56,
+      emissive: _useCustomPaint ? _carPaintHex : 0x000000,
+      emissiveIntensity: _useCustomPaint ? 0.10 : 0.0,
+      envMapIntensity: 1.42
     });
+    muscleRed.userData = { isLiftCarPaint: true };
     var coupeHeadlightMat = new THREE.MeshStandardMaterial({
       color: 0xffe4a0, emissive: 0xffb347, emissiveIntensity: 1.65, roughness: 0.12
     });
@@ -44425,12 +44435,10 @@ body.gamepad-active .action-cluster {
     if (carStage >= 1) {
       var carWrap = new THREE.Group();
       carWrap.position.set(3.8, 0, 3.9);
-      var paintMat = new THREE.MeshStandardMaterial({ color: paintHex, roughness: 0.18, metalness: 0.72, emissive: paintHex, emissiveIntensity: 0.12 });
-      // Stage 1: Glossy custom painted hood, roof & racing stripe overlay (car sits elevated on lift around y ~ 1.05..1.75)
-      addBox(carWrap, 1.24, 0.28, 1.54, paintMat, 0, 1.33, -0.35);
-      addBox(carWrap, 1.02, 0.28, 0.92, paintMat, 0, 1.64, -0.14);
+      // Stage 1: Full car body is repainted directly on car_lift; add sleek twin center racing stripes on roof & trunk
       var stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.5 });
-      addBox(carWrap, 0.22, 0.03, 1.98, stripeMat, 0, 1.50, 0.04);
+      addBox(carWrap, 0.09, 0.018, 0.72, stripeMat, -0.08, 2.09, -0.12);
+      addBox(carWrap, 0.09, 0.018, 0.72, stripeMat, 0.08, 2.09, -0.12);
 
       if (carStage >= 2) {
         // Stage 2: Chrome V8 Supercharger Blower + Twin Side Exhaust Pipes
@@ -48257,7 +48265,7 @@ body.gamepad-active .action-cluster {
     three.scene.background = new THREE.Color(0x061016);
     three.scene.fog = new THREE.FogExp2(0x061016, 0.016);
 
-    three.camera = new THREE.PerspectiveCamera(40, vpW / vpH, 0.1, 140);
+    three.camera = new THREE.PerspectiveCamera(40, vpW / vpH, 4.0, 95);
     three.camera.position.set(18, 16, 18);
     three.camera.lookAt(9, 0, 9);
 
@@ -56041,6 +56049,24 @@ body.gamepad-active .action-cluster {
     }
     var newRoot = Env3D.buildGarageDecor3D(window.__IRONWROUGHT_GARAGE_DECOR__, anims);
     mg.add(newRoot);
+    // Live-repaint full Bay 1 Lift Car body panels when Stage 1+ or paint swatch changes
+    var carLiftObj = mg.getObjectByName ? mg.getObjectByName('car_lift') : null;
+    if (carLiftObj && typeof carLiftObj.traverse === 'function') {
+      var gdNow = window.__IRONWROUGHT_GARAGE_DECOR__ || {};
+      var pMap = { crimson: 0xdc2626, cobalt: 0x2563eb, gunmetal: 0x475569, hazard: 0xeab308, emerald: 0x059669 };
+      var hasCustom = (gdNow.carStage || 0) >= 1;
+      var targetHex = hasCustom ? (pMap[gdNow.carPaint] || 0xdc2626) : 0xb52424;
+      carLiftObj.traverse(function (ch) {
+        if (ch && ch.isMesh && ch.material && ch.material.userData && ch.material.userData.isLiftCarPaint) {
+          if (ch.material.color && ch.material.color.setHex) ch.material.color.setHex(targetHex);
+          if (ch.material.emissive && ch.material.emissive.setHex) ch.material.emissive.setHex(hasCustom ? targetHex : 0x000000);
+          ch.material.emissiveIntensity = hasCustom ? 0.10 : 0.0;
+          ch.material.roughness = hasCustom ? 0.16 : 0.28;
+          ch.material.metalness = hasCustom ? 0.72 : 0.56;
+          ch.material.needsUpdate = true;
+        }
+      });
+    }
   }
 
   function renderGarageRenovateHtml() {
@@ -56696,7 +56722,7 @@ body.gamepad-active .action-cluster {
   function renderPatchNotesModalHtml() {
     return '' +
       '<div class="patch-block">' +
-        '<h4><span>v4.8.0 — Garage Hub Renovation Update (Lift Car, Boss Trophies, Themes &amp; Props)</span><span class="badge">CURRENT</span></h4>' +
+        '<h4><span>v4.8.3 — Garage Hub Renovations, Full-Body Car Paint &amp; Mobile Depth Precision Fix</span><span class="badge">CURRENT</span></h4>' +
         '<ul>' +
           '<li><strong>Blueprint Board ("RENOVATE" Station):</strong> New interactive drafting table in the Garage Hub (also in Pause Menu) for spending late-campaign Scrap on permanent visual upgrades that appear live in 3D.</li>' +
           '<li><strong>4-Stage Lift Car Restoration + Paint Picker:</strong> Restore the Bay 1 muscle car from stock to metallic paint (5 free-switch finishes), chrome V8 supercharger &amp; twin exhaust, neon underglow &amp; gold rims, and an animated Apex Dyno Custom.</li>' +
